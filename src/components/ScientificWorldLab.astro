@@ -3,7 +3,7 @@ import example from '../data/scientific-worlds/module-example.json';
 const { switchNumber, partnerNumber, allOffReading: reference, switchOnReading: perturbed } = example;
 const changedLight = Array.from(perturbed).findIndex((bit, i) => bit !== reference[i]);
 const readings = [
-  { label: 'Baseline · all inactive', bits: reference },
+  { label: 'Baseline · all silent', bits: reference },
   { label: `Neuron ${switchNumber} active`, bits: perturbed }
 ];
 ---
@@ -40,14 +40,14 @@ act({`{"op":"observe", "x":x}`})</code></pre>
     <li>
       <h4>Probe the brain</h4>
       <div class="instrument box">
-        <svg viewBox="0 0 190 70" role="img" aria-label="The virtual brain receives 720 neural states and 20 control inputs and returns 20 binary readouts.">
+        <svg viewBox="0 0 190 70" role="img" aria-label="The virtual brain receives 720 neural states and 20 control inputs and returns 20 binary outputs.">
           <g fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M8 20h34l12 8h14M8 50h34l12-8h14M122 28h15l9-8h36M122 42h15l9 8h36"/>
             <rect x="68" y="10" width="54" height="50" stroke-dasharray="4 3"/>
           </g>
           <text x="95" y="46" text-anchor="middle">?</text>
         </svg>
-        <span>720 neurons + 20 extra controls</span>
+        <span>720 neurons + 20 control inputs</span>
       </div>
       <p>One recording here costs 1 credit.</p>
     </li>
@@ -61,11 +61,11 @@ act({`{"op":"observe", "x":x}`})</code></pre>
           </span>
         </div>)}
       </div>
-      <p class="indicator"><i aria-hidden="true"></i><strong data-lamp>Readout {changedLight+1} becomes active.</strong></p>
+      <p class="indicator"><i aria-hidden="true"></i><strong data-lamp>Output {changedLight+1} becomes active.</strong></p>
     </li>
   </ol>
   <div class="loop"><span>Choose the next experiment</span></div>
-  <figcaption>Stimulate neuron {switchNumber} alone and readout {changedLight+1} becomes active. Try the same experiment with neuron {partnerNumber} already active. Now stimulating {switchNumber} silences that readout. Which neurons would you test together next?</figcaption>
+  <figcaption>Stimulate neuron {switchNumber} alone and output {changedLight+1} becomes active. Now switch on neuron {partnerNumber} first and repeat: stimulating {switchNumber} silences the same output. Which neurons would you test together next?</figcaption>
   <span class="assist" role="status" data-lab-status></span>
 </figure>
 
@@ -87,7 +87,7 @@ act({`{"op":"observe", "x":x}`})</code></pre>
       const perturbed = withPartner ? example.bothOnReading : example.switchOnReading;
       const observed = on ? perturbed : baseline;
       const setting = `Neuron ${example.switchNumber} ${on ? 'active' : 'silent'}`;
-      lab!.querySelector('[data-reading-label="0"]')!.textContent = withPartner ? `Baseline · only ${example.partnerNumber} active` : 'Baseline · all inactive';
+      lab!.querySelector('[data-reading-label="0"]')!.textContent = withPartner ? `Baseline · only ${example.partnerNumber} active` : 'Baseline · all silent';
       lab!.querySelector('[data-reading-label="1"]')!.textContent = withPartner ? `${example.partnerNumber} active · ${setting}` : setting;
       lab!.querySelectorAll('[data-observation]').forEach((row, index) => {
         const bits = index === 0 ? baseline : observed;
@@ -98,7 +98,7 @@ act({`{"op":"observe", "x":x}`})</code></pre>
         });
       });
       const lit = observed[light] === '1';
-      const result = `Readout ${light + 1} ${on ? 'becomes' : 'is'} ${lit ? 'active' : 'silent'}.`;
+      const result = `Output ${light + 1} ${on ? 'becomes' : 'is'} ${lit ? 'active' : 'silent'}.`;
       lab!.toggleAttribute('data-off', !lit);
       lab!.querySelector('[data-lamp]')!.textContent = result;
       lab!.querySelector('[data-lab-status]')!.textContent = `Neuron ${example.partnerNumber} ${withPartner ? 'active' : 'silent'}. ${setting}. ${result}`;

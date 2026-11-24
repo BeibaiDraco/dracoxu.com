@@ -1,0 +1,199 @@
+---
+import module from '../data/scientific-worlds/astra-module.json';
+
+// Astra's recovered 4x8 module in the relabelled public teaching specimen.
+// Wires set a row-3 neuron from the row-1 neuron in the same column.
+const width = module.ports[0].length;
+const height = module.ports.length;
+const ports = module.ports.flat();
+const polarity = module.polarities.flat();
+const position = new Map(ports.map((port, i) => [port, i]));
+const wires = module.wires.map(({ set, read, inverted }) => ({
+  target: position.get(set)!, source: position.get(read)!, inverted
+}));
+const wiredAt = new Map(wires.map(w => [w.target, w]));
+
+// A fixed starting pattern so the page renders the same without scripts.
+const start = '10110010011010011100101101001110';
+const initial = Array.from(start, Number);
+
+function squares(bits: number[]) {
+  const spin = bits.map((bit, i) => polarity[i] * (2 * bit - 1));
+  return ports.map((_, i) => {
+    const row = Math.floor(i / width), col = i % width;
+    const right = (col + 1) % width, below = (row + 1) % height;
+    return spin[i] * spin[row * width + right] * spin[below * width + col] * spin[below * width + right];
+  });
+}
+const products = squares(initial);
+const total = products.reduce((a, b) => a + b, 0);
+const signed = (v: number) => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0';
+// Squares are shown as vertical pairs: row 1 with row 2, row 3 with row 4.
+const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [band * width + col, (band + 1) * width + col]));
+---
+<figure class="discovery" id="astra-module" data-discovery
+  data-model={JSON.stringify({ width, height, polarity, wires, initial })} aria-labelledby="discovery-title">
+  <header class="head">
+    <h3 id="discovery-title">Holding one module at zero</h3>
+    <span class="role">AI discovers</span>
+  </header>
+
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-label"><span>The 32 neurons, rows 1–4</span><span class="quiet">filled = active</span></div>
+      <div class="neurons" role="img" data-neurons aria-label="Four-by-eight grid of neurons with their current states.">
+        {module.ports.map((row, r) => <>
+          <span class="row-label" aria-hidden="true">{r + 1}</span>
+          {row.map((port, c) => {
+            const i = r * width + c;
+            const wire = wiredAt.get(i);
+            return <span class:list={['neuron', initial[i] === 1 && 'on', wire && 'driven']} data-neuron={i}>
+              <span class="id">{port}</span>
+              {wire && <b class="link" aria-hidden="true">{wire.inverted ? '≠' : '='}</b>}
+            </span>;
+          })}
+        </>)}
+      </div>
+      <p class="key"><b>=</b> copies the neuron two rows up · <b>≠</b> takes its opposite state</p>
+    </div>
+
+    <div class="pane">
+      <div class="pane-label"><span>The 32 squares</span><span class="quiet">product of four</span></div>
+      <div class="squares" data-squares>
+        {pairs.map(([upper, lower]) => <span class="pair">
+          {[upper, lower].map(i => <i class:list={['square', products[i] > 0 ? 'plus' : 'minus']} data-square={i}>{products[i] > 0 ? '+1' : '−1'}</i>)}
+        </span>)}
+      </div>
+      <p class="key">Each column pairs a square with the one below it.</p>
+    </div>
+
+    <div class="pane result">
+      <div class="pane-label"><span>Module total</span></div>
+      <output class="total" data-total>{signed(total)}</output>
+      <div class="history"><span class="quiet">Recent totals</span><span class="trail" data-history>{signed(total)}</span></div>
+    </div>
+  </div>
+
+  <div class="controls" data-controls hidden>
+    <button type="button" data-randomize>New random activity</button>
+    <button type="button" data-wire aria-pressed="false">Connect Astra’s eight</button>
+  </div>
+  <figcaption>The 4×8 module from the cutaway above. Without the connections, its total jumps with every new pattern of activity. With them, row 3 follows row 1. Each square spanning rows 1–2 cancels the square below it, spanning rows 2–3; rows 3–4 and 4–1 cancel the same way. The total stays at zero while the other 24 neurons keep changing. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/evidence/discovery.json">Astra’s recovered grid and wiring</a></figcaption>
+  <span class="assist" role="status" data-discovery-status></span>
+</figure>
+
+<script>
+  interface Model {
+    width: number; height: number; polarity: number[];
+    wires: { target: number; source: number; inverted: boolean }[];
+    initial: number[];
+  }
+  const figure = document.querySelector<HTMLElement>('[data-discovery]');
+  if (figure) {
+    const { width, height, polarity, wires, initial }: Model = JSON.parse(figure.dataset.model!);
+    const neurons = figure.querySelectorAll<HTMLElement>('[data-neuron]');
+    const squares = figure.querySelectorAll<HTMLElement>('[data-square]');
+    const wireButton = figure.querySelector<HTMLButtonElement>('[data-wire]')!;
+    const signed = (v: number) => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0';
+    let free = initial.slice();
+    let wired = false;
+    const history: number[] = [];
+
+    const apply = () => {
+      const bits = free.slice();
+      if (wired) for (const w of wires) bits[w.target] = w.inverted ? 1 - bits[w.source] : bits[w.source];
+      return bits;
+    };
+    const products = (bits: number[]) => {
+      const spin = bits.map((bit, i) => polarity[i] * (2 * bit - 1));
+      return bits.map((_, i) => {
+        const row = Math.floor(i / width), col = i % width;
+        const right = (col + 1) % width, below = (row + 1) % height;
+        return spin[i] * spin[row * width + right] * spin[below * width + col] * spin[below * width + right];
+      });
+    };
+    const render = (record: boolean) => {
+      const bits = apply();
+      const values = products(bits);
+      const total = values.reduce((a, b) => a + b, 0);
+      neurons.forEach(cell => cell.classList.toggle('on', bits[Number(cell.dataset.neuron)] === 1));
+      squares.forEach(cell => {
+        const v = values[Number(cell.dataset.square)];
+        cell.classList.toggle('plus', v > 0);
+        cell.classList.toggle('minus', v < 0);
+        cell.textContent = v > 0 ? '+1' : '−1';
+      });
+      figure.querySelector('[data-total]')!.textContent = signed(total);
+      if (record) {
+        history.unshift(total);
+        history.length = Math.min(history.length, 10);
+      }
+      figure.querySelector('[data-history]')!.textContent = history.map(signed).join('  ');
+      figure.toggleAttribute('data-wired', wired);
+      wireButton.setAttribute('aria-pressed', String(wired));
+      wireButton.textContent = wired ? 'Disconnect Astra’s eight' : 'Connect Astra’s eight';
+      figure.querySelector('[data-discovery-status]')!.textContent =
+        `${wired ? 'Astra’s eight connections on' : 'Connections off'}. Module total ${signed(total)}.`;
+    };
+
+    figure.querySelector('[data-randomize]')!.addEventListener('click', () => {
+      free = free.map(() => (Math.random() < 0.5 ? 1 : 0));
+      render(true);
+    });
+    wireButton.addEventListener('click', () => {
+      wired = !wired;
+      render(true);
+    });
+    history.push(products(apply()).reduce((a, b) => a + b, 0));
+    render(false);
+    figure.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+  }
+</script>
+
+<style>
+  .discovery {container-type:inline-size;position:relative;margin:30px 0;padding:16px 0 12px;border-block:1px solid var(--kei);color:var(--contour);scroll-margin-top:20px}
+  .head {display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+  h3,p {margin:0}
+  h3 {font:500 clamp(25px,3vw,32px)/1.15 var(--serif);letter-spacing:-.025em;color:var(--sumi)}
+  .role {padding:3px 7px;background:var(--sumi);color:var(--paper);font:600 13px/1.35 var(--mono)}
+  .panes {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(150px,.55fr);gap:clamp(18px,3vw,44px);margin:18px 0 12px;align-items:start}
+  .pane-label {display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font:600 13px/1.35 var(--mono);color:var(--sumi)}
+  .quiet {font-weight:400;color:var(--sea)}
+  .neurons {display:grid;grid-template-columns:1.1em repeat(8,minmax(0,1fr));gap:3px}
+  .row-label {align-self:center;font:12px/1 var(--mono);color:var(--sea)}
+  .neuron {position:relative;display:grid;place-items:center;aspect-ratio:1.25;border:1px solid var(--sea);background:var(--paper);font:12px/1 var(--mono);color:var(--contour);transition:background-color .15s}
+  .neuron.on {background:var(--wave);border-color:var(--wave);color:var(--paper)}
+  .link {display:none;position:absolute;top:1px;right:3px;font:700 13px/1 var(--mono)}
+  [data-wired] .neuron.driven {outline:2px solid var(--sumi);outline-offset:-1px}
+  [data-wired] .link {display:block}
+  .key {margin-top:7px;font:14px/1.35 var(--serif);color:var(--contour)}
+  .key b {font:700 14px var(--mono);color:var(--sumi)}
+  .squares {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 3px}
+  .pair {display:grid;gap:2px;padding:2px;border:1px solid transparent}
+  [data-wired] .pair {border-color:var(--sumi)}
+  .square {display:grid;place-items:center;aspect-ratio:1.25;font:600 12px/1 var(--mono);font-style:normal;border:1px solid var(--sea);color:var(--sumi);background:var(--paper)}
+  .square.plus {background:var(--shoal)}
+  .square.minus {color:var(--sea)}
+  .total {display:block;font:500 clamp(48px,6vw,72px)/1 var(--serif);color:var(--sumi);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  [data-wired] .total {color:var(--wave)}
+  .history {display:grid;gap:3px;margin-top:12px;font:12px/1.4 var(--mono)}
+  .trail {color:var(--sumi);word-spacing:.2em;overflow-wrap:anywhere}
+  .controls {display:flex;gap:8px;flex-wrap:wrap}.controls[hidden] {display:none}
+  button {min-height:40px;border:1px solid var(--sea);padding:6px 12px;color:var(--wave);background:var(--paper);font:12px/1.4 var(--mono);cursor:pointer}
+  button:hover,button[aria-pressed=true] {color:var(--sumi);background:var(--shoal)}
+  button[aria-pressed=true] {border-color:var(--sumi)}
+  button:focus-visible {outline:2px solid var(--wave);outline-offset:3px}
+  figcaption {margin-top:12px;font:16px/1.38 var(--serif);color:var(--contour);max-width:62rem}
+  .assist {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @container(max-width:50rem) {
+    .panes {grid-template-columns:1fr 1fr;gap:18px 24px}
+    .result {grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+    .result .pane-label {margin:0}
+    .history {margin:0}
+  }
+  @container(max-width:32rem) {
+    .panes {grid-template-columns:1fr}
+    .neuron {font-size:10px}
+    .total {font-size:48px}
+  }
+</style>

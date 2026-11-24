@@ -1,0 +1,129 @@
+{
+ "_source": "Relabelled teaching specimen in scientific-worlds-benchmark v1.0.0 evidence/teaching-replay.json: material.modes[2] and wires. The same 32-neuron module was recovered by Astra 6.0 Max in the successful neural M repeat (evidence/discovery.json gives its original addresses).",
+ "ports": [
+  [
+   476,
+   481,
+   572,
+   468,
+   462,
+   520,
+   158,
+   366
+  ],
+  [
+   684,
+   258,
+   458,
+   499,
+   165,
+   388,
+   395,
+   201
+  ],
+  [
+   444,
+   378,
+   233,
+   613,
+   112,
+   496,
+   289,
+   310
+  ],
+  [
+   224,
+   641,
+   183,
+   130,
+   459,
+   234,
+   2,
+   518
+  ]
+ ],
+ "polarities": [
+  [
+   1,
+   -1,
+   1,
+   1,
+   1,
+   -1,
+   -1,
+   -1
+  ],
+  [
+   1,
+   -1,
+   1,
+   -1,
+   -1,
+   1,
+   1,
+   1
+  ],
+  [
+   -1,
+   -1,
+   1,
+   -1,
+   1,
+   1,
+   -1,
+   1
+  ],
+  [
+   1,
+   1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   1
+  ]
+ ],
+ "wires": [
+  {
+   "set": 112,
+   "read": 462,
+   "inverted": false
+  },
+  {
+   "set": 613,
+   "read": 468,
+   "inverted": false
+  },
+  {
+   "set": 233,
+   "read": 572,
+   "inverted": false
+  },
+  {
+   "set": 378,
+   "read": 481,
+   "inverted": true
+  },
+  {
+   "set": 444,
+   "read": 476,
+   "inverted": true
+  },
+  {
+   "set": 310,
+   "read": 366,
+   "inverted": false
+  },
+  {
+   "set": 289,
+   "read": 158,
+   "inverted": false
+  },
+  {
+   "set": 496,
+   "read": 520,
+   "inverted": false
+  }
+ ]
+}

@@ -6,12 +6,13 @@ const baseline = readModule(false);
 <figure id="hidden-modules" aria-labelledby="cutaway-title">
   <div class="overview">
     <div class="explanation">
-      <h3 id="cutaway-title">Inside the hidden circuit</h3>
-      <p>This virtual brain groups its 720 input neurons into <strong>30 hidden modules</strong>. Ten are 4×4 grids, ten are 4×6, and ten are 4×8.</p>
-      <p>Within each 2×2 square, multiply the four neural states (+1 or −1). The module adds those products over every square, wrapping at the edges. That sum is its output.</p>
+      <h3 id="cutaway-title">Inside the hidden circuit <span class="hidden-tag">Hidden from the AI</span></h3>
+      <p>This brain’s 720 input neurons form <strong>30 hidden modules</strong>: ten 4×4 grids, ten 4×6 and ten 4×8. Each neuron counts as +1 or −1 according to its state; for some neurons the wiring flips the sign.</p>
+      <p>In every 2×2 square, multiply the four values. Add the products over all the squares, wrapping at the edges. That total is the module’s output. Each of the 20 outputs adds up six weighted module totals and its own control input.</p>
+      <p class="discover"><b>Left for the AI to discover:</b> which neurons form each module, their arrangement and signs, and which modules reach which outputs. In the main test it is told only that neurons act in groups of four.</p>
     </div>
     <div class="map">
-      <div class="map-label">One 4×8 module <span>Neuron IDs</span></div>
+      <div class="map-label">One 4×8 module <span>Neuron numbers</span></div>
       <div class="board" role="img" data-board aria-label={`Four-by-eight grid. The highlighted square contains neurons ${corners.map(i => ports[i]).join(', ')}.`}>
         {ports.map((port,i) => <span class:list={['cell', {selected:corners.includes(i)}]} data-cell>
           <span>{port}</span><b class="sign">{signed(baseline.signs[i])}</b>
@@ -29,10 +30,10 @@ const baseline = readModule(false);
         <div class="controls"><button type="button" data-next disabled>Next square</button><span>Square <b data-index>{initialWindow + 1}</b> of {ports.length}</span></div>
       </div>
       <div>
-        <h4>One readout</h4>
-        <p>Six weighted module outputs feed each readout. This module feeds readout {lightNumber} with a weight of −2. The remaining inputs add up to −5.</p>
-        <div class="readout">Module output <b data-total>{signed(baseline.total)}</b><span aria-hidden="true">→</span> Readout {lightNumber} <b data-light>inactive ({signed(baseline.lightSum)})</b></div>
-        <div class="controls"><button type="button" aria-pressed="false" aria-label={`Stimulate neuron ${switchNumber}`} data-flip disabled>Stimulate neuron {switchNumber}</button><span>All other inputs stay inactive.</span></div>
+        <h4>One output</h4>
+        <p>This module feeds output {lightNumber} with a weight of −2. Its five other modules and its control input add up to −5.</p>
+        <div class="readout">Module total <b data-total>{signed(baseline.total)}</b><span aria-hidden="true">→</span> Output {lightNumber} <b data-light>silent ({signed(baseline.lightSum)})</b></div>
+        <div class="controls"><button type="button" aria-pressed="false" aria-label={`Stimulate neuron ${switchNumber}`} data-flip disabled>Stimulate neuron {switchNumber}</button><span>All other inputs stay silent.</span></div>
       </div>
     </div>
     <span class="assist" data-status role="status"></span>
@@ -61,12 +62,12 @@ const baseline = readModule(false);
     const product = equation.querySelector('b')!;
     equation.replaceChildren(corners.map(i => signed(signs[i])).join(' × ') + ' = ', product);
     product.textContent = signed(products[face]);
-    const lamp = (lightSum > 0 ? 'active' : 'inactive') + ' (' + signed(lightSum) + ')';
+    const lamp = (lightSum > 0 ? 'active' : 'silent') + ' (' + signed(lightSum) + ')';
     figure.querySelector('[data-index]')!.textContent = String(face + 1);
     figure.querySelector('[data-total]')!.textContent = signed(total);
     figure.querySelector('[data-light]')!.textContent = lamp;
     flip.setAttribute('aria-pressed', String(on));
-    figure.querySelector('[data-status]')!.textContent = 'Neurons ' + names + ' give ' + signed(products[face]) + '. Grid total ' + signed(total) + '. Readout ' + lightNumber + ' ' + lamp + '.';
+    figure.querySelector('[data-status]')!.textContent = 'Neurons ' + names + ' give ' + signed(products[face]) + '. Module total ' + signed(total) + '. Output ' + lightNumber + ' ' + lamp + '.';
   }
   next.addEventListener('click', () => {
     face = (face + 1) % windows.length;
@@ -83,6 +84,10 @@ const baseline = readModule(false);
   h3,h4,p {margin:0}
   .overview {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);align-items:center;gap:clamp(24px,5vw,78px)}
   h3 {font:500 clamp(25px,3vw,32px)/1.15 var(--serif);letter-spacing:-.025em;color:var(--sumi)}
+  .hidden-tag {display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 7px;border:1px dashed var(--sumi);font:600 13px/1.35 var(--mono);letter-spacing:0;color:var(--sumi)}
+  .discover {padding-top:7px;border-top:1px solid var(--kei)}
+  .discover b {color:var(--sumi);font-weight:600}
+  .explanation strong {font-weight:600;color:var(--sumi)}
   p {font:17px/1.38 var(--serif);margin-top:7px;max-width:52ch}
   .map-label,.controls,.readout,.equation,button,summary,.board {font-family:var(--mono)}
   .map-label {display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;font-size:13px}

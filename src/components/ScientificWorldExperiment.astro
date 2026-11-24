@@ -53,7 +53,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <li>
       <div class="label"><span>Environment</span><h4>Incoming activity</h4></div>
       <div class="visual matrix">
-        <svg viewBox={visualBounds} role="img" aria-label="Random activity across 720 input neurons">
+        <svg viewBox={visualBounds} role="img" aria-label="Random activity across 720 input neurons on this trial">
           <rect width="100%" height="100%" fill="url(#sw-off)"/>
           <use data-incoming href="#sw-input-0"/>
         </svg>
@@ -63,7 +63,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <li>
       <div class="label"><span class="model-role">AI builds</span><h4>Control circuit</h4></div>
       <div class="visual controller">
-        <span class="gate-label" data-control-label>One of the eight wires</span>
+        <span class="gate-label" data-control-label>One of its 180 connections</span>
         <div class="wire-example" aria-label={`Read neuron ${source} and drive neuron ${destination} with ${inverted ? 'its opposite' : 'the same'} value`}>
           <span class="pin">Read<b>{source}</b></span>
           <span class="logic">{inverted ? 'NOT' : 'WIRE'}</span>
@@ -94,7 +94,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           </g>
         </svg>
       </div>
-      <p>Each of the 20 readouts has an extra control input. Even when set to the target, that input can be outweighed by the brain’s activity.</p>
+      <p>Each output also has its own control input, which the circuit sets to the target. It wins only when the brain’s activity stops overpowering it.</p>
     </li>
     <li>
       <div class="label"><span class="model-role">AI’s goal</span><h4>Match the fixed target</h4></div>
@@ -121,7 +121,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <button type="button" data-next-input>Try another input</button>
     <button type="button" data-bypass aria-pressed="false">Bypass controller</button>
   </div>
-  <figcaption>Filled cells mark active neurons or readouts. <a href={replayUrl}>Replay this controller</a></figcaption>
+  <figcaption>The circuit is the one Astra installed in each brain, replayed on random inputs. Filled cells mark active neurons and outputs. <a href={replayUrl}>Replay this controller</a></figcaption>
   <span class="assist" aria-live="polite" data-feedback></span>
 </figure>
 
@@ -148,7 +148,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
       bench.querySelector('[data-incoming]')!.setAttribute('href', `#sw-input-${index}`);
       bench.querySelector('[data-effective]')!.setAttribute('href', `#sw-${bypassed ? 'input' : 'controlled'}-${index}`);
       bench.querySelector('[data-changes]')!.textContent = `${bypassed ? 0 : sample.changes} of 720 neurons changed state on this trial.`;
-      bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Controller bypassed' : 'One of the eight wires';
+      bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Controller bypassed' : 'One of its 180 connections';
       const summary = [label, state];
       for (const key of ['after', 'before', 'target'] as const) {
         const bits = sample[key];

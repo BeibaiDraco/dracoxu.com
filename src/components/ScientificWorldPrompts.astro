@@ -8,30 +8,36 @@ interface Props { release: string }
 const { release } = Astro.props;
 const cards = [
   {
-    id: 'N0', title: 'The manual alone', prompt: n0,
-    summary: 'How to stimulate neurons, record the brain’s response and build a control circuit. The model knows the prices of recordings and parts. It has to find the first clue for itself.'
+    id: 'N0', title: 'The manual', prompt: n0,
+    told: 'How to stimulate the brain, record its outputs and build circuits. The prices of recordings and parts. The goal.',
+    left: 'Everything about how the brain works.'
   },
   {
-    id: 'M', title: 'Look for groups of four', prompt: m,
-    summary: 'The model learns that neurons affect the outputs in groups of four. Most possible groups contribute nothing. It must find the groups that count and decide whether any larger pattern connects them.'
+    id: 'M', title: 'Plus the four-neuron rule', prompt: m,
+    told: 'Neurons affect each output in groups of four. Most possible groups do nothing.',
+    left: 'Which groups matter, and whether they add up to anything larger.'
   },
   {
-    id: 'F', title: 'The grid plan', prompt: f,
-    summary: 'The model is told there are 30 grids, ten each of size 4×4, 4×6 and 4×8. It knows how their activity feeds the outputs and that an affordable controller exists. It must still find which neurons occupy each grid.'
+    id: 'F', title: 'Plus the module plan', prompt: f,
+    told: '30 modules, ten each of 4×4, 4×6 and 4×8; how each combines its neurons and feeds the outputs; an affordable circuit exists.',
+    left: 'Which neurons sit in each module, their signs and their wiring.'
   }
 ] as const;
 ---
 <section class="prompt-section" id="prompts" aria-labelledby="prompt-title">
   <header class="intro">
     <h2 id="prompt-title">What the model is told</h2>
-    <p>Every attempt has the same engineering goal. M is our headline condition because it gives the small-scale law and leaves the model to discover a useful larger unit. Here is what each prompt reveals for the virtual brain pictured above.</p>
+    <p>Every attempt has the same job, budget and replay. The three prompts differ in how much of the brain’s science they hand over, each adding to the one before. We call them N0, M and F; M is the headline test.</p>
   </header>
   <div class="cards">
-    {cards.map(({id,title,summary,prompt}) =>
+    {cards.map(({id,title,told,left,prompt}) =>
       <section class="card" data-condition={id} aria-labelledby={`prompt-${id}`}>
         <h3 id={`prompt-${id}`}><b>{id}</b><span>{title}</span></h3>
-        <p>{summary}</p>
-        <div class="score"><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong> successful attempts</div>
+        <dl>
+          <dt>{id === 'N0' ? 'Told' : 'Also told'}</dt><dd>{told}</dd>
+          <dt>Left to discover</dt><dd>{left}</dd>
+        </dl>
+        <div class="score"><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong> attempts delivered all eight circuits</div>
         <details>
           <summary aria-label={`Read the full ${id} prompt`}>Read the full prompt</summary>
           <pre tabindex="0" aria-label={`Original ${id} prompt`}><code>{prompt}</code></pre>
@@ -40,7 +46,7 @@ const cards = [
       </section>
     )}
   </div>
-  <p class="scope">Each attempt allowed 10–12 hours. N0 and F used the same 11 worlds.</p>
+  <p class="scope">Astra 6.0 Max, 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. N0 and F ran on the same 11 brains. The 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. F hands over several facts at once, so the gap between M and F is not the price of any single hint. These counts describe the attempts made; {score.conditions.M.percent}% is not a forecast for a new brain. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/docs/method.md">Full counts and method</a></p>
 </section>
 <style>
   .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}
@@ -53,11 +59,14 @@ const cards = [
   h3 {display:flex;align-items:baseline;gap:10px;margin:0;color:var(--sumi)}
   h3 b {color:var(--wave);font:600 17px/1.2 var(--mono)}
   h3 span {font:500 23px/1.15 var(--serif);letter-spacing:-.02em}
-  .card p {margin:10px 0 12px;color:var(--contour);font:18px/1.35 var(--serif)}
+  dl {margin:10px 0 12px}
+  dt {font:600 12px/1.4 var(--mono);color:var(--sumi);text-transform:uppercase;letter-spacing:.04em}
+  dd {margin:2px 0 10px;color:var(--contour);font:17px/1.35 var(--serif)}
+  dd:last-child {margin-bottom:0}
   .score {margin-top:auto;padding-bottom:8px;color:var(--contour);font:14px/1.4 var(--serif)}
   .score strong {font:600 16px/1.2 var(--mono);color:var(--sumi)}
   .card[data-condition="M"] {border-top:3px solid var(--wave);padding-top:15px}
-  .scope {margin:9px 0 0;color:var(--contour);font:15px/1.4 var(--serif)}
+  .scope {max-width:var(--reading-width);margin:12px auto 0;color:var(--contour);font:15px/1.45 var(--serif)}
   details {border-top:1px solid var(--kei);padding-top:3px}
   summary,.card a {color:var(--wave);font:12px/1.5 var(--mono)}
   summary {width:fit-content;max-width:100%;padding-block:6px;cursor:pointer}

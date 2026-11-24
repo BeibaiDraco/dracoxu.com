@@ -6,10 +6,10 @@ export const writing = [
   {
     href: '/writing/scientific-worlds/',
     title: 'The Measure of Worlds v1.0 · Virtual Brain',
-    description: 'Can an AI discover which neurons to study together? Astra traced 32 artificial neurons to one signal and used eight connections to control it. With the microscopic law, it delivered eight controllers in 2 of 25 attempts.',
+    description: 'Can an AI work out what is worth measuring? In a virtual brain, Astra found that 32 neurons act as one number and held it at zero with eight connections. Told only the four-neuron rule, it built eight working circuits in 2 of 25 attempts; told the module plan, in 11 of 11.',
     date: '2026-11-17',
     kind: 'Research',
-    readingTime: '3 min read',
+    readingTime: '7 min read',
     image: { src: '/images/writing/scientific-worlds/virtual-brain-v1.png', width: 1200, height: 630 },
   },
   {
