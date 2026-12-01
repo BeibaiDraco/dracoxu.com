@@ -89,7 +89,7 @@ export const site = {
   ],
 
   teaching: [
-    { when: '2025', what: 'NSCI 22950 — Computational Modeling of Biological Brain Circuits', where: 'University of Chicago' },
+    { when: 'Fall 2026', what: 'NSCI 23110 — Introduction to Computational Neuroscience', where: 'University of Chicago' },
     { when: '2024', what: 'CPNS 30116 — Survey of Systems Neuroscience', where: 'University of Chicago' },
     { when: '2022', what: 'CSC 2/444 — Knowledge Representation and Reasoning in AI', where: 'University of Rochester', href: 'https://www.cs.rochester.edu/~schubert/444/' },
     { when: '2021', what: 'CSC 2/480 — Computer Models and Limitations', where: 'University of Rochester' },
@@ -102,7 +102,7 @@ export const site = {
   ],
 
   reviewing: [
-    'NeurIPS 2026', 'AISTATS 2026', 'NeurIPS 2025', 'CogSci 2025', 'AISTATS 2025',
+    'AISTATS 2027', 'NeurIPS 2026', 'AISTATS 2026', 'NeurIPS 2025', 'CogSci 2025', 'AISTATS 2025',
     'Frontiers in Neurology', 'NeurIPS 2024', 'ICML 2024 Workshop', 'CogSci 2024', 'ICLR 2024', 'NeurIPS 2023', 'ICML 2023 Workshop',
   ],
 
