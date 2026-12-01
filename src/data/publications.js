@@ -86,7 +86,29 @@ export const published = [
   },
 ];
 
+export const mineOrYours = {
+  id: 'mine-or-yours-2026', year: '2026', plate: 'cache',
+  authors: [XU],
+  title: 'Mine or Yours? Self-Other Confusion in Latent LLM Communication',
+  venue: 'arXiv',
+  volpages: '2610.33020',
+  href: 'https://arxiv.org/abs/2610.33020',
+  links: [
+    { label: 'Interactive essay', href: '/writing/mine-or-yours/' },
+    { label: 'Code and protocols', href: 'https://github.com/BeibaiDraco/mind-connecting' },
+  ],
+};
+
 export const preprints = [
+  {
+    id: 'noema-2026', year: '2026', plate: 'field',
+    authors: [{ n: 'Wang, Y.' }, XU, { n: 'Wilson, J.' }, { n: 'Zhang, R.' }, { n: 'Hsu, J.' }, { n: 'Adeli, E.' }],
+    title: 'Noema: Toward a Digital Visual Brain with One Promptable Model',
+    venue: null,
+    href: 'https://ppwangyc.github.io/projects/noema/',
+    note: 'Submitted for review · arXiv forthcoming',
+  },
+  mineOrYours,
   {
     id: 'scientific-value-2026', year: '2026', plate: 'comparison',
     authors: [XU],

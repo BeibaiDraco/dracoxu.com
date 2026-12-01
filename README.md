@@ -39,7 +39,7 @@ Horizons are full-bleed; content never is.
 
 ## Plates
 
-`src/scripts/plates.js` — eleven generative figure types, one per research line and per paper,
+`src/scripts/plates.js` — generative figure types for each research line and paper,
 assigned by what each work is about and seeded from its title, so a paper looks the same on
 every visit and two papers of a type differ.
 
@@ -51,6 +51,7 @@ every visit and two papers of a type differ.
 | `graph` | climate networks, inter-areal circuits |
 | `rules` | Raven's matrices, abstract rule learning |
 | `sampling` | sampling over unions of joins, estimation |
+| `cache` | two language models’ key–value caches at shared or consecutive positions |
 | `psycho` | perceptual decision, threshold |
 | `field` | whole-brain gradients, spatial maps, embeddings |
 | `rotation` | attention, representational rotation onto a fixed readout |
@@ -63,7 +64,7 @@ measure the unmarked fraction rather than trusting the eye.
 
 ## Content
 
-All copy and data are in `src/data/`. The six lines of work in `projects.js` are in the
+All copy and data are in `src/data/`. The lines of work in `projects.js` are in the
 author's own order and carry **identical** visual treatment — no line gets a larger plate,
 brighter ink, or a "current focus" badge. If a visitor can tell which project is the flagship,
 the page is wrong.

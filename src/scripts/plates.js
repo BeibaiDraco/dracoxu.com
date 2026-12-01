@@ -1,6 +1,6 @@
 /* ============================================================
    PLATES — small dense figures, one per paper and per research line.
-   Eleven types, assigned by what the work is actually about.
+   Each type is assigned by what the work is actually about.
    Seeded from the title, so two papers of the same type differ,
    and any one paper looks the same on every visit.
    ============================================================ */
@@ -152,6 +152,25 @@ export function drawPlate(cv, kind, seed) {
       for (var i6 = 0; i6 < 7; i6++) {
         var t6 = (i6 + 0.5) / 7, v6 = 1 / (1 + Math.exp(-(t6 - 0.5) * 11)) + (r() - 0.5) * 0.16;
         dot(p + iw * t6, H - p - Math.max(0, Math.min(1, v6)) * (ih - 1), FM, 0.92, 1.4 * U);
+      }
+      break;
+    }
+    /* Two token sequences at shared positions (top) and in sequence (bottom). */
+    case 'cache': {
+      const tokens = 6;
+      const step = iw / (2 * tokens);
+      const blockWidth = step * 0.75;
+      const blockHeight = ih * 0.14;
+      for (let token = 0; token < tokens; token++) {
+        const start = p + token * step;
+        const aligned = start + iw / 4;
+        const opacity = 0.55 + 0.4 * r();
+        c.fillStyle = rgba(IC, opacity);
+        c.fillRect(aligned, p + ih * 0.10, blockWidth, blockHeight);
+        c.fillRect(start, p + ih * 0.58, blockWidth, blockHeight);
+        c.fillStyle = rgba(FM, opacity);
+        c.fillRect(aligned, p + ih * 0.27, blockWidth, blockHeight);
+        c.fillRect(start + iw / 2, p + ih * 0.75, blockWidth, blockHeight);
       }
       break;
     }

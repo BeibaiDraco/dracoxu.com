@@ -1,8 +1,10 @@
 /* "Ongoing and Recent Projects" — his own heading from the old site.
-   His order, unchanged. His descriptions, restored verbatim from
-   assets/old-site-home-verbatim.txt and edited only where a fact went stale.
+   The original entries keep the author's order and descriptions from
+   assets/old-site-home-verbatim.txt.
    Identical visual treatment throughout: same plate size, same type, same row
    height. The order is a reading order, not a ranking. */
+
+import { mineOrYours } from './publications.js';
 
 export const projects = [
   {
@@ -32,6 +34,19 @@ export const projects = [
       { label: 'Question gallery', href: 'https://github.com/BeibaiDraco/maieusis/blob/main/demos/QUESTIONS.md' },
       { label: 'DOI', href: 'https://doi.org/10.5281/zenodo.21388806' },
     ],
+  },
+  {
+    id: 'mine-or-yours',
+    short: 'Mine or Yours?',
+    title: 'Self–Other Attribution in Latent LLM Communication',
+    plate: mineOrYours.plate,
+    panels: ['Science of Intelligence'],
+    papers: [mineOrYours.id],
+    blurb: 'When two language models share memory, can the receiver still tell its own instructions from its partner’s?',
+    body: [
+      'I gave two copies of a language model different priorities and let one read the other’s key–value cache. When the caches shared the same token positions, the receiver could use a fact that only its partner had seen. Asked which priority it had been given, it named its partner’s in about half of its answers. Moving the partner’s cache ahead of its own reduced that error to 5% in Qwen3-4B and 43% in Llama-3.1-8B.',
+    ],
+    links: mineOrYours.links,
   },
   {
     id: 'inter-areal',
@@ -110,3 +125,5 @@ export const projects = [
     links: [],
   },
 ];
+
+export const projectSummary = `${projects.length} parallel lines of work, listed in reading order.`;

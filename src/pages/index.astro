@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Plate from '../components/Plate.astro';
 import PubRow from '../components/PubRow.astro';
 import { site } from '../data/site.js';
-import { projects } from '../data/projects.js';
+import { projects, projectSummary } from '../data/projects.js';
 import { selected, counts } from '../data/publications.js';
 import { news } from '../data/news.js';
 
@@ -95,7 +95,7 @@ const personLd = {
   <section class="bay">
     <div class="wide">
       <h2 class="lbl">Ongoing and recent projects</h2>
-      <p class="subhead">Six lines of work, running in parallel. The order is a reading order, not a ranking.</p>
+      <p class="subhead">{projectSummary}</p>
     </div>
   </section>
   <section class="bay">
@@ -110,7 +110,7 @@ const personLd = {
           <div class="row-m">{p.panels.map((t, i) => (<>{i > 0 && <br />}<span class="tagnw">{PANEL_SHORT[t] || t}</span></>))}</div>
         </a>
       ))}
-      <p class="linkrow" style="margin-top:var(--ma-3)"><a href="/projects/">All six in detail →</a></p>
+      <p class="linkrow" style="margin-top:var(--ma-3)"><a href="/projects/">All projects in detail →</a></p>
     </div>
     <div class="horizon"></div>
   </section>

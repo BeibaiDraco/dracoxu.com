@@ -87,7 +87,7 @@ literally `git`, stored in the macOS keychain — you never see or handle it.
 
 ## Style / content judgement
 
-- The six projects and the publications carry deliberately *identical* visual weight —
+- The projects and the publications carry deliberately *identical* visual weight —
   no flagship, no "current focus" badge. If a visitor can tell which project is the
   favourite, it's wrong. Preserve that when editing.
 - News is the owner's own wording, kept verbatim; don't rewrite it.
