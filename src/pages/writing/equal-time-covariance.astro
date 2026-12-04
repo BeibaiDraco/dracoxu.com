@@ -65,59 +65,81 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
           <mo>+</mo><mi mathvariant="normal">d</mi><mi>W</mi><mo>.</mo>
         </mrow>
       </math>
-      <p>Here <i>W</i> has independent standard Brownian components. The damping δ &gt; 0 measures
-        distance from the large-network stability threshold. For a stable network the stationary
-        equal-time covariance is
+      <p>Here <i>W</i> has independent standard Brownian components and δ &gt; 0 measures damping
+        beyond the large-network stability threshold. For a stable network the stationary equal-time covariance is
         <span class="keep"><i>C</i> = 𝔼[<i>x</i>(<i>t</i>)<i>x</i>(<i>t</i>)<sup>⊤</sup>]</span>.
-        Its <i>k</i>th largest eigenvalue <i>c</i><sub>k</sub> is the variance of the <i>k</i>th principal component.</p>
-      <p>A closed matrix Dyson equation determines the entire large-network spectrum of <i>C</i>,
-        including its upper edge, for every <span class="keep">0 ≤ ρ ≤ 1</span> and every fixed δ &gt; 0.
-        The calculation integrates the cross-spectral matrix over frequency. Hu and Sompolinsky derived
+        Write <span class="keep"><i>c</i><sub>1</sub> ≥ ⋯ ≥ <i>c</i><sub>N</sub></span>
+        for its eigenvalues. Then <i>c</i><sub>k</sub> is the variance of PC <i>k</i>.</p>
+      <p>A closed matrix Dyson equation gives the entire large-network spectrum of <i>C</i>,
+        including its upper edge, for every <span class="keep">0 ≤ ρ ≤ 1</span> and fixed δ &gt; 0.
+        It combines the frequency responses before taking the spectrum. Hu and Sompolinsky derived
         the corresponding law for long observation windows.
         <a href={href + 'supplement.pdf#page=3'}>Equal-time derivation</a> ·
         <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010327">Long-window theory</a></p>
     </section>
 
     <section aria-labelledby="powers">
-      <h2 id="powers">Exact symmetry and fixed asymmetry</h2>
-      <p>Take <i>N</i> → ∞ first and then let δ ↓ 0. The rescaled rank
-        <span class="keep"><i>r</i> = <i>k</i>/(<i>N</i>δ<sup>3/2</sup>)</span> magnifies the
-        high-variance end of the spectrum. At fixed <i>r</i> the fraction <i>k</i>/<i>N</i> shrinks to zero.
-        Even the right side of this plot still describes leading PCs of the full network.</p>
-      <p>The symmetric power follows from the semicircle edge. Feng derived the asymmetric profile
-        for independent weights (ρ = 0). At every fixed ρ &lt; 1 the leading variances scale as
-        <span class="keep">(1 − ρ)²/δ²</span>. Dividing by this scale gives the same limiting curve.
-        <a href="https://arxiv.org/abs/2610.34920">Feng’s independent-weight result</a></p>
+      <h2 id="powers">The two critical rank exponents</h2>
+      <p>Hold the reciprocal correlation ρ fixed. First take <span class="keep"><i>N</i> → ∞</span>
+        at positive damping, then let <span class="keep">δ ↓ 0</span>.
+        At ρ = 0.99, for example, the asymmetry <span class="keep">η = 1 − ρ</span>
+        remains 0.01 however small the damping becomes.</p>
+      <p>Form the limiting curve at fixed rescaled rank
+        <span class="keep"><i>r</i> = <i>k</i>/(<i>N</i>δ<sup>3/2</sup>)</span>.
+        The fraction <i>k</i>/<i>N</i> then tends to zero, selecting the leading PCs.
+        Their scaled variance is <span class="keep"><i>x</i> = δ<i>c</i><sub>k</sub></span> at symmetry and
+        <span class="keep"><i>x</i> = δ²<i>c</i><sub>k</sub>/η²</span> for <span class="keep">ρ &lt; 1</span>.
+        Now follow this curve to large <i>r</i>. Its decay is
+        <span class="keep"><i>x</i>(<i>r</i>) ∝ <i>r</i><sup>−α</sup></span>.</p>
+      <math display="block" class="rank-law" aria-label="The critical rank exponent alpha equals two thirds at exact symmetry, rho equals one, and four thirds for each fixed rho from zero up to but excluding one.">
+        <mrow>
+          <mi>α</mi><mo>=</mo><mo fence="true" stretchy="true">&#x7B;</mo>
+          <mtable columnalign="left left">
+            <mtr>
+              <mtd><mfrac displaystyle="true"><mn>2</mn><mn>3</mn></mfrac></mtd>
+              <mtd class="condition"><mi>ρ</mi><mo>=</mo><mn>1</mn></mtd>
+            </mtr>
+            <mtr>
+              <mtd><mfrac displaystyle="true"><mn>4</mn><mn>3</mn></mfrac></mtd>
+              <mtd class="condition"><mn>0</mn><mo>≤</mo><mi>ρ</mi><mo>&lt;</mo><mn>1</mn><mspace width=".35em"/><mtext>(fixed)</mtext></mtd>
+            </mtr>
+          </mtable>
+        </mrow>
+      </math>
+      <p>At symmetry, the fraction of connectivity eigenvalues within ε of the upper edge scales as
+        ε<sup>3/2</sup>. At criticality a mode at that gap has variance proportional to
+        <span class="keep">1/ε</span>. Eliminating ε gives the 2/3 power. For fixed
+        <span class="keep">ρ &lt; 1</span> the spectral equation gives
+        <span class="keep"><i>r</i> ∝ <i>x</i><sup>−3/4</sup></span> as <span class="keep"><i>x</i> ↓ 0</span>.
+        Inverting gives the 4/3 power. The whole rescaled curve agrees with Feng’s independent-weight
+        case (<span class="keep">ρ = 0</span>).
+        <a href={href + 'manuscript.pdf#page=5'}>Critical profiles, Theorem 2</a> ·
+        <a href="https://arxiv.org/abs/2610.34920">Independent-weight case</a></p>
       <CovariancePlot src={href + 'critical-profiles.png'} width={1034} height={921}
         alt="At large rescaled rank the blue symmetric curve approaches a slope of minus two-thirds. The black fixed-asymmetry curve falls more steeply, approaching minus four-thirds.">
-        <strong>On the right, the black curve falls more steeply.</strong> The blue symmetric curve
-        approaches slope −2/3 and the black asymmetric curve approaches −4/3. The dashed lines
-        mark these slopes. Each curve uses its own variance
-        units, <span class="keep"><i>x</i> = δ<i>c</i><sub>k</sub></span> for blue and
-        <span class="keep"><i>x</i> = δ²<i>c</i><sub>k</sub>/η²</span> for black, with
-        <span class="keep">η = 1 − ρ</span>.
+        <strong>Compare the slopes on the right.</strong> The blue symmetric profile approaches
+        the −2/3 guide. The black asymmetric profile approaches the steeper −4/3 guide.
         <a href={href + 'supplement.pdf#page=45'}>Supplement, Fig. S2b</a>
       </CovariancePlot>
     </section>
 
     <section aria-labelledby="crossover">
       <h2 id="crossover">The crossover within one spectrum</h2>
-      <p>Let the asymmetry <span class="keep">η = 1 − ρ</span> be small. At weak damping the
-        computed spectrum shows both slopes. Moving past the flattened top toward smaller variances,
-        the curve first approaches the 4/3 power law, then bends toward 2/3. Matching the two
-        power laws places the bend near <span class="keep"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>η³</span>.
-        At fixed network size, halving the asymmetry reduces this rank by a factor of eight.</p>
-      <p>The first plot measures rank in units of the damping cutoff. Here the rank unit is
-        <i>N</i>η³. The 4/3 slope on the right of the black curve above now appears on the left of
-        the blue curves below. The axes are
-        <span class="keep"><i>r</i><sub>s</sub> = <i>k</i>/(<i>N</i>η³)</span> and
-        <span class="keep"><i>x</i><sub>s</sub> = η²<i>c</i><sub>k</sub></span>. The theory gives
-        a limiting crossover curve as η shrinks at fixed δ/η².</p>
+      <p>Now let η shrink along with δ. At fixed asymmetry the ratio <span class="keep"><i>s</i> = δ/η²</span>
+        tends to zero. Holding <i>s</i> at a positive constant as both vanish gives a crossover curve.
+        For small <i>s</i>, the computed
+        spectrum passes from a flattened top through a steep 4/3 range, then bends toward 2/3.
+        The two power laws intersect at <span class="keep"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>η³</span>.
+        Halving η at fixed <i>N</i> reduces this rank by a factor of eight.</p>
+      <p>The axes are now <span class="keep"><i>r</i><sub>s</sub> = <i>k</i>/(<i>N</i>η³) = <i>s</i><sup>3/2</sup><i>r</i></span>
+        and <span class="keep"><i>x</i><sub>s</sub> = η²<i>c</i><sub>k</sub></span>. For small <i>s</i>,
+        a large <i>r</i> can still be a small <i>r</i><sub>s</sub>. The 4/3 wing at the right
+        of the black curve above thus appears at the left of the blue curves below.</p>
       <CovariancePlot src={href + 'rank-crossover.png'} width={1008} height={900}
         alt="From left to right the rescaled blue population spectra bend from the steeper 4/3 guide to the shallower 2/3 guide. The dotted vertical line marks where the two dashed asymptotes meet.">
         <strong>Follow the blue curves from left to right.</strong> The computed spectra for
         ρ = 0.975 (solid) and 0.9875 (dashed) nearly overlap at
-        <span class="keep">δ/η² = 10<sup>−5</sup></span>. The black dashed
+        <span class="keep"><i>s</i> = 10<sup>−5</sup></span>. The black dashed
         guides show 4/3 on the left and 2/3 on the right. The dotted line marks their intersection,
         a reference rank within a gradual bend.
         <a href={href + 'manuscript.pdf#page=10'}>Manuscript, Fig. 2b</a>
@@ -126,16 +148,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 
     <section aria-labelledby="observable">
       <h2 id="observable">When the 4/3 range is observable</h2>
-      <p>Damping flattens the top of the spectrum up to a rank of order
-        <span class="keep"><i>k</i><sub>δ</sub> ∼ <i>N</i>δ<sup>3/2</sup></span>. The steep
-        range lies between this cutoff and the crossover, at
+      <p>Damping flattens the top of the spectrum up to
+        <span class="keep"><i>k</i><sub>δ</sub> ∼ <i>N</i>δ<sup>3/2</sup></span>. The steep range lies at
         <span class="keep"><i>k</i><sub>δ</sub> ≪ <i>k</i> ≪ <i>k</i><sub>∗</sub></span>.
-        The two scales separate when <span class="keep">δ ≪ η²</span>. A uniform 4/3 law throughout
-        this widening interval as asymmetry and damping vanish together remains conjectural.
+        A broad interval requires <span class="keep">δ ≪ η²</span>. A uniform 4/3 law across this
+        interval in the joint limit remains conjectural.
         <a href={href + 'manuscript.pdf#page=7'}>Tail matching</a></p>
-      <p>The shape of the spectrum changes first. In the intermediate regime the mean variance per
-        neuron stays close to its symmetric value of one. The leading PCs dominate total variance
-        only at still weaker damping, <span class="keep">δ ≪ η⁴</span>.</p>
+      <p>For <span class="keep">η⁴ ≪ δ ≪ η²</span> the upper spectrum has changed while the mean
+        variance per neuron stays close to its symmetric value of one. The leading PCs dominate
+        total variance only when <span class="keep">δ ≪ η⁴</span>.</p>
       <CovariancePlot src={href + 'phase-diagram.png'} width={1000} height={880}
         alt="Moving down at fixed asymmetry crosses the solid line at damping of order eta squared, opening a 4/3 range. Below the lower dashed line at damping of order eta to the fourth, the leading modes dominate total variance.">
         <strong>At η = 0.1, read straight down.</strong> Start in region I with a symmetric-like
@@ -222,7 +243,10 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
   strong { font-weight: 600; }
   sup, sub { font-size: .69em; line-height: 0; }
   .keep { white-space: nowrap; }
-  .model-equation { margin: .95rem auto 1.1rem; color: var(--sumi); font-size: 1.35em; }
+  .model-equation { margin: .85rem auto 1rem; color: var(--sumi); font-size: 1.12em; }
+  .rank-law { margin: 1rem auto 1.25rem; color: var(--sumi); font-size: clamp(1.85rem, 2.6vw, 2.25rem); }
+  .rank-law mtd { padding: .12em .2em; text-align: left; }
+  .rank-law .condition { padding-left: .75em; font-size: .7em; }
   .powers { margin: .95rem 0; max-width: 30rem; padding: .12rem 0 .12rem 1.1rem; border-left: 2px solid var(--berlin); }
   .powers div { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .15rem 0; }
   .powers dt { font-size: 1em; }
@@ -238,7 +262,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
   @media (max-width: 600px) {
     .covariance-note { width: calc(100% - 2.5rem); padding-top: 1.6rem; }
     .location { margin-bottom: 1rem; }
-    .model-equation { font-size: min(1.25em, 5.35vw); }
+    .model-equation { font-size: min(1.08em, 5.35vw); }
     .powers { max-width: 25rem; }
     .powers dt span { margin-left: .15rem; }
     .materials { column-gap: .9rem; }
@@ -251,5 +275,6 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
     .covariance-note { width: 100%; padding: 0; font-size: 11pt; }
     .location, .materials, .cite-actions { display: none; }
     h1, h2, .powers { break-after: avoid; }
+    .rank-law { break-inside: avoid; }
   }
 </style>
