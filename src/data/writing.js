@@ -6,12 +6,12 @@ export const writing = [
   {
     href: '/writing/equal-time-covariance/',
     title: 'Reciprocity and the equal-time covariance spectrum',
-    description: 'Near instability, every fixed reciprocal weight correlation 0 ≤ ρ < 1 gives the same rescaled upper covariance profile, with rank exponent 4/3. Exact symmetry gives 2/3. Finite recordings can miss the difference.',
+    description: 'In a random linear network driven by white noise, the critical equal-time covariance spectrum has rank exponent 2/3 at exact symmetry. Even a small fixed asymmetry gives 4/3 among the high-variance modes.',
     date: '2026-12-03',
     kind: 'Research note',
-    readingTime: '4 min read',
+    readingTime: '3 min read',
     cta: 'Read research note',
-    image: { src: '/writing/equal-time-covariance/variance-ratio.png', width: 1320, height: 828 },
+    image: { src: '/writing/equal-time-covariance/critical-profiles.png', width: 1034, height: 921 },
   },
   {
     href: '/writing/scientific-worlds/',

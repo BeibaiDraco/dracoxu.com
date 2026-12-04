@@ -1,30 +1,25 @@
 ---
 interface Props {
-  directory: string;
-  name: string;
+  src: string;
+  width: number;
+  height: number;
   alt: string;
-  lead?: boolean;
 }
-
-const { directory, name, alt, lead = false } = Astro.props;
+const { src, width, height, alt } = Astro.props;
 ---
 
 <figure>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset={`${directory}${name}-dark.png`} />
-    <img src={`${directory}${name}.png`} {alt} width="1320" height="828"
-      loading={lead ? 'eager' : 'lazy'} fetchpriority={lead ? 'high' : undefined} decoding="async" />
-  </picture>
+  <img {src} {width} {height} {alt} loading="lazy" decoding="async" />
   <figcaption><slot /></figcaption>
 </figure>
 
 <style>
-  figure { margin: 0; min-width: 0; }
-  picture, img { display: block; width: 100%; height: auto; }
-  figcaption {
-    max-width: 58ch; margin: .65rem .35rem 0;
-    color: var(--sea); font-size: 1.06rem; line-height: 1.45;
-  }
+  figure { margin: 1.35rem auto 1.4rem; max-width: 34rem; }
+  img { display: block; width: min(100%, 25.5rem); height: auto; margin-inline: auto; }
+  figcaption { margin: .7rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--sea); }
   figcaption :global(strong) { color: var(--contour); font-weight: 550; }
-  @media print { figure { break-inside: avoid; } }
+  @media (prefers-color-scheme: light) { img { mix-blend-mode: multiply; } }
+  :global(:root[data-theme="dark"]) img { mix-blend-mode: normal; }
+  :global(:root[data-theme="light"]) img { mix-blend-mode: multiply; }
+  @media print { figure { break-inside: avoid; } img { max-height: 19rem; width: auto; } }
 </style>

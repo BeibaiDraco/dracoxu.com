@@ -88,6 +88,7 @@ literally `git`, stored in the macOS keychain — you never see or handle it.
 ## Style / content judgement
 
 - A published figure should show its main effect by eye at the size visitors actually see it, including on a phone. Label the comparison on the figure and tell the reader where to look in the caption. Check the Writing thumbnail as well as the article view.
+- Introduce the measured quantity before showing a derived ratio or slope. For a research note, prefer an original paper panel when its axes and curves already show the result. Cite the panel and explain what the reader can see.
 
 - The projects and the publications carry deliberately *identical* visual weight —
   no flagship, no "current focus" badge. If a visitor can tell which project is the

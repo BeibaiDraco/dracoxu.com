@@ -8,167 +8,157 @@ const { href, title, description, date, image } = entry;
 const canonical = new URL(href, Astro.site).href;
 const dateLabel = new Intl.DateTimeFormat('en-US', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-}).format(new Date(`${date}T12:00:00Z`));
-const materials = [
-  { file: 'manuscript.pdf', label: 'Manuscript', detail: 'PDF · 26 pages' },
-  { file: 'supplement.pdf', label: 'Math supplement', detail: 'PDF · 49 pages' },
-  { file: 'research-archive.zip', label: 'Research archive', detail: 'Code & data · 16.5 MB ZIP' },
-];
+}).format(new Date(date + 'T12:00:00Z'));
 ---
 
 <Base {title} {description} current="Writing" article={true} author="Yunlong Xu"
   publishedTime={date} updated={dateLabel} noindex={Boolean(entry.hidden)}
-  socialImage={{ ...image, type: 'image/png', alt: 'Predicted PC variance differs by a factor of 4.23 below rank one, but by only 2% at rank 40, in a comparison of nearly and exactly symmetric wiring.' }}>
+  socialImage={{ ...image, type: 'image/png', alt: 'Original Supplementary Figure S2b. At large rescaled rank, the black asymmetric variance curve falls more steeply than the blue symmetric curve.' }}>
   <Fragment slot="head">
     <meta name="citation_title" content={title} />
     <meta name="citation_author" content="Xu, Yunlong" />
     <meta name="citation_publication_date" content={date.replaceAll('-', '/')} />
     <link rel="alternate" type="application/x-bibtex" href={href + 'citation.bib'} title="Citation for this research note" />
   </Fragment>
-  <article class="bay note-page" aria-labelledby="article-title">
-    <div class="wide sheet">
-      <header class="opening">
-        <p class="trail"><span class="seal" aria-hidden="true"></span><a href="/writing/">Writing</a>
-          <span aria-hidden="true">/</span> Theoretical neuroscience</p>
-        <div class="spread opening-grid">
-          <div class="opening-copy">
-            <h1 id="article-title">{title}</h1>
-            <p class="dek">Near instability, the leading principal-component variances of a random linear
-              recurrent network follow the same limiting curve after rescaling rank and variance.
-              This holds for every fixed reciprocal weight correlation <span class="math">0 ≤ ρ &lt; 1</span>.
-              Variance decays along the tail with rank exponent <strong>4/3</strong>. Reciprocity changes the amplitude and the
-              crossover rank. Exact symmetry gives the known exponent <strong>2/3</strong>.</p>
-            <p class="scope">A closed matrix equation gives the full spectrum at positive damping.
-              The critical laws take network size to infinity before damping vanishes.</p>
-            <p class="credit">Mathematics and computation by <strong>GPT-6 Pro</strong>.</p>
-            <p class="byline">Yunlong Xu <span>·</span> <time datetime={date}>{dateLabel}</time> <span>·</span> <a href="#cite">Cite this note</a></p>
-          </div>
-          <CovariancePlot directory={href} name="variance-ratio" lead
-            alt="At the same damping, the predicted PC variance for nearly symmetric wiring is 4.23 times the symmetric prediction at a theoretical rank below one. It is only 1.02 times the symmetric prediction at rank 40.">
-            <strong>Nearly equal slopes over observable ranks.</strong> The shaded ranks fall below one PC
-            on a 4,000-neuron scale. The variance ratio is 4.23 at <i>k</i> = 0.0004 and 1.02 at PC 40.
-            Over PCs 11–40 (bracket), log–log fits weighted by 1/<i>k</i> give 0.684 (ρ = 0.9875)
-            and 0.670 (ρ = 1). Both spectra are population quantiles at δ = 1.56 × 10<sup>−9</sup>.
-          </CovariancePlot>
-          <nav aria-label="Research materials" class="materials">
-            {materials.map(({ file, label, detail }) => (
-              <a href={href + file}><span>{label}</span><small>{detail}</small></a>
-            ))}
-          </nav>
-        </div>
-      </header>
 
-      <section class="spread section" aria-labelledby="slopes">
-        <div class="copy">
-          <h2 id="slopes">The network and its covariance law</h2>
-          <p>Let <i>J</i> connect <i>N</i> neurons. Each weight takes the values ±1/√<i>N</i> with equal
-            probability. Opposite weights <i>J</i><sub>ij</sub> and <i>J</i><sub>ji</sub> have correlation ρ.
-            Different pairs are independent. Independent unit white noise drives each neuron.</p>
-          <p class="equation"><span class="math">d<i>x</i> = <i>Bx</i> d<i>t</i> + d<i>W</i></span>,
-            <span class="math"><i>B</i> = <i>J</i>/(1 + ρ) − (1 + δ)<i>I</i>.</span></p>
-          <p>The leak exceeds the limiting stability edge by δ &gt; 0. For a stable network the equal-time
-            covariance <i>C</i> solves <span class="math"><i>BC</i> + <i>CB</i><sup>⊤</sup> = −<i>I</i></span>.
-            Hu and Sompolinsky studied long observation windows. Equal-time covariance integrates the
-            cross-spectral matrix over frequency. A matrix Dyson equation gives the large-<i>N</i> spectrum of <i>C</i> and its edges
-            without fitted parameters.
-            <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010327">Long-window theory</a> ·
-            <a href={href + 'supplement.pdf#page=3'}>Equal-time derivation, §S1</a>.</p>
-          <h3>The critical rank exponents</h3>
-          <p>Order the eigenvalues as <span class="math"><i>c</i><sub>1</sub> ≥ <i>c</i><sub>2</sub> ≥ …</span>
-            and now let δ ↓ 0. At ρ = 1 the semicircle edge gives
-            <span class="math"><i>c</i><sub>k</sub> ∝ (<i>k</i>/<i>N</i>)<sup>−2/3</sup></span>.</p>
-          <p>For fixed ρ &lt; 1, put <span class="math">η = 1 − ρ</span> and measure rank in units of
-            <i>N</i>δ<sup>3/2</sup>, so <span class="math"><i>r</i> = <i>k</i>/(<i>N</i>δ<sup>3/2</sup>)</span>.
-            The rescaled variance δ<sup>2</sup><i>c</i><sub>k</sub>/η<sup>2</sup> has a common limiting profile.
-            Its tail decays as <i>r</i><sup>−4/3</sup>. Feng obtained the independent-weight case ρ = 0.
-            <a href="https://arxiv.org/abs/2610.34920">Independent-weight theory</a>.</p>
-          <p>At finite damping, the top of the spectrum flattens up to ranks of order <i>N</i>δ<sup>3/2</sup>.
-            A second scale, <i>N</i>η<sup>3</sup>, locates the bend near symmetry.</p>
-        </div>
-        <CovariancePlot directory={href} name="rank-exponent"
-          alt="For both near-symmetric model spectra, the magnitude of the local slope drops from about 1.29 at the smallest plotted ranks to 0.68–0.70 at the largest. The horizontal references are 4/3 and 2/3.">
-          <strong>Local slope at finite damping.</strong> The two curves nearly overlap, falling from 1.29
-          on the left to 0.68–0.70 on the right. The plot measures rank in units of the crossover
-          scale <i>N</i>η<sup>3</sup>. In the steep part, <span class="math"><i>N</i>δ<sup>3/2</sup> ≪ <i>k</i> ≪ <i>N</i>η<sup>3</sup></span>,
-          so <i>r</i> is already large. Both curves use δ = 10<sup>−5</sup>η<sup>2</sup>.
-          <a href={href + 'manuscript.pdf#page=10'}>Original rank spectra</a>.
-        </CovariancePlot>
-      </section>
+  <article class="covariance-note" aria-labelledby="article-title">
+    <header class="opening">
+      <p class="location"><a href="/writing/">Writing</a><span aria-hidden="true">/</span>Theoretical neuroscience</p>
+      <h1 id="article-title">{title.split(/(equal-time)/).map(part =>
+        part === 'equal-time' ? <span class="keep">{part}</span> : part)}</h1>
+      <p class="lead">In a random linear recurrent network driven by independent white noise, the
+        eigenvalues of the equal-time covariance give the principal-component variances, ranked from
+        largest to smallest. Near instability, the high-variance spectrum has two possible decay laws
+        at large rescaled rank <i>r</i>.</p>
+      <dl class="powers" aria-label="Critical decay of principal-component variance with rank">
+        <div><dt>Exactly symmetric weights <span>ρ = 1</span></dt><dd><i>r</i><sup>−2/3</sup></dd></div>
+        <div><dt>Any fixed asymmetry <span>0 ≤ ρ &lt; 1</span></dt><dd><i>r</i><sup>−4/3</sup></dd></div>
+      </dl>
+      <p class="result">Pachitariu and colleagues derived the symmetric exponent. Feng obtained 4/3 for
+        independent weights (ρ = 0). We find the same rescaled curve for every fixed reciprocal weight
+        correlation <span class="keep">0 &lt; ρ &lt; 1</span>, however close ρ is to one. Reciprocity
+        changes the variance scale and the ranks over which 4/3 is visible. A closed equation gives
+        the full large-network spectrum at positive damping.</p>
+      <p class="byline"><span>Yunlong Xu</span><time datetime={date}>{dateLabel}</time></p>
+      <p class="credit">Mathematics and computation by <strong>GPT-6 Pro</strong>.</p>
+      <nav class="materials" aria-label="Research materials">
+        <a href={href + 'manuscript.pdf'}>Manuscript PDF</a>
+        <a href={href + 'supplement.pdf'}>Supplement PDF</a>
+        <a href={href + 'research-archive.zip'}>Code &amp; data</a>
+        <a href="#cite">Cite this note</a>
+      </nav>
+    </header>
 
-      <section class="spread section" aria-labelledby="ranks">
-        <div class="copy">
-          <h2 id="ranks">Spectral shape changes before mean variance</h2>
-          <p>Matching the two power laws puts the bend near
-            <span class="math"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>η<sup>3</sup></span>.
-            A broad 4/3 window between the plateau and the bend requires <span class="math">δ ≪ η<sup>2</sup></span>.
-            A uniform proof across moving rank windows remains open.
-            <a href={href + 'supplement.pdf#page=16'}>Rank limits, §S6</a>.</p>
-          <p>Rare high-variance PCs dominate the total variance closer to instability, when
-            <span class="math">δ ≪ η<sup>4</sup></span>. When <span class="math">η<sup>4</sup> ≪ δ ≪ η<sup>2</sup></span>, the upper
-            spectrum has already changed while the mean PC variance tends to one.</p>
-          <p>At ρ = 0.8 and δ = 0.004, the predicted exponent over PCs 11–500 is 0.801.
-            Direct Lyapunov solves at <i>N</i> = 4,000 gave a mean of 0.806 over the two stable draws out of three.
-            <a href={href + 'manuscript.pdf#page=9'}>Finite-network results</a>.</p>
-        </div>
-        <div class="rank-example">
-          <table>
-            <caption>Asymptote matching at <i>N</i> = 10,000</caption>
-            <thead><tr><th scope="col">Reciprocity ρ</th><th scope="col">Estimated rank <i>k</i><sub>∗</sub></th></tr></thead>
-            <tbody>
-              <tr><th scope="row">0.90</th><td>1.86</td></tr>
-              <tr><th scope="row">0.95</th><td>0.23</td></tr>
-            </tbody>
-          </table>
-          <p>At ρ = 0.90 the estimated bend is near PC 2. At ρ = 0.95 it falls below PC 1.
-            A fit over PCs 11–500 misses the steeper regime in both examples.</p>
-        </div>
-      </section>
+    <section aria-labelledby="model">
+      <h2 id="model">A linear network driven by white noise</h2>
+      <p>Let <i>x</i>(<i>t</i>) be the activity of <i>N</i> neurons. Each recurrent weight takes the
+        values ±1/√<i>N</i> with equal probability. Reciprocal weights have correlation
+        <span class="keep">ρ = Corr(<i>J</i><sub>ij</sub>, <i>J</i><sub>ji</sub>)</span>, independently
+        across pairs. The dynamics are</p>
+      <math display="block" class="model-equation" aria-label="d x equals the quantity J divided by one plus rho minus one plus delta times the identity, applied to x, times d t, plus d W.">
+        <mrow><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mo>[</mo>
+          <mfrac><mi>J</mi><mrow><mn>1</mn><mo>+</mo><mi>ρ</mi></mrow></mfrac>
+          <mo>−</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>δ</mi><mo stretchy="false">)</mo></mrow><mi>I</mi><mo>]</mo>
+          <mi>x</mi><mspace width="0.16em"/><mi mathvariant="normal">d</mi><mi>t</mi>
+          <mo>+</mo><mi mathvariant="normal">d</mi><mi>W</mi><mo>.</mo>
+        </mrow>
+      </math>
+      <p>Here <i>W</i> has independent standard Brownian components. The damping δ &gt; 0 measures
+        distance from the large-network stability threshold. For a stable network the stationary
+        equal-time covariance is
+        <span class="keep"><i>C</i> = 𝔼[<i>x</i>(<i>t</i>)<i>x</i>(<i>t</i>)<sup>⊤</sup>]</span>.
+        Its <i>k</i>th largest eigenvalue <i>c</i><sub>k</sub> is the variance of the <i>k</i>th principal component.</p>
+      <p>A closed matrix Dyson equation determines the entire large-network spectrum of <i>C</i>,
+        including its upper edge, for every <span class="keep">0 ≤ ρ ≤ 1</span> and every fixed δ &gt; 0.
+        The calculation integrates the cross-spectral matrix over frequency. Hu and Sompolinsky derived
+        the corresponding law for long observation windows.
+        <a href={href + 'supplement.pdf#page=3'}>Equal-time derivation</a> ·
+        <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010327">Long-window theory</a></p>
+    </section>
 
-      <section class="spread section" aria-labelledby="timing">
-        <div class="copy">
-          <h2 id="timing">Consequences for connectivity inference</h2>
-          <p>Pachitariu and colleagues measured shared spontaneous activity between two groups of mouse
-            neurons (SVCA2). The cortical rank exponent was about 0.78, consistent with their symmetric
-            model. Their asymmetric simulation gave about 1.25 over a finite rank range. The crossover
-            explains how a near-symmetric network can also show shallow slopes in its full-state spectrum.</p>
-          <p>The measurement itself changes the prediction. In an exactly symmetric model the fitted
-            exponent is 0.708 for full covariance and 0.770 for the singular values of cross-covariance
-            between two population halves. Both use the same 23-step average, modeled <i>N</i> = 5,000
-            and ranks 11–500. <a href={href + 'manuscript.pdf#page=13'}>Observation model, Fig. 4</a>.</p>
-          <p>In the recordings, higher-variance PCs also decayed more slowly, and lagged dynamic mode
-            decomposition showed little rotation. Testing the near-symmetric model against both SVCA2 and
-            these temporal measurements remains open.
-            <a href="https://www.nature.com/articles/s41586-026-10528-1">Mouse recordings, Figs. 2–3</a>.</p>
-          <p>Equal-time covariance alone also leaves the drift undetermined in the broader class of stable
-            linear systems. Every drift
-            <span class="math"><i>B</i> = (−<i>I</i>/2 + Ω)<i>C</i><sup>−1</sup></span> with skew-symmetric Ω
-            preserves a given positive-definite <i>C</i> under unit noise. Lagged covariance
-            <span class="math">Γ(<i>t</i>) = exp(<i>tB</i>)<i>C</i></span> distinguishes members of this family.
-            <a href={href + 'supplement.pdf#page=29'}>Exact construction, §S8.7</a>.</p>
-        </div>
-        <CovariancePlot directory={href} name="lag-covariance"
-          alt="Both two-neuron systems start at zero lag asymmetry. The symmetric system stays at zero. The asymmetric system rises to about 0.7 and then decays.">
-          <strong>Identical zero-lag covariance, distinct lagged responses.</strong> Two stable two-neuron
-          systems have the same covariance matrix and PC variances (3, 1). At <i>t</i> = 2.2 the directional
-          difference (Γ<sub>12</sub> − Γ<sub>21</sub>)/√(<i>C</i><sub>11</sub><i>C</i><sub>22</sub>) reaches 0.69 for the asymmetric drift. It vanishes at
-          every lag for the symmetric drift.
-        </CovariancePlot>
-      </section>
-      <section class="citation" id="cite" aria-labelledby="cite-title">
-        <h2 id="cite-title">Cite this note</h2>
-        <p id="citation-text">Xu, Yunlong ({dateLabel}). <cite>{title}</cite>. Research note.
-          Mathematics and computation by GPT-6 Pro. <a href={canonical}>{canonical}</a></p>
-        <div class="cite-actions">
-          <a href={href + 'citation.bib'} download="xu-2026-equal-time-covariance.bib">Download BibTeX</a>
-          <button type="button" data-copy-citation hidden>Copy citation</button>
-          <span role="status" aria-live="polite"></span>
-        </div>
-        <p class="record">Yunlong Xu supplied the network model. GPT-6 Pro produced the manuscript.
-          The supplement gives the proofs. The archive contains the population solver, per-seed simulation
-          outcomes, figure inputs and Lean checks for three finite-dimensional trace
-          identities. <a href={href + 'supplement.pdf#page=43'}>Formal verification record, §S11</a>.</p>
-      </section>
-    </div>
+    <section aria-labelledby="powers">
+      <h2 id="powers">Exact symmetry and fixed asymmetry</h2>
+      <p>Take <i>N</i> → ∞ first and then let δ ↓ 0. The rescaled rank
+        <span class="keep"><i>r</i> = <i>k</i>/(<i>N</i>δ<sup>3/2</sup>)</span> magnifies the
+        high-variance end of the spectrum. Moving right in the figure means moving to higher ranks
+        within that part of the spectrum.</p>
+      <p>The symmetric power follows from the semicircle edge. For fixed ρ &lt; 1 the amplitude of
+        the high-variance modes scales as <span class="keep">(1 − ρ)²/δ²</span>. Dividing by that
+        amplitude gives the same limiting curve at every fixed asymmetry.
+        <a href="https://arxiv.org/abs/2610.34920">Feng’s independent-weight result</a></p>
+      <CovariancePlot src={href + 'critical-profiles.png'} width={1034} height={921}
+        alt="At large rescaled rank the blue symmetric curve approaches a slope of minus two-thirds. The black fixed-asymmetry curve falls more steeply, approaching minus four-thirds.">
+        <strong>On the right, the black curve falls more steeply.</strong> The blue symmetric curve
+        approaches slope −2/3 and the black asymmetric curve approaches −4/3. The dashed lines
+        mark these slopes. Each curve uses its own variance
+        units, <span class="keep"><i>x</i> = δ<i>c</i><sub>k</sub></span> for blue and
+        <span class="keep"><i>x</i> = δ²<i>c</i><sub>k</sub>/η²</span> for black, with
+        <span class="keep">η = 1 − ρ</span>.
+        <a href={href + 'supplement.pdf#page=45'}>Supplement, Fig. S2b</a>
+      </CovariancePlot>
+    </section>
+
+    <section aria-labelledby="crossover">
+      <h2 id="crossover">The observable range of the 4/3 law</h2>
+      <p>The first figure magnifies the highest-variance part of the spectrum. In a finite, nearly
+        symmetric network this region can contain only a few PCs. Farther down the full spectrum the slope
+        bends back toward 2/3. Matching the two power laws puts this bend near
+        <span class="keep"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>(1 − ρ)³</span>.</p>
+      <p>For 10,000 neurons at ρ = 0.90, the predicted bend is near the <strong>second principal
+        component</strong>. A slope fitted over PCs 11–500 starts well past it. That fit can look
+        symmetric even though the weights are asymmetric. The exact location of the turn depends on
+        damping. <a href={href + 'manuscript.pdf#page=10'}>Crossover estimate, Fig. 2</a></p>
+      <p>Damping also limits what is visible. A broad 4/3 regime requires
+        <span class="keep">δ ≪ (1 − ρ)²</span>. The leading components dominate the total variance
+        only closer to instability, when <span class="keep">δ ≪ (1 − ρ)⁴</span>.
+        <a href={href + 'manuscript.pdf#page=7'}>Variance scales, Fig. 1</a></p>
+      <p>Pachitariu and colleagues fitted an exponent near 1.25 in asymmetric simulations and
+        intermediate values at partial symmetry. A finite range of ranks can give such intermediate
+        slopes. At <i>N</i> = 4,000, ρ = 0.8 and δ = 0.004, our equation predicts 0.801 for PCs
+        11–500. Direct covariance solves gave 0.806 on average over the two stable draws out of three.
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13391357/#Fig1">Earlier simulations, Fig. 1 and Extended Data Fig. 2</a> ·
+        <a href={href + 'manuscript.pdf#page=9'}>Finite-network check</a></p>
+    </section>
+
+    <section aria-labelledby="recordings">
+      <h2 id="recordings">What a cortical slope can establish</h2>
+      <p>Pachitariu and colleagues found a rank exponent of about 0.78 in mouse cortex. They used
+        SVCA2, which estimates the shared spectrum from the cross-covariance between two groups of
+        neurons. The measurement also matters in the model. With 5,000 neurons, exactly symmetric
+        weights and the same 23-step time average, fitting PCs 11–500 gives <strong>0.708</strong>
+        for full covariance and <strong>0.770</strong> for the split-population cross-covariance.</p>
+      <CovariancePlot src={href + 'observation-model.png'} width={1028} height={827}
+        alt="At 5,000 modeled neurons the dashed SVCA2 prediction lies inside the grey band bracketing the cortical and brainwide mean exponents. The solid full-covariance prediction falls below the band.">
+        <strong>One symmetric model, two predicted slopes.</strong> At 5,000 neurons, midway between
+        the first two labeled ticks, the dashed SVCA2
+        curve lies inside the grey band (0.75–0.80), which brackets the cortical and brainwide mean exponents.
+        The solid full-covariance curve lies below it.
+        <a href={href + 'manuscript.pdf#page=13'}>Manuscript, Fig. 4a</a>
+      </CovariancePlot>
+      <p>The full-network crossover allows a shallow slope even with asymmetric weights. Time adds
+        another constraint. In the broader class of stable linear networks, two systems can have
+        identical equal-time covariance and different lagged responses.
+        <a href={href + 'manuscript.pdf#page=16'}>Exact example, Fig. 6</a></p>
+      <p>In the mouse recordings higher-variance PCs decayed more slowly, and lagged dynamics showed
+        little rotation. Whether a near-symmetric network reproduces both the measured SVCA2 spectrum
+        and those temporal observations remains open.
+        <a href="https://www.nature.com/articles/s41586-026-10528-1">Mouse recordings, Figs. 2–3</a></p>
+    </section>
+
+    <footer class="endmatter" id="cite">
+      <h2>Cite this note</h2>
+      <p id="citation-text">Xu, Yunlong ({dateLabel}). <cite>{title}</cite>. Research note.
+        Mathematics and computation by GPT-6 Pro. <a href={canonical}>{canonical}</a></p>
+      <div class="cite-actions">
+        <a href={href + 'citation.bib'} download="xu-2026-equal-time-covariance.bib">Download BibTeX</a>
+        <button type="button" data-copy-citation hidden>Copy citation</button>
+        <span role="status" aria-live="polite"></span>
+      </div>
+      <p class="record">Yunlong Xu supplied the network model. GPT-6 Pro carried out the mathematics
+        and computation and produced the 26-page manuscript. The 49-page supplement gives the proofs.
+        The research archive includes the figure sources, solver, per-seed results and Lean checks of
+        three finite-dimensional trace identities.</p>
+    </footer>
   </article>
 </Base>
 
@@ -190,72 +180,55 @@ const materials = [
 </script>
 
 <style>
-  .sheet { padding-block: var(--ma-5) var(--ma-4); }
-  .opening { padding-bottom: var(--ma-5); }
-  .trail, .byline, .materials small { font-family: var(--mono); color: var(--sea); }
-  .trail {
-    display: flex; align-items: center; gap: .75rem; margin: 0 0 var(--ma-4);
-    font-size: .82rem; line-height: 1.5;
+  .covariance-note {
+    width: min(100% - 3rem, 43rem); margin-inline: auto;
+    padding: clamp(2rem, 4vw, 4rem) 0 3.5rem;
+    font-size: clamp(1.12rem, 1.32vw, 1.24rem); line-height: 1.55;
   }
-  .trail .seal { flex: none; }
-  .spread {
-    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
-  }
-  .opening-grid { grid-template-areas: 'intro plot' 'files plot'; row-gap: var(--ma-3); }
-  .opening-copy { grid-area: intro; }
-  .opening-grid > :global(figure) { grid-area: plot; }
-  h1, h2, caption { color: var(--sumi); }
-  h1 { max-width: 23ch; font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -.035em; }
-  .dek { max-width: 46ch; margin: 1.2rem 0; font-size: clamp(1.3rem, 1.75vw, 1.63rem); line-height: 1.37; }
-  .scope { max-width: 54ch; margin: 0 0 1.1rem; font-size: 1.13rem; line-height: 1.45; }
-  .credit { margin: 0; font-size: 1.08rem; }
+  .opening { padding-bottom: 1.55rem; border-bottom: 1px solid var(--kei); }
+  .location { display: flex; align-items: baseline; gap: .65rem; font: .79rem/1.5 var(--mono); color: var(--sea); margin: 0 0 1.3rem; }
+  h1 { color: var(--sumi); font-size: clamp(2.45rem, 4.2vw, 3.25rem); line-height: 1.04; letter-spacing: -.032em; }
+  .lead { margin: 1.15rem 0 1.05rem; font-size: clamp(1.28rem, 1.66vw, 1.49rem); line-height: 1.4; }
+  .result { margin: .8rem 0 1rem; }
+  .byline { display: flex; flex-wrap: wrap; gap: .3rem .85rem; align-items: baseline; margin: 0; font-size: 1.02rem; }
+  .byline time { color: var(--sea); font-size: .85rem; }
+  .credit { margin: .06rem 0 0; font-size: 1rem; color: var(--sea); }
+  .materials, .cite-actions { display: flex; flex-wrap: wrap; gap: .28rem 1.1rem; align-items: baseline; }
+  .materials { margin: .65rem 0 0; font-size: .99rem; }
+  section { margin-top: 2.15rem; }
+  h2 { margin: 0 0 .65rem; color: var(--sumi); font-size: clamp(1.65rem, 2.45vw, 2.03rem); line-height: 1.15; letter-spacing: -.024em; text-wrap: pretty; }
+  section > p { margin: .62rem 0; }
   strong { font-weight: 600; }
-  .byline { margin: .25rem 0 0; font-size: .83rem; }
-  .byline span { padding-inline: .18rem; }
-  .byline a { white-space: nowrap; }
-  .materials { grid-area: files; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
-  .materials a { display: block; font-size: 1.07rem; line-height: 1.45; text-decoration: none; }
-  .materials a span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-  .materials small { display: block; margin-top: .25rem; font-size: .77rem; line-height: 1.5; }
-  .section { padding-block: var(--ma-5); border-top: 1px solid var(--kei); }
-  .copy { max-width: 54ch; font-size: 1.18rem; line-height: 1.52; }
-  .copy h2 { margin-bottom: 1rem; font-size: clamp(1.75rem, 2.6vw, 2.25rem); letter-spacing: -.025em; line-height: 1.12; }
-  .copy h3 { margin: 1.25rem 0 .55rem; font-size: 1.45rem; line-height: 1.22; }
-  .copy .equation { line-height: 1.7; }
-  .copy p { margin: 0 0 .85em; }
-  .copy p:last-child, .rank-example p:last-child { margin-bottom: 0; }
-  .math { white-space: nowrap; }
-  sup, sub { font-size: .7em; line-height: 0; }
-  .rank-example { max-width: 34rem; }
-  .rank-example table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  caption { text-align: left; font-size: 1.45rem; line-height: 1.2; margin-bottom: .75rem; text-wrap: balance; }
-  th, td { text-align: left; padding: .45rem .15rem; border-bottom: 1px solid var(--kei); }
-  thead th { font-size: .96rem; font-weight: 450; color: var(--sea); }
-  tbody th, td { font-size: 1.55rem; line-height: 1.2; font-weight: 450; }
-  td:last-child, th:last-child { text-align: right; }
-  .rank-example p { margin-top: .75rem; color: var(--sea); font-size: 1.06rem; line-height: 1.45; }
-  .citation { padding-top: var(--ma-4); border-top: 1px solid var(--berlin); }
-  .citation h2 { font-size: 1.6rem; margin-bottom: .45rem; }
-  .citation p { max-width: 70ch; overflow-wrap: anywhere; font-size: 1.08rem; line-height: 1.45; }
-  .citation .record { margin: 1rem 0 0; color: var(--sea); font-size: 1rem; }
-  .cite-actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1.5rem; font-size: 1rem; }
-  .cite-actions button { background: none; border: 0; padding: 0; color: var(--wave); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .19em; }
+  sup, sub { font-size: .69em; line-height: 0; }
+  .keep { white-space: nowrap; }
+  .model-equation { margin: .95rem auto 1.1rem; color: var(--sumi); font-size: 1.35em; }
+  .powers { margin: .95rem 0; max-width: 30rem; padding: .12rem 0 .12rem 1.1rem; border-left: 2px solid var(--berlin); }
+  .powers div { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .15rem 0; }
+  .powers dt { font-size: 1em; }
+  .powers dt span { margin-left: .38rem; color: var(--sea); white-space: nowrap; }
+  .powers dd { margin: 0; color: var(--sumi); font-size: 1.4em; line-height: 1.28; }
+  a { text-underline-offset: .18em; }
+  .endmatter { margin-top: 2.55rem; padding-top: 1.2rem; border-top: 1px solid var(--kei); font-size: 1rem; }
+  .endmatter h2 { font-size: 1.45rem; }
+  .endmatter p { margin: .5rem 0; overflow-wrap: anywhere; }
+  .endmatter .record { margin-top: 1rem; color: var(--sea); font-size: .95rem; }
+  .cite-actions button { padding: 0; border: 0; background: none; color: var(--wave); font: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
   .cite-actions [role=status] { color: var(--sea); }
-  @media (max-width: 800px) {
-    .sheet { max-width: 42rem; margin-inline: auto; padding-top: var(--ma-4); }
-    .spread { grid-template-columns: minmax(0, 1fr); gap: var(--ma-4); }
-    .opening-grid { grid-template-areas: 'intro' 'plot' 'files'; row-gap: 1rem; }
-    .copy { max-width: none; }
-    .rank-example { max-width: none; }
-    h1 { font-size: clamp(2.45rem, 7.5vw, 3.7rem); }
-    .section { padding-block: 2rem; }
+  @media (max-width: 600px) {
+    .covariance-note { width: calc(100% - 2.5rem); padding-top: 1.6rem; }
+    .location { margin-bottom: 1rem; }
+    .model-equation { font-size: min(1.25em, 5.35vw); }
+    .powers { max-width: 25rem; }
+    .powers dt span { margin-left: .15rem; }
+    .materials { column-gap: .9rem; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 2.1rem; }
+    .lead { font-size: 1.17rem; }
   }
   @media print {
-    .spread { display: block; }
-    .section, .opening { padding-block: 1rem; }
-    .sheet { max-width: 44rem; margin-inline: auto; }
-    .spread > :global(figure) { margin: 1rem 0; max-width: 30rem; }
-    .rank-example { margin-block: 1rem; break-inside: avoid; }
+    .covariance-note { width: 100%; padding: 0; font-size: 11pt; }
+    .location, .materials, .cite-actions { display: none; }
+    h1, h2, .powers { break-after: avoid; }
   }
 </style>
