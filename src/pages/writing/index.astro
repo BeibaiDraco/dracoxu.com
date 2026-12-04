@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { writing } from '../../data/writing.js';
+import '../../styles/paper-plot.css';
 
 const entries = writing.filter((entry) => !entry.hidden).sort((a, b) => b.date.localeCompare(a.date));
 const years = [...new Set(entries.map((entry) => entry.date.slice(0, 4)))];
@@ -36,7 +37,7 @@ const updated = entries.length ? new Intl.DateTimeFormat('en-US', {
               <p class="entry-bottom"><span>{entry.readingTime}</span><a href={entry.href} aria-label={`Read ${entry.title}`}>{entry.cta ?? 'Read essay'} <span aria-hidden="true">↗</span></a></p>
             </div>
             {entry.image && <a class="entry-cover" href={entry.href} tabindex="-1" aria-hidden="true">
-              <img src={entry.image.src} width={entry.image.width} height={entry.image.height}
+              <img class:list={{ 'paper-plot': entry.image.paperPlot }} src={entry.image.src} width={entry.image.width} height={entry.image.height}
                 alt="" loading="lazy" decoding="async" />
             </a>}
           </article>

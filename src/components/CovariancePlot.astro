@@ -1,4 +1,5 @@
 ---
+import '../styles/paper-plot.css';
 interface Props {
   src: string;
   width: number;
@@ -9,17 +10,15 @@ const { src, width, height, alt } = Astro.props;
 ---
 
 <figure>
-  <img {src} {width} {height} {alt} loading="lazy" decoding="async" />
+  <img class="paper-plot" {src} {width} {height} {alt} loading="lazy" decoding="async" />
   <figcaption><slot /></figcaption>
 </figure>
 
 <style>
-  figure { margin: 1.35rem auto 1.4rem; max-width: 34rem; }
-  img { display: block; width: min(100%, 25.5rem); height: auto; margin-inline: auto; }
-  figcaption { margin: .7rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--sea); }
+  figure { margin: 1.45rem auto 1.55rem; max-width: 29.5rem; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin: .7rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--sea); }
   figcaption :global(strong) { color: var(--contour); font-weight: 550; }
-  @media (prefers-color-scheme: light) { img { mix-blend-mode: multiply; } }
-  :global(:root[data-theme="dark"]) img { mix-blend-mode: normal; }
-  :global(:root[data-theme="light"]) img { mix-blend-mode: multiply; }
-  @media print { figure { break-inside: avoid; } img { max-height: 19rem; width: auto; } }
+  figcaption :global(a) { display: block; width: fit-content; margin-top: .22rem; }
+  @media print { figure { break-inside: avoid; max-width: 21rem; } }
 </style>

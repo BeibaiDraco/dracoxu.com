@@ -1,0 +1,8 @@
+@media screen {
+  .paper-plot { mix-blend-mode: multiply; }
+  :root[data-theme="dark"] .paper-plot { mix-blend-mode: normal; opacity: .86; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .paper-plot { mix-blend-mode: normal; opacity: .86; }
+}

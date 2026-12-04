@@ -11,7 +11,7 @@ export const writing = [
     kind: 'Research note',
     readingTime: '4 min read',
     cta: 'Read research note',
-    image: { src: '/writing/equal-time-covariance/critical-profiles.png', width: 1034, height: 921 },
+    image: { src: '/writing/equal-time-covariance/critical-profiles.png', width: 1034, height: 921, paperPlot: true },
   },
   {
     href: '/writing/scientific-worlds/',
