@@ -5,11 +5,11 @@
 export const writing = [
   {
     href: '/writing/equal-time-covariance/',
-    title: 'Reciprocity and the equal-time covariance spectrum',
-    description: 'In a random linear network driven by white noise, the critical equal-time covariance spectrum has rank exponent 2/3 at exact symmetry. Even a small fixed asymmetry gives 4/3 among the high-variance modes.',
+    title: 'Computing the equal-time covariance spectrum of random recurrent networks',
+    description: 'The critical high-variance profile has rank exponent 2/3 at exact symmetry and 4/3 at any fixed asymmetry. At weak damping the computed near-symmetric spectrum bends from 4/3 toward 2/3 as PC rank increases.',
     date: '2026-12-03',
     kind: 'Research note',
-    readingTime: '3 min read',
+    readingTime: '4 min read',
     cta: 'Read research note',
     image: { src: '/writing/equal-time-covariance/critical-profiles.png', width: 1034, height: 921 },
   },
