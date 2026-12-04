@@ -1,0 +1,30 @@
+---
+interface Props {
+  directory: string;
+  name: string;
+  alt: string;
+  lead?: boolean;
+}
+
+const { directory, name, alt, lead = false } = Astro.props;
+---
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset={`${directory}${name}-dark.png`} />
+    <img src={`${directory}${name}.png`} {alt} width="1320" height="828"
+      loading={lead ? 'eager' : 'lazy'} fetchpriority={lead ? 'high' : undefined} decoding="async" />
+  </picture>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  figure { margin: 0; min-width: 0; }
+  picture, img { display: block; width: 100%; height: auto; }
+  figcaption {
+    max-width: 58ch; margin: .65rem .35rem 0;
+    color: var(--sea); font-size: 1.06rem; line-height: 1.45;
+  }
+  figcaption :global(strong) { color: var(--contour); font-weight: 550; }
+  @media print { figure { break-inside: avoid; } }
+</style>

@@ -4,6 +4,16 @@
 // sitemap, and marks the page noindex; delete the line to publish it.
 export const writing = [
   {
+    href: '/writing/equal-time-covariance/',
+    title: 'Reciprocity and the equal-time covariance spectrum',
+    description: 'Near instability, every fixed reciprocal weight correlation 0 ≤ ρ < 1 gives the same rescaled upper covariance profile, with rank exponent 4/3. Exact symmetry gives 2/3. Finite recordings can miss the difference.',
+    date: '2026-12-03',
+    kind: 'Research note',
+    readingTime: '4 min read',
+    cta: 'Read research note',
+    image: { src: '/writing/equal-time-covariance/variance-ratio.png', width: 1320, height: 828 },
+  },
+  {
     href: '/writing/scientific-worlds/',
     title: 'The Measure of Worlds v1.0 · Virtual Brain',
     description: 'Can an AI work out what is worth measuring? In a virtual brain, Astra found that 32 neurons act as one number and held it at zero with eight connections. Told only the four-neuron rule, it built eight working circuits in 2 of 25 attempts; told the module plan, in 11 of 11.',
