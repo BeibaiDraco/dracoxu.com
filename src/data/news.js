@@ -1,8 +1,13 @@
 /* Carried over from the old Google Sites home page, complete and unaltered,
-   plus entries added since. 27 entries, newest first. Wording is his, not
+   plus entries added since, newest first. Wording is his, not
    rewritten. */
 
 export const news = [
+  {
+    date: '2026-12-04',
+    body: `Our preprint “Noema: Toward a Digital Visual Brain with One Promptable Model” is now on arXiv.`,
+    links: [{ label: 'arXiv', href: 'https://arxiv.org/abs/2612.01183' }],
+  },
   {
     date: '2026-08-20',
     body: `I have been awarded the Science and Society Sparks Program grant ($7,500 USD) from the Kavli Foundation, supporting my participation in the 2026 Sparks program this November and December.`,
