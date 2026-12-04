@@ -13,7 +13,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 ---
 
 <Base {title} {description} current="Writing" article={true} author={site.name}
-  publishedTime={date} updated={dateLabel} noindex={Boolean(entry.hidden)}
+  publishedTime={date} updated="December 4, 2026" noindex={Boolean(entry.hidden)}
   socialImage={{ ...image, type: 'image/png', alt: 'Original Supplementary Figure S2b. At large rescaled rank, the black asymmetric variance curve falls more steeply than the blue symmetric curve.' }}>
   <Fragment slot="head">
     <meta name="citation_title" content={title} />
@@ -27,20 +27,20 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
       <p class="location"><a href="/writing/">Writing</a><span aria-hidden="true">/</span>Theoretical neuroscience</p>
       <h1 id="article-title">{title.split(/(equal-time)/).map(part =>
         part === 'equal-time' ? <span class="keep">{part}</span> : part)}</h1>
-      <p class="lead">In a random linear recurrent network driven by independent white noise, the
-        eigenvalues of the equal-time covariance are the principal-component variances. Rank them from
-        largest to smallest. Near instability, rescaled rank <i>r</i> magnifies the leading PCs.
-        At large <i>r</i> their critical profile has two possible decay laws.</p>
+      <p class="lead">We compute the equal-time covariance spectrum of a random linear recurrent network
+        driven by independent white noise. The covariance eigenvalues are the principal component (PC)
+        variances, ranked from largest to smallest. In the large-network limit near instability, their
+        critical decay at large rescaled rank <i>r</i> depends on ρ, the correlation between reciprocal weights.</p>
       <dl class="powers" aria-label="Critical decay of principal-component variance with rank">
         <div><dt>Exactly symmetric weights <span>ρ = 1</span></dt><dd><i>r</i><sup>−2/3</sup></dd></div>
         <div><dt>Any fixed asymmetry <span>0 ≤ ρ &lt; 1</span></dt><dd><i>r</i><sup>−4/3</sup></dd></div>
       </dl>
-      <p class="result">The computed large-network spectrum shows both powers near symmetry. At weak
-        damping only a small fraction of all PCs lie in the steep 4/3 range near the top. At larger ranks within the
-        high-variance tail the decay approaches 2/3.
-        We compute the entire large-network spectrum at positive damping for every reciprocal weight
-        correlation <span class="keep">0 ≤ ρ ≤ 1</span>. All fixed <span class="keep">ρ &lt; 1</span> share the same rescaled
-        high-variance profile in the critical limit.</p>
+      <p class="result">Now consider a slope measured in one finite network with nearly symmetric weights.
+        Sufficiently close to instability, the large-network equation predicts a steep 4/3 decay beyond
+        the flattened top, then a gradual bend toward 2/3 farther down the same high-variance tail.
+        As the weights approach symmetry, the steep range occupies a smaller fraction of the modes.
+        A finite circuit may have too few to fit that slope. A fit beyond the bend can then resemble
+        that of a symmetric circuit.</p>
       <p class="byline"><span>{site.name}</span><time datetime={date}>{dateLabel}</time></p>
       <p class="credit">Mathematics and computation by <strong>GPT-6 Pro</strong>.</p>
       <nav class="materials" aria-label="Research materials">
@@ -65,8 +65,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
           <mo>+</mo><mi mathvariant="normal">d</mi><mi>W</mi><mo>.</mo>
         </mrow>
       </math>
-      <p>Here <i>W</i> has independent standard Brownian components and <span class="keep">δ &gt; 0</span> measures damping
-        beyond the large-network stability threshold. For a stable network the stationary equal-time covariance is
+      <p>Here <i>W</i> has independent standard Brownian components. The parameter <span class="keep">δ &gt; 0</span> is
+        the distance to the large-network stability threshold. Smaller δ means weaker damping, so the
+        slowest responses to a brief input last longer. For a stable network the stationary equal-time covariance is
         <span class="keep"><i>C</i> = 𝔼[<i>x</i>(<i>t</i>)<i>x</i>(<i>t</i>)<sup>⊤</sup>]</span>.
         Write <span class="keep"><i>c</i><sub>1</sub> ≥ ⋯ ≥ <i>c</i><sub>N</sub></span>
         for its eigenvalues. Then <i>c</i><sub>k</sub> is the variance of PC <i>k</i>.</p>
@@ -106,13 +107,14 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
           </mtable>
         </mrow>
       </math>
-      <p>At symmetry, the fraction of connectivity eigenvalues within ε of the upper edge scales as
-        ε<sup>3/2</sup>. At criticality a mode at that gap has variance proportional to
-        <span class="keep">1/ε</span>. Eliminating ε gives the 2/3 power. For fixed
-        <span class="keep">ρ &lt; 1</span> the spectral equation gives
+      <p>At symmetry, the connectivity modes are orthogonal and decay independently. The fraction of
+        connectivity eigenvalues within ε of the upper edge scales as ε<sup>3/2</sup>. At criticality
+        a mode at that gap has variance proportional to <span class="keep">1/ε</span>. Eliminating ε
+        gives the 2/3 power. With asymmetric weights, nonorthogonal modes can transiently amplify
+        fluctuations. For fixed <span class="keep">ρ &lt; 1</span> the spectral equation gives
         <span class="keep"><i>r</i> ∝ <i>x</i><sup>−3/4</sup></span> as <span class="keep"><i>x</i> ↓ 0</span>.
-        Inverting gives the 4/3 power. The whole rescaled curve agrees with Feng’s independent-weight
-        case (<span class="keep">ρ = 0</span>).
+        Inverting gives the 4/3 power. All fixed <span class="keep">ρ &lt; 1</span> share the full rescaled
+        profile that Feng derived for independent weights (<span class="keep">ρ = 0</span>).
         <a href={href + 'manuscript.pdf#page=5'}>Critical profiles, Theorem 2</a> ·
         <a href="https://arxiv.org/abs/2610.34920">Independent-weight case</a></p>
       <CovariancePlot src={href + 'critical-profiles.png'} width={1034} height={921}
@@ -125,38 +127,52 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 
     <section aria-labelledby="crossover">
       <h2 id="crossover">The crossover within one spectrum</h2>
-      <p>Now let η shrink along with δ. At fixed asymmetry the ratio <span class="keep"><i>s</i> = δ/η²</span>
-        tends to zero. Holding <i>s</i> at a positive constant as both vanish gives a crossover curve.
-        For small <i>s</i>, the computed
-        spectrum passes from a flattened top through a steep 4/3 range, then bends toward 2/3.
-        The two power laws intersect at <span class="keep"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>η³</span>.
-        Halving η at fixed <i>N</i> reduces this rank by a factor of eight.</p>
-      <p>The axes are now <span class="keep"><i>r</i><sub>s</sub> = <i>k</i>/(<i>N</i>η³) = <i>s</i><sup>3/2</sup><i>r</i></span>
+      <p>Each blue curve below is a large-network prediction at fixed reciprocal correlation and damping. Moving right means
+        reading progressively lower-variance modes of that same spectrum. Beyond the flattened top, the
+        calculated decay bends from the steep 4/3 range toward the shallower 2/3 range.
+        Matching the two power laws gives a characteristic rank
+        <span class="keep"><i>k</i><sub>∗</sub> ≈ 0.186 <i>N</i>η³</span>.
+        At fixed network size, halving η reduces the predicted number of modes before the bend eightfold.</p>
+      <p>To describe this crossover, let η and δ tend to zero together at fixed
+        <span class="keep"><i>s</i> = δ/η²</span>. The axes are
+        <span class="keep"><i>r</i><sub>s</sub> = <i>k</i>/(<i>N</i>η³) = <i>s</i><sup>3/2</sup><i>r</i></span>
         and <span class="keep"><i>x</i><sub>s</sub> = η²<i>c</i><sub>k</sub></span>. For small <i>s</i>,
         a large <i>r</i> can still be a small <i>r</i><sub>s</sub>. The 4/3 wing at the right
         of the black curve above thus appears at the left of the blue curves below.</p>
       <CovariancePlot src={href + 'rank-crossover.png'} width={1008} height={900}
         alt="From left to right the rescaled blue population spectra bend from the steeper 4/3 guide to the shallower 2/3 guide. The dotted vertical line marks where the two dashed asymptotes meet.">
-        <strong>Follow the blue curves from left to right.</strong> The computed spectra for
+        <strong>Follow either blue curve from left to right.</strong> The computed spectra for
         <span class="keep">ρ = 0.975</span> (solid) and 0.9875 (dashed) nearly overlap at
-        <span class="keep"><i>s</i> = 10<sup>−5</sup></span>. The black dashed
-        guides show 4/3 on the left and 2/3 on the right. The dotted line marks their intersection,
-        a reference rank within a gradual bend.
+        <span class="keep"><i>s</i> = 10<sup>−5</sup></span>. The dashed black guides have slopes
+        −4/3 on the left and −2/3 on the right. Their intersection sets the dotted reference rank
+        within the gradual bend.
         <a href={href + 'manuscript.pdf#page=10'}>Manuscript, Fig. 2b</a>
       </CovariancePlot>
     </section>
 
     <section aria-labelledby="observable">
       <h2 id="observable">When the 4/3 range is observable</h2>
-      <p>Damping flattens the top of the spectrum up to
-        <span class="keep"><i>k</i><sub>δ</sub> ∼ <i>N</i>δ<sup>3/2</sup></span>. The steep range lies at
+      <p>A slope fit needs several ranks between the flattened top and the bend. Damping sets the
+        first scale, <span class="keep"><i>k</i><sub>δ</sub> ∼ <i>N</i>δ<sup>3/2</sup></span>.
+        The steep range lies at
         <span class="keep"><i>k</i><sub>δ</sub> ≪ <i>k</i> ≪ <i>k</i><sub>∗</sub></span>.
         A broad interval requires <span class="keep">δ ≪ η²</span>. A uniform 4/3 law across this
         interval in the joint limit remains conjectural.
         <a href={href + 'manuscript.pdf#page=7'}>Tail matching</a></p>
-      <p>For <span class="keep">η⁴ ≪ δ ≪ η²</span> the upper spectrum has changed while the mean
-        variance per neuron stays close to its symmetric value of one. The leading PCs dominate
-        total variance only when <span class="keep">δ ≪ η⁴</span>.</p>
+      <p>Take reciprocal weight correlation <span class="keep">ρ = 0.90</span>. In a network of
+        <strong>10,000 neurons</strong>, the predicted bend is near the <strong>second component</strong>.
+        That leaves too few leading modes to estimate a steep slope. With 100,000 neurons at the
+        same correlation, the estimate moves to <span class="keep">rank 19</span>.
+        <a href={href + 'manuscript.pdf#page=8'}>Finite-network resolution</a></p>
+      <p>In a 4,000-neuron model with <span class="keep">ρ = 0.8</span> and
+        <span class="keep">δ = 0.004</span>, the matching estimate puts the bend near <span class="keep">rank 6</span>.
+        Fitting <span class="keep">ranks 11–500</span> therefore tests the shallower part beyond the estimated bend.
+        For those ranks, the full equation predicts an exponent of 0.801. Direct covariance solves
+        gave a mean of 0.806 in the two stable draws out of three.
+        <a href={href + 'manuscript.pdf#page=9'}>Numerical check</a></p>
+      <p>The shape of the spectrum changes before the leading modes dominate its total variance.
+        For <span class="keep">η⁴ ≪ δ ≪ η²</span> the mean variance per neuron is still close to its
+        symmetric value of one. The leading modes dominate only when <span class="keep">δ ≪ η⁴</span>.</p>
       <CovariancePlot src={href + 'phase-diagram.png'} width={1000} height={880}
         alt="Moving down at fixed asymmetry crosses the solid line at damping of order eta squared, opening a 4/3 range. Below the lower dashed line at damping of order eta to the fourth, the leading modes dominate total variance.">
         <strong>At <span class="keep">η = 0.1</span>, read straight down.</strong> Start in region I with a symmetric-like
@@ -167,23 +183,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         (vertical) and <span class="keep"><i>N</i>δ<sup>3/2</sup> = 1</span> (horizontal).
         <a href={href + 'manuscript.pdf#page=7'}>Manuscript, Fig. 1a</a>
       </CovariancePlot>
-      <p>A finite network also needs enough PCs in the steep range. At <span class="keep">ρ = 0.90</span> the crossover
-        estimate is near <strong>PC 2 in 10,000 neurons</strong> and <strong>PC 19 in 100,000</strong>.
-        A fit starting at PC 11 can therefore miss the steep range in the smaller network.
-        <a href={href + 'manuscript.pdf#page=8'}>Finite-network resolution</a></p>
-      <p>The full equation also predicts finite-rank fits. For <span class="keep"><i>N</i> = 4,000</span>, <span class="keep">ρ = 0.8</span> and
-        <span class="keep">δ = 0.004</span>, it gives 0.801 over PCs 11–500. Direct covariance solves gave a mean
-        of 0.806 in the two stable draws out of three.
-        <a href={href + 'manuscript.pdf#page=9'}>Numerical check</a></p>
     </section>
 
     <section aria-labelledby="recordings">
       <h2 id="recordings">An implication for neural recordings</h2>
-      <p>Pachitariu and colleagues derived the symmetric 2/3 law and measured a rank exponent near
-        0.78 in mouse cortex. A shallow slope is compatible with exact symmetry. The crossover gives
-        another possibility. A nearly symmetric circuit can produce a shallow fit when the measured
-        ranks lie beyond its steep leading modes. Whether it also reproduces the longer decay
-        times of high-variance PCs in the recordings remains open.
+      <p>Pachitariu and colleagues derived the 2/3 law for symmetric networks and measured a rank
+        exponent near 0.78 in mouse cortex. In the full-network calculation, nearly symmetric weights
+        can also give a shallow slope if the crossover falls before the first rank used in the fit.
+        Higher-variance components in the recordings also had longer decay times. Whether nearly
+        symmetric networks reproduce that temporal pattern remains open.
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13391357/#Fig2">Mouse recordings, Figs. 2–3</a></p>
     </section>
 

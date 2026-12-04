@@ -6,7 +6,7 @@ export const writing = [
   {
     href: '/writing/equal-time-covariance/',
     title: 'Computing the equal-time covariance spectrum of random recurrent networks',
-    description: 'The critical high-variance profile has rank exponent 2/3 at exact symmetry and 4/3 at any fixed asymmetry. At weak damping the computed near-symmetric spectrum bends from 4/3 toward 2/3 as PC rank increases.',
+    description: 'The critical rank exponent is 2/3 at exact symmetry and 4/3 at any fixed asymmetry. In a nearly symmetric network the steep decay can occupy just a few leading modes, leaving a shallow slope over the ranks used in a fit.',
     date: '2026-12-03',
     kind: 'Research note',
     readingTime: '4 min read',
