@@ -20,7 +20,7 @@ export const writing = [
     date: '2026-11-17',
     kind: 'Research',
     readingTime: '7 min read',
-    image: { src: '/images/writing/scientific-worlds/virtual-brain-v1.png', width: 1200, height: 630 },
+    image: { src: '/images/writing/scientific-worlds/solving-virtual-brain-v1.png', width: 1200, height: 630 },
   },
   {
     href: '/writing/mine-or-yours/',
