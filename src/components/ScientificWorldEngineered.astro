@@ -1,161 +1,293 @@
 ---
-import layout from '../data/scientific-worlds/brain-layout.json';
+import data from '../data/scientific-worlds/brain-diptych.json';
+import { makeDome, cerebrumOf, regionSeeds, camera, v3, type Vec3 } from '../lib/brain-geometry';
 
-interface Props {
-  frames: { input: string; controlled: string; target: number[]; before: number[]; after: number[] }[];
+// Two copies of the public teaching brain as one cartoon brain each: 30 regions, one
+// per hidden module. The left copy runs free; the right has Astra's interface wired in.
+// Region seeds, camera and leads are fixed here; the browser ray-marches the brains
+// (src/lib/brain-toy.frag.glsl). Frames come from the frozen engine; see data.source.
+const seeds = regionSeeds(cerebrumOf(makeDome(128)));
+const cam = camera([.86, -.18, -.42], [0, -.05, -.12]);
+const target = data.target;
+const frames = data.frames.map(f => ({ p: f.push, s: f.state, i: [...f.input].filter((_, k) => k % 18 === 0).join('') }));
+const first = frames[0];
+
+interface Layout {
+  name: string; w: number; h: number; scale: number; cy: number; arrow: number;
+  input: { labelY: number; y: number; cell: number[]; gap: number; font: number; sw: number; straight: boolean };
+  label: { y: number; font: number };
+  chip: { y: number; w: number; h: number; font: number; strip: number; lead: number; contact: number };
+  out: { y: number; cell: number[]; gap: number; row: number; font: number; markY: number; markFont: number; sw: number;
+         middle: boolean; verdictY: number; verdictFont: number; verdictLines: string[] };
 }
-const { frames } = Astro.props;
+const layouts: Layout[] = [
+  { name: 'wide', w: 640, h: 398, scale: 118, cy: 218, arrow: 1,
+    input: { labelY: 11, y: 18, cell: [5, 11], gap: 2, font: 11, sw: .7, straight: false },
+    label: { y: 78, font: 16 },
+    chip: { y: 96, w: 110, h: 17, font: 10.5, strip: 4, lead: .9, contact: 3.2 },
+    out: { y: 338, cell: [5.4, 11], gap: 1.3, row: 19, font: 10.5, markY: 17.4, markFont: 8.5, sw: .7, middle: false,
+           verdictY: 48, verdictFont: 11.5, verdictLines: ['matches the target, every input'] } },
+  { name: 'narrow', w: 640, h: 546, scale: 126, cy: 268, arrow: 1.6,
+    input: { labelY: 20, y: 32, cell: [12.5, 22], gap: 2, font: 20, sw: 1.2, straight: true },
+    label: { y: 114, font: 27 },
+    chip: { y: 130, w: 176, h: 28, font: 19, strip: 6, lead: 1.5, contact: 5.5 },
+    out: { y: 410, cell: [10.5, 22], gap: 1.5, row: 41, font: 17, markY: 38, markFont: 15, sw: 1.2, middle: true,
+           verdictY: 96, verdictFont: 21, verdictLines: ['matches the target,', 'every input'] } },
+];
 
-// The 30 hidden modules of the public teaching brain, one tile each, packed into
-// six bands so the region reads as one piece of tissue. Tile width follows the
-// module's grid (4, 6 or 8 neurons across); placement is only for the picture.
-const bands = [[6, 8, 4, 6], [4, 8, 6, 8, 6], [8, 4, 6, 8, 4, 6], [4, 8, 4, 8, 4, 8], [6, 4, 8, 4, 6, 4], [6, 8, 6]];
-const nudge = [-1, 1, 0, 1, -1, 2];
-const unit = 8, tileH = 32, gap = 6, left = 4, top = 58;
-const byWidth: Record<number, number[]> = { 4: [], 6: [], 8: [] };
-layout.modules.forEach((m, i) => byWidth[m.width].push(i));
-const bandWidth = (band: number[]) => band.reduce((a, w) => a + w * unit, 0) + (band.length - 1) * gap;
-const widest = Math.max(...bands.map(bandWidth));
-const tiles: { module: number; x: number; y: number; w: number; band: number }[] = [];
-bands.forEach((band, b) => {
-  let x = left + (widest - bandWidth(band)) / 2 + nudge[b] * unit;
-  const y = top + b * (tileH + gap);
-  for (const w of band) {
-    tiles.push({ module: byWidth[w].shift()!, x, y, w: w * unit, band: b });
-    x += w * unit + gap;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const tag = (name: string, attrs: Record<string, string | number>, text?: string) => {
+  const a = Object.entries(attrs).map(([k, v]) => ` ${k}="${typeof v === 'number' ? r1(v) : v}"`).join('');
+  return text === undefined ? `<${name}${a}/>` : `<${name}${a}>${esc(text)}</${name}>`;
+};
+const visible = seeds.filter(s => v3.dot(s.n, v3.mul(cam.dir, -1)) > .3);
+const wired = visible.filter((_, j) => j % 3 === 1);
+
+function scene(L: Layout) {
+  const out: string[] = [];
+  const project = (p: Vec3, cx: number) => {
+    const d = v3.sub(p, cam.target);
+    return [cx + v3.dot(d, cam.right) * L.scale, L.cy - v3.dot(d, cam.up) * L.scale];
+  };
+  const strip = (x0: number, y: number, bits: string | number[], cell: number[], gap: number, sw: number, kind: string, data?: string) =>
+    [...bits].forEach((b, i) => out.push(tag('rect', {
+      class: `cell ${kind}${String(b) === '1' ? ' on' : ''}`, ...(data ? { [data]: i } : {}),
+      x: x0 + i * (cell[0] + gap), y, width: cell[0], height: cell[1], 'stroke-width': sw })));
+  const a = 5 * L.arrow, head = `m-${r1(a)} -${r1(a * 1.2)}l${r1(a)} ${r1(a * 1.2)}l${r1(a)} -${r1(a * 1.2)}`;
+
+  // The same random input reaches both brains.
+  const I = L.input, iw = 40 * (I.cell[0] + I.gap) - I.gap, ix = L.w / 2 - iw / 2;
+  out.push(tag('text', { class: 't-sea', x: L.w / 2, y: I.labelY, 'text-anchor': 'middle', 'font-size': I.font }, 'random input'));
+  strip(ix, I.y, first.i, I.cell, I.gap, I.sw, 'in', 'data-in');
+  const y0 = I.y + I.cell[1] + 5, ay = L.label.y - L.label.font * 1.4;
+  for (const [from, to] of [[ix + iw * .104, 160], [ix + iw * .896, 480]]) {
+    const d = I.straight ? `M${to} ${y0}V${r1(ay)}` : `M${r1(from)} ${y0}C${r1(from)} ${r1(ay - 10)} ${to} ${r1(ay - 16)} ${to} ${r1(ay)}`;
+    out.push(tag('path', { class: 'guide', d: d + head, 'stroke-width': 1.1 * L.arrow }));
   }
-});
-const brainRight = Math.max(...tiles.map(t => t.x + t.w));
-const brainBottom = top + bands.length * (tileH + gap) - gap;
-const centre = (left + brainRight) / 2;
+  out.push(tag('text', { class: 'serif t-sumi', x: 160, y: L.label.y, 'text-anchor': 'middle', 'font-size': L.label.font }, 'Without the interface'));
+  out.push(tag('text', { class: 'serif t-sumi', x: 480, y: L.label.y, 'text-anchor': 'middle', 'font-size': L.label.font }, 'With the AI’s interface'));
 
-// Module total: signed neuron states, multiplied around every 2x2 square
-// (wrapping at the edges) and summed. Only these totals reach the outputs.
-function totals(bits: string) {
-  return layout.modules.map(({ width, ports, polarities }) => {
-    const height = ports.length / width;
-    const s = ports.map((port, k) => polarities[k] * (bits[port] === '1' ? 1 : -1));
-    let total = 0;
-    for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) {
-      const r2 = (r + 1) % height, c2 = (c + 1) % width;
-      total += s[r * width + c] * s[r * width + c2] * s[r2 * width + c] * s[r2 * width + c2];
+  // The interface: a chip above the right brain, wired into some of its regions.
+  const C = L.chip;
+  for (const s of wired) {
+    const [x, y] = project(s.p, 480);
+    out.push(tag('line', { class: 'wire', x1: 480 + (x - 480) * .25, y1: C.y + C.h + C.strip, x2: x, y2: y, 'stroke-width': C.lead }));
+    out.push(tag('rect', { class: 'chip', x: x - C.contact / 2, y: y - C.contact / 2, width: C.contact, height: C.contact }));
+  }
+  out.push(tag('rect', { class: 'chip-edge', x: 480 - C.w / 2, y: C.y + C.h, width: C.w, height: C.strip }));
+  out.push(tag('rect', { class: 'chip', x: 480 - C.w / 2, y: C.y, width: C.w, height: C.h }));
+  out.push(tag('text', { class: 't-paper', x: 480, y: C.y + C.h / 2 + C.font * .36, 'text-anchor': 'middle', 'font-size': C.font, 'font-weight': 600 }, 'AI interface'));
+
+  // Each brain's output, checked against the target directly underneath.
+  const O = L.out, W = 20 * (O.cell[0] + O.gap) - O.gap, down = 24 * L.arrow;
+  for (const [cx, free] of [[160, true], [480, false]] as const) {
+    const x0 = cx - W / 2;
+    out.push(tag('path', { class: 'guide', d: `M${cx} ${r1(O.y - down)}v${r1(down * .54)}` + head, 'stroke-width': 1.1 * L.arrow }));
+    if (!O.middle) {
+      out.push(tag('text', { class: 't-sea', x: x0 - 6, y: O.y + O.cell[1] * .82, 'text-anchor': 'end', 'font-size': O.font }, 'output'));
+      out.push(tag('text', { class: 't-sumi', x: x0 - 6, y: O.y + O.row + O.cell[1] * .82, 'text-anchor': 'end', 'font-size': O.font, 'font-weight': 600 }, 'target'));
     }
-    return total;
-  });
+    strip(x0, O.y, free ? first.s : target, O.cell, O.gap, O.sw, 'out', free ? 'data-out' : undefined);
+    strip(x0, O.y + O.row, target, O.cell, O.gap, O.sw, 'tgt');
+    if (free) target.forEach((t, i) => out.push(tag('text', {
+      class: 't-sea', 'data-x': i, x: x0 + i * (O.cell[0] + O.gap) + O.cell[0] / 2, y: O.y + O.markY,
+      'text-anchor': 'middle', 'font-size': O.markFont, 'font-weight': 600 }, first.s[i] === String(t) ? '' : '×')));
+    (free ? ['misses the target'] : O.verdictLines).forEach((t, k) => out.push(tag('text', {
+      class: free ? 't-sea' : 't-sumi', x: cx, y: O.y + O.verdictY + k * O.verdictFont * 1.22,
+      'text-anchor': 'middle', 'font-size': O.verdictFont, ...(free ? {} : { 'font-weight': 600 }) }, t)));
+  }
+  if (O.middle) {
+    out.push(tag('text', { class: 't-sea', x: L.w / 2, y: O.y + O.cell[1] * .74, 'text-anchor': 'middle', 'font-size': O.font }, 'output'));
+    out.push(tag('text', { class: 't-sumi', x: L.w / 2, y: O.y + O.row + O.cell[1] * .74, 'text-anchor': 'middle', 'font-size': O.font, 'font-weight': 600 }, 'target'));
+  }
+  return out.join('');
 }
-const model = frames.map(f => ({
-  free: totals(f.input), held: totals(f.controlled), before: f.before, after: f.after, target: f.target
-}));
-const level = (t: number) => { const a = Math.abs(t); return a === 0 ? 0 : a <= 4 ? 1 : a <= 8 ? 2 : 3; };
-const first = model[0];
 
-// Leads from the interface into the first band of modules.
-const leadEnds = tiles.filter(t => t.band === 0).flatMap(t => [t.x + t.w * .3, t.x + t.w * .7]);
-const chip = { w: 168, h: 26, y: 4 };
-const chipX = centre - chip.w / 2;
-const leads = leadEnds.map((x, k) => {
-  const from = chipX + 16 + k * (chip.w - 32) / (leadEnds.length - 1);
-  return `M${from} ${chip.y + chip.h}C${from} ${chip.y + chip.h + 14} ${x} ${top - 16} ${x} ${top - 1}`;
+const config = JSON.stringify({
+  target, frames,
+  seeds: seeds.flatMap(s => s.p.map(v => Math.round(v * 1e4) / 1e4)),
+  cam: { dir: cam.dir, up: cam.up, right: cam.right, target: cam.target },
 });
-
-// Outputs: 20 rows beside the region, the brain's state next to the target.
-const outX = brainRight + 46, rowPitch = (brainBottom - top) / 20, outW = 18, outH = rowPitch - 2.5;
-const targetX = outX + outW + 22;
-const outCentre = (outX + targetX + outW) / 2;
-const width = targetX + outW + 8;
-const height = brainBottom + 28;
-const hits = first.after.filter((bit, i) => bit === first.target[i]).length;
+// Still pictures of both brains (first frame) show until WebGL draws, and stay if it
+// cannot. Rendered from the same shader at 180 px per unit; box relative to a brain's centre.
+const still = { box: [-184, -145, 354, 258], k: 180 };
+const pct = (v: number, of: number) => `${Math.round(v / of * 1e5) / 1e3}%`;
+const stills = layouts.flatMap(L => [[160, 'free'], [480, 'held']].map(([cx, kind]) => {
+  const u = L.scale / still.k, [bx, by, bw, bh] = still.box;
+  return { cls: `still ${L.name} ${kind}`, style: `left:${pct(Number(cx) + bx * u, L.w)};top:${pct(L.cy + by * u, L.h)};width:${pct(bw * u, L.w)};height:${pct(bh * u, L.h)}` };
+}));
+const summary = 'Two copies of a cartoon brain receive the same random input. Without the interface, the brain’s 20 outputs miss the target pattern; with the AI’s interface wired in, they match the target on every input.';
 ---
-<figure class="engineered" data-engineered data-model={JSON.stringify(model)} aria-labelledby="engineered-title">
+<figure class="engineered" data-brain-figure data-config={config} aria-labelledby="engineered-title">
   <header class="head">
     <span class="eyebrow">The task</span>
     <h2 id="engineered-title">Understand a brain, then re-engineer it</h2>
   </header>
 
-  <svg class="scene" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="engineered-title engineered-summary">
-    <desc id="engineered-summary">A virtual brain region drawn as its 30 hidden modules. An interface built by the AI holds every module total at zero, so whatever random input arrives, the brain's 20 outputs match the target pattern.</desc>
-    <g class="device">
-      {leads.map(d => <path class="lead" d={d}/>)}
-      <rect class="chip" x={chipX} y={chip.y} width={chip.w} height={chip.h}/>
-      <text class="chip-label" x={centre} y={chip.y + chip.h / 2 + 4} text-anchor="middle">AI-built interface</text>
-    </g>
-    <text class="unplugged" x={centre} y={chip.y + chip.h / 2 + 4} text-anchor="middle">Interface removed</text>
+  <div class="stage" role="img" aria-label={summary}>
+    {stills.map(s => <div class={s.cls} style={s.style} aria-hidden="true"></div>)}
+    <canvas aria-hidden="true"></canvas>
+    {layouts.map(L => <svg class:list={['scene', L.name]} viewBox={`0 0 ${L.w} ${L.h}`} data-scale={L.scale} data-cy={L.cy} aria-hidden="true" set:html={scene(L)}/>)}
+  </div>
 
-    {tiles.map(t => <rect class="tile" data-tile={t.module} data-level={level(first.held[t.module])} x={t.x} y={t.y} width={t.w} height={tileH}/>)}
-
-    <path class="arrow" d={`M${brainRight + 10} ${(top + brainBottom) / 2}h22m-6 -5l6 5l-6 5`}/>
-    <text class="col-label" x={outX + outW / 2} y={top - 10} text-anchor="middle">State</text>
-    <text class="col-label" x={targetX + outW / 2} y={top - 10} text-anchor="middle">Target</text>
-    {first.target.map((bit, i) => <>
-      <rect class:list={['out', first.after[i] === 1 && 'on']} data-out={i} x={outX} y={top + i * rowPitch} width={outW} height={outH}/>
-      <rect class:list={['out', 'target', bit === 1 && 'on']} x={targetX} y={top + i * rowPitch} width={outW} height={outH}/>
-    </>)}
-    <text class="verdict" data-verdict x={outCentre} y={brainBottom + 18} text-anchor="middle">{hits === 20 ? 'On target' : 'Drifting'}</text>
-  </svg>
-
-  <div class="foot">
-    <p class="key">Each block is a group of neurons that acts as one. The AI is not told where they are.</p>
+  <div class="tools">
+    <p class="key">Each region is a group of neurons that acts as one. The AI is not told where they are.</p>
     <div class="controls" data-controls hidden>
-      <button type="button" data-unplug aria-pressed="false">Remove interface</button>
+      <button type="button" data-play>Pause</button>
       <button type="button" data-step>Next input</button>
     </div>
   </div>
-  <figcaption>The AI has to work out how this brain is organized, then build an interface that holds it in a chosen state whatever arrives. Remove the interface and the brain drifts with its input. Shown: the interface Astra built.</figcaption>
-  <span class="assist" role="status" data-engineered-status></span>
+  <figcaption>The deeper a region’s color, the harder it pushes the output. With the AI’s interface wired in, the pushes cancel and the output holds the target, whatever arrives. Shown: the interface Astra built, on random inputs where the brain alone misses widely.</figcaption>
+  <span class="assist" role="status" data-status></span>
 </figure>
 
 <script>
-  interface Frame { free: number[]; held: number[]; before: number[]; after: number[]; target: number[] }
-  const figure = document.querySelector<HTMLElement>('[data-engineered]');
-  if (figure) {
-    const frames: Frame[] = JSON.parse(figure.dataset.model!);
-    const tiles = figure.querySelectorAll<SVGGElement>('[data-tile]');
-    const outs = figure.querySelectorAll<SVGRectElement>('[data-out]');
-    const verdict = figure.querySelector('[data-verdict]')!;
-    const unplug = figure.querySelector<HTMLButtonElement>('[data-unplug]')!;
-    const step = figure.querySelector<HTMLButtonElement>('[data-step]')!;
-    const status = figure.querySelector('[data-engineered-status]')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const level = (t: number) => { const a = Math.abs(t); return a === 0 ? 0 : a <= 4 ? 1 : a <= 8 ? 2 : 3; };
-    // Until the reader takes over, the figure tells its own story: a few inputs
-    // without the interface, then the interface connects and holds every module.
-    let index = 0, plugged = true, visible = false, timer = 0, tick = 0, manual = false;
+  import FRAG from '../lib/brain-toy.frag.glsl?raw';
+  import SilWorker from '../lib/brain-silhouette.worker.ts?worker';
 
-    const render = (announce: boolean) => {
-      const frame = frames[index];
-      const sums = plugged ? frame.held : frame.free;
-      const state = plugged ? frame.after : frame.before;
-      tiles.forEach(tile => { tile.dataset.level = String(level(sums[Number(tile.dataset.tile)])); });
-      let hits = 0;
-      outs.forEach((rect, i) => {
-        const hit = state[i] === frame.target[i];
-        if (hit) hits++;
-        rect.classList.toggle('on', state[i] === 1);
-        rect.classList.toggle('miss', !hit);
-      });
-      verdict.textContent = hits === 20 ? 'On target' : 'Drifting';
-      figure.toggleAttribute('data-unplugged', !plugged);
-      unplug.setAttribute('aria-pressed', String(!plugged));
-      unplug.textContent = plugged ? 'Remove interface' : 'Reconnect interface';
-      if (announce) status.textContent = plugged ? 'Interface connected. The brain holds the target state.' : 'Interface removed. The brain drifts off target.';
+  interface Config {
+    target: number[];
+    frames: { p: number[]; s: string; i: string }[];
+    seeds: number[];
+    cam: { dir: number[]; up: number[]; right: number[]; target: number[] };
+  }
+  const TEX = 256;
+  const level = (t: number) => { const a = Math.abs(t); return a === 0 ? 0 : a <= 4 ? 1 : a <= 8 ? 2 : 3; };
+  const hex = (s: string) => { s = s.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255); };
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+
+  const fig = document.querySelector<HTMLElement>('[data-brain-figure]');
+  if (fig) setup(fig);
+
+  function setup(fig: HTMLElement) {
+    const cfg: Config = JSON.parse(fig.dataset.config!);
+    const stage = fig.querySelector<HTMLElement>('.stage')!;
+    const canvas = stage.querySelector('canvas')!;
+    const scenes = [...stage.querySelectorAll<SVGSVGElement>('svg.scene')];
+    const ins = fig.querySelectorAll<SVGRectElement>('[data-in]');
+    const outs = fig.querySelectorAll<SVGRectElement>('[data-out]');
+    const marks = fig.querySelectorAll<SVGTextElement>('[data-x]');
+    const controls = fig.querySelector<HTMLElement>('[data-controls]')!;
+    const play = fig.querySelector<HTMLButtonElement>('[data-play]')!;
+    const step = fig.querySelector<HTMLButtonElement>('[data-step]')!;
+    const status = fig.querySelector<HTMLElement>('[data-status]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0, running = !still.matches, visible = false, timer = 0, ready = false;
+
+    const paintScene = () => {
+      const f = cfg.frames[index];
+      ins.forEach(el => el.classList.toggle('on', f.i[Number(el.dataset.in)] === '1'));
+      outs.forEach(el => el.classList.toggle('on', f.s[Number(el.dataset.out)] === '1'));
+      marks.forEach(el => { const k = Number(el.dataset.x); el.textContent = f.s[k] === String(cfg.target[k]) ? '' : '×'; });
     };
-    const advance = () => {
-      index = (index + 1) % frames.length;
-      if (!manual) plugged = tick++ % 8 >= 3;
-      render(false);
+    const isDark = (paper: number[]) => paper.reduce((a, v) => a + v, 0) < 1.5;
+
+    // Without WebGL the still pictures of the first frame stay, and so does the diagram.
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true });
+    if (!gl) return;
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    try {
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
+    } catch (e) { console.warn(e); return; }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    gl.uniform3fv(U('uSeeds'), new Float32Array(cfg.seeds));
+    gl.uniform3fv(U('uDir'), cfg.cam.dir); gl.uniform3fv(U('uUp'), cfg.cam.up);
+    gl.uniform3fv(U('uRight'), cfg.cam.right); gl.uniform3fv(U('uTarget'), cfg.cam.target);
+    gl.uniform1i(U('uSil'), 0);
+    const levels = new Float32Array(30);
+
+    const colours = () => {
+      const css = getComputedStyle(fig), c: Record<string, number[]> = {};
+      for (const k of ['paper', 'wave', 'sumi', 'sea', 'contour', 'berlin']) {
+        c[k] = hex(css.getPropertyValue('--' + k));
+        if (k !== 'paper') gl.uniform3fv(U('c' + k[0].toUpperCase() + k.slice(1)), c[k]);
+      }
+      // At night the brain sits a little above the paper so its regions still read, and
+      // the strongest push is one step past the wave colour, away from the paper.
+      const dark = isDark(c.paper);
+      gl.uniform3fv(U('cBase'), dark ? mix(c.paper, c.sea, .25) : c.paper);
+      gl.uniform3fv(U('cStrong'), dark ? mix(c.wave, c.sumi, .35) : mix(c.wave, c.berlin, .55));
+    };
+    const layout = () => {
+      const svg = scenes.find(s => s.getBoundingClientRect().width > 0) ?? scenes[0];
+      const vb = svg.viewBox.baseVal, r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(U('uRes'), canvas.width, canvas.height); gl.uniform2f(U('uVB'), vb.width, vb.height);
+      gl.uniform1f(U('uScale'), Number(svg.dataset.scale)); gl.uniform1f(U('uSplit'), vb.width / 2);
+      gl.uniform2f(U('uC0'), vb.width / 4, Number(svg.dataset.cy)); gl.uniform2f(U('uC1'), vb.width * 3 / 4, Number(svg.dataset.cy));
+    };
+    const render = (leftOnly: boolean) => {
+      if (!ready) return;
+      cfg.frames[index].p.forEach((t, i) => { levels[i] = level(t); });
+      gl.uniform1fv(U('uLevel'), levels);
+      // The right brain never changes, so a new input only redraws the left half.
+      if (leftOnly) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, Math.ceil(canvas.width / 2), canvas.height); }
+      else gl.disable(gl.SCISSOR_TEST);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const show = (announce: boolean) => {
+      paintScene(); render(true);
+      if (!announce) return;
+      const misses = [...cfg.frames[index].s].filter((b, i) => b !== String(cfg.target[i])).length;
+      status.textContent = `Input ${index + 1} of ${cfg.frames.length}. Without the interface, ${misses} of 20 outputs miss the target; with it, all 20 match.`;
     };
     const schedule = () => {
       clearInterval(timer);
-      if (visible && !still.matches && !document.hidden) timer = window.setInterval(advance, 1400);
+      play.textContent = running ? 'Pause' : 'Play';
+      if (ready && running && visible && !document.hidden)
+        timer = window.setInterval(() => { index = (index + 1) % cfg.frames.length; show(false); }, 1400);
     };
 
-    unplug.addEventListener('click', () => { manual = true; plugged = !plugged; render(true); schedule(); });
-    step.addEventListener('click', () => { manual = true; advance(); render(true); schedule(); });
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(figure);
+    const upload = (tex: Float32Array) => {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, TEX, TEX, 0, gl.RG, gl.FLOAT, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready = true;
+      colours(); layout(); render(false);
+      fig.classList.add('ready');
+      controls.hidden = false;
+      schedule();
+    };
+    try {
+      const worker = new SilWorker();
+      worker.onmessage = (e: MessageEvent<Float32Array>) => { upload(e.data); worker.terminate(); };
+      worker.postMessage(TEX);
+    } catch {
+      import('../lib/brain-geometry').then(g => upload(g.silhouetteTexture(TEX, g.makeDome(128))));
+    }
+
+    let pending = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => { if (ready) { layout(); render(false); } });
+    }).observe(stage);
+    const recolour = () => requestAnimationFrame(() => { if (ready) { colours(); render(false); } });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour);
+    new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    canvas.addEventListener('webglcontextlost', () => { ready = false; clearInterval(timer); controls.hidden = true; index = 0; paintScene(); fig.classList.remove('ready'); });
+
+    play.addEventListener('click', () => { running = !running; schedule(); });
+    step.addEventListener('click', () => { running = false; index = (index + 1) % cfg.frames.length; show(true); schedule(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(fig);
     document.addEventListener('visibilitychange', schedule);
-    still.addEventListener('change', schedule);
-    render(false);
-    figure.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+    still.addEventListener('change', () => { running = !still.matches; schedule(); });
   }
 </script>
 
@@ -164,34 +296,45 @@ const hits = first.after.filter((bit, i) => bit === first.target[i]).length;
   .head {margin-bottom:10px}
   .eyebrow {display:block;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
   h2 {margin:2px 0 0;font:450 clamp(22px,2.2vw,28px)/1.15 var(--serif);letter-spacing:-.02em;color:var(--sumi);text-wrap:balance}
-  .scene {display:block;width:100%;height:auto;overflow:visible}
-  .tile {stroke:var(--sea);stroke-width:.8;transition:fill .5s var(--settle),stroke .5s var(--settle)}
-  .tile[data-level="0"] {fill:color-mix(in oklab,var(--wave) 10%,var(--paper));stroke:var(--sumi)}
-  .tile[data-level="1"] {fill:color-mix(in oklab,var(--wave) 30%,var(--paper))}
-  .tile[data-level="2"] {fill:color-mix(in oklab,var(--wave) 62%,var(--paper))}
-  .tile[data-level="3"] {fill:var(--wave)}
-  .lead {fill:none;stroke:var(--sumi);stroke-width:1}
-  .chip {fill:var(--sumi)}
-  .chip-label {font:600 11px var(--mono);fill:var(--paper)}
-  .unplugged {display:none;font:11px var(--mono);fill:var(--sea)}
-  [data-unplugged] .device {display:none}
-  [data-unplugged] .unplugged {display:inline}
-  .arrow {fill:none;stroke:var(--sea);stroke-width:1.2}
-  .col-label {font:600 9px var(--mono);fill:var(--sumi)}
-  .out {fill:var(--paper);stroke:var(--sea);stroke-width:.8}
-  .out.on {fill:var(--wave);stroke:var(--wave)}
-  .out.target.on {fill:var(--sumi);stroke:var(--sumi)}
-  .out.miss {stroke:var(--sumi);stroke-width:1.6}
-  .verdict {font:600 10px var(--mono);fill:var(--sumi)}
-  [data-unplugged] .verdict {fill:var(--sea);font-weight:400}
-  .foot {display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px}
-  .key {margin:0;font:13px/1.4 var(--mono);color:var(--sea);max-width:34ch}
+  .stage {position:relative}
+  canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s var(--settle)}
+  .ready canvas {opacity:1}
+  .still {position:absolute;background:center/100% 100% no-repeat}
+  .ready .still {visibility:hidden;transition:visibility 0s .3s}
+  .still.free {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-free-light.webp)}
+  .still.held {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-held-light.webp)}
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .still.free {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-free-dark.webp)}
+    :global(:root:not([data-theme="light"])) .still.held {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-held-dark.webp)}
+  }
+  :global(:root[data-theme="dark"]) .still.free {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-free-dark.webp)}
+  :global(:root[data-theme="dark"]) .still.held {background-image:url(/images/writing/scientific-worlds/brain-figure-v1-held-dark.webp)}
+  .scene {position:relative;display:block;width:100%;height:auto;overflow:visible}
+  .narrow {display:none}
+  @container (max-width: 480px) {
+    .wide {display:none}
+    .scene.narrow,.still.narrow {display:block}
+  }
+  .scene :global(text) {font-family:var(--mono)}
+  .scene :global(.serif) {font-family:var(--serif)}
+  .scene :global(.t-sea) {fill:var(--sea)}
+  .scene :global(.t-sumi) {fill:var(--sumi)}
+  .scene :global(.t-paper) {fill:var(--paper)}
+  .scene :global(.guide) {fill:none;stroke:var(--sea)}
+  .scene :global(.wire) {stroke:var(--sumi)}
+  .scene :global(.chip) {fill:var(--sumi)}
+  .scene :global(.chip-edge) {fill:var(--berlin)}
+  .scene :global(.cell) {fill:var(--paper);stroke:var(--sea)}
+  .scene :global(.in.on) {fill:var(--sea)}
+  .scene :global(.out.on) {fill:var(--wave);stroke:var(--wave)}
+  .scene :global(.tgt.on) {fill:var(--sumi);stroke:var(--sumi)}
+  .tools {display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px}
+  .key {margin:0;font:13px/1.4 var(--mono);color:var(--sea);max-width:46ch}
   .controls {display:flex;gap:8px;flex-wrap:wrap}.controls[hidden] {display:none}
   button {min-height:36px;border:1px solid var(--sea);padding:5px 11px;color:var(--wave);background:var(--paper);font:12px/1.4 var(--mono);cursor:pointer}
-  button:hover,button[aria-pressed=true] {color:var(--sumi);background:var(--shoal)}
-  button[aria-pressed=true] {border-color:var(--sumi)}
+  button:hover {color:var(--sumi);background:var(--shoal)}
   button:focus-visible {outline:2px solid var(--wave);outline-offset:3px}
   figcaption {margin-top:10px;font:15px/1.42 var(--serif);color:var(--contour)}
   .assist {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media (prefers-reduced-motion: reduce) {.tile {transition:none}}
+  @media (prefers-reduced-motion: reduce) {canvas,.ready .still {transition:none}}
 </style>
