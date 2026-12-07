@@ -3,6 +3,9 @@ import n0 from '../data/scientific-worlds/prompts/neural-B-N0.txt?raw';
 import m from '../data/scientific-worlds/prompts/neural-B-M.txt?raw';
 import f from '../data/scientific-worlds/prompts/neural-B-F.txt?raw';
 import score from '../data/scientific-worlds/scorecard.json';
+import board from '../data/scientific-worlds/leaderboard.json';
+
+const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
 
 interface Props { release: string }
 const { release } = Astro.props;
@@ -37,7 +40,11 @@ const cards = [
           <dt>{id === 'N0' ? 'Told' : 'Also told'}</dt><dd>{told}</dd>
           <dt>Left to discover</dt><dd>{left}</dd>
         </dl>
-        <div class="score"><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong> attempts delivered all eight circuits</div>
+        <div class="score">
+          <span class="who">Astra 6.0</span><span><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong></span>
+          <span class="who">Claude Opus 5.5</span><span>{id === 'M' ? <strong>{opus.successes} of {opus.sessions}</strong> : 'not yet run'}</span>
+          <span class="what">attempts that delivered all eight circuits</span>
+        </div>
         <details>
           <summary aria-label={`Read the full ${id} prompt`}>Read the full prompt</summary>
           <pre tabindex="0" aria-label={`Original ${id} prompt`}><code>{prompt}</code></pre>
@@ -46,7 +53,7 @@ const cards = [
       </section>
     )}
   </div>
-  <p class="scope">Astra 6.0 Max, 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. N0 and F ran on the same 11 brains. The 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. F hands over several facts at once, so the gap between M and F is not the price of any single hint. These counts describe the attempts made; {score.conditions.M.percent}% is not a forecast for a new brain. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/docs/method.md">Full counts and method</a></p>
+  <p class="scope">Both models ran at maximum reasoning effort, with 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. Astra’s N0 and F attempts ran on the same 11 brains. Its 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. Claude Opus 5.5 has so far run only M: the same 15-brain panel as Astra, where both scored zero, and seven attempts on Astra’s winning brain, each ending with no circuit installed. F hands over several facts at once, so the gap between M and F is not the price of any single hint. These counts describe the attempts made; {score.conditions.M.percent}% is not a forecast for a new brain. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
 </section>
 <style>
   .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}
@@ -63,8 +70,11 @@ const cards = [
   dt {font:600 12px/1.4 var(--mono);color:var(--sumi);text-transform:uppercase;letter-spacing:.04em}
   dd {margin:2px 0 10px;color:var(--contour);font:17px/1.35 var(--serif)}
   dd:last-child {margin-bottom:0}
-  .score {margin-top:auto;padding-bottom:8px;color:var(--contour);font:14px/1.4 var(--serif)}
+  .score {display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline;margin-top:auto;padding-bottom:9px;color:var(--contour);font:14px/1.4 var(--mono)}
+  .score .who {font:15px/1.3 var(--serif);color:var(--contour)}
   .score strong {font:600 16px/1.2 var(--mono);color:var(--sumi)}
+  .score span:not(.who):not(.what) {color:var(--sea);font-size:13px}
+  .score .what {grid-column:1 / -1;font:14px/1.4 var(--serif);color:var(--sea)}
   .card[data-condition="M"] {border-top:3px solid var(--wave);padding-top:15px}
   .scope {max-width:var(--reading-width);margin:12px auto 0;color:var(--contour);font:15px/1.45 var(--serif)}
   details {border-top:1px solid var(--kei);padding-top:3px}

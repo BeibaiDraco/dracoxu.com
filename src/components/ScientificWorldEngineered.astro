@@ -1,0 +1,197 @@
+---
+import layout from '../data/scientific-worlds/brain-layout.json';
+
+interface Props {
+  frames: { input: string; controlled: string; target: number[]; before: number[]; after: number[] }[];
+}
+const { frames } = Astro.props;
+
+// The 30 hidden modules of the public teaching brain, one tile each, packed into
+// six bands so the region reads as one piece of tissue. Tile width follows the
+// module's grid (4, 6 or 8 neurons across); placement is only for the picture.
+const bands = [[6, 8, 4, 6], [4, 8, 6, 8, 6], [8, 4, 6, 8, 4, 6], [4, 8, 4, 8, 4, 8], [6, 4, 8, 4, 6, 4], [6, 8, 6]];
+const nudge = [-1, 1, 0, 1, -1, 2];
+const unit = 8, tileH = 32, gap = 6, left = 4, top = 58;
+const byWidth: Record<number, number[]> = { 4: [], 6: [], 8: [] };
+layout.modules.forEach((m, i) => byWidth[m.width].push(i));
+const bandWidth = (band: number[]) => band.reduce((a, w) => a + w * unit, 0) + (band.length - 1) * gap;
+const widest = Math.max(...bands.map(bandWidth));
+const tiles: { module: number; x: number; y: number; w: number; band: number }[] = [];
+bands.forEach((band, b) => {
+  let x = left + (widest - bandWidth(band)) / 2 + nudge[b] * unit;
+  const y = top + b * (tileH + gap);
+  for (const w of band) {
+    tiles.push({ module: byWidth[w].shift()!, x, y, w: w * unit, band: b });
+    x += w * unit + gap;
+  }
+});
+const brainRight = Math.max(...tiles.map(t => t.x + t.w));
+const brainBottom = top + bands.length * (tileH + gap) - gap;
+const centre = (left + brainRight) / 2;
+
+// Module total: signed neuron states, multiplied around every 2x2 square
+// (wrapping at the edges) and summed. Only these totals reach the outputs.
+function totals(bits: string) {
+  return layout.modules.map(({ width, ports, polarities }) => {
+    const height = ports.length / width;
+    const s = ports.map((port, k) => polarities[k] * (bits[port] === '1' ? 1 : -1));
+    let total = 0;
+    for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) {
+      const r2 = (r + 1) % height, c2 = (c + 1) % width;
+      total += s[r * width + c] * s[r * width + c2] * s[r2 * width + c] * s[r2 * width + c2];
+    }
+    return total;
+  });
+}
+const model = frames.map(f => ({
+  free: totals(f.input), held: totals(f.controlled), before: f.before, after: f.after, target: f.target
+}));
+const level = (t: number) => { const a = Math.abs(t); return a === 0 ? 0 : a <= 4 ? 1 : a <= 8 ? 2 : 3; };
+const first = model[0];
+
+// Leads from the interface into the first band of modules.
+const leadEnds = tiles.filter(t => t.band === 0).flatMap(t => [t.x + t.w * .3, t.x + t.w * .7]);
+const chip = { w: 168, h: 26, y: 4 };
+const chipX = centre - chip.w / 2;
+const leads = leadEnds.map((x, k) => {
+  const from = chipX + 16 + k * (chip.w - 32) / (leadEnds.length - 1);
+  return `M${from} ${chip.y + chip.h}C${from} ${chip.y + chip.h + 14} ${x} ${top - 16} ${x} ${top - 1}`;
+});
+
+// Outputs: 20 rows beside the region, the brain's state next to the target.
+const outX = brainRight + 46, rowPitch = (brainBottom - top) / 20, outW = 18, outH = rowPitch - 2.5;
+const targetX = outX + outW + 22;
+const outCentre = (outX + targetX + outW) / 2;
+const width = targetX + outW + 8;
+const height = brainBottom + 28;
+const hits = first.after.filter((bit, i) => bit === first.target[i]).length;
+---
+<figure class="engineered" data-engineered data-model={JSON.stringify(model)} aria-labelledby="engineered-title">
+  <header class="head">
+    <span class="eyebrow">The task</span>
+    <h2 id="engineered-title">Understand a brain, then re-engineer it</h2>
+  </header>
+
+  <svg class="scene" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="engineered-title engineered-summary">
+    <desc id="engineered-summary">A virtual brain region drawn as its 30 hidden modules. An interface built by the AI holds every module total at zero, so whatever random input arrives, the brain's 20 outputs match the target pattern.</desc>
+    <g class="device">
+      {leads.map(d => <path class="lead" d={d}/>)}
+      <rect class="chip" x={chipX} y={chip.y} width={chip.w} height={chip.h}/>
+      <text class="chip-label" x={centre} y={chip.y + chip.h / 2 + 4} text-anchor="middle">AI-built interface</text>
+    </g>
+    <text class="unplugged" x={centre} y={chip.y + chip.h / 2 + 4} text-anchor="middle">Interface removed</text>
+
+    {tiles.map(t => <rect class="tile" data-tile={t.module} data-level={level(first.held[t.module])} x={t.x} y={t.y} width={t.w} height={tileH}/>)}
+
+    <path class="arrow" d={`M${brainRight + 10} ${(top + brainBottom) / 2}h22m-6 -5l6 5l-6 5`}/>
+    <text class="col-label" x={outX + outW / 2} y={top - 10} text-anchor="middle">State</text>
+    <text class="col-label" x={targetX + outW / 2} y={top - 10} text-anchor="middle">Target</text>
+    {first.target.map((bit, i) => <>
+      <rect class:list={['out', first.after[i] === 1 && 'on']} data-out={i} x={outX} y={top + i * rowPitch} width={outW} height={outH}/>
+      <rect class:list={['out', 'target', bit === 1 && 'on']} x={targetX} y={top + i * rowPitch} width={outW} height={outH}/>
+    </>)}
+    <text class="verdict" data-verdict x={outCentre} y={brainBottom + 18} text-anchor="middle">{hits === 20 ? 'On target' : 'Drifting'}</text>
+  </svg>
+
+  <div class="foot">
+    <p class="key">Each block is a group of neurons that acts as one. The AI is not told where they are.</p>
+    <div class="controls" data-controls hidden>
+      <button type="button" data-unplug aria-pressed="false">Remove interface</button>
+      <button type="button" data-step>Next input</button>
+    </div>
+  </div>
+  <figcaption>The AI has to work out how this brain is organized, then build an interface that holds it in a chosen state whatever arrives. Remove the interface and the brain drifts with its input. Shown: the interface Astra built.</figcaption>
+  <span class="assist" role="status" data-engineered-status></span>
+</figure>
+
+<script>
+  interface Frame { free: number[]; held: number[]; before: number[]; after: number[]; target: number[] }
+  const figure = document.querySelector<HTMLElement>('[data-engineered]');
+  if (figure) {
+    const frames: Frame[] = JSON.parse(figure.dataset.model!);
+    const tiles = figure.querySelectorAll<SVGGElement>('[data-tile]');
+    const outs = figure.querySelectorAll<SVGRectElement>('[data-out]');
+    const verdict = figure.querySelector('[data-verdict]')!;
+    const unplug = figure.querySelector<HTMLButtonElement>('[data-unplug]')!;
+    const step = figure.querySelector<HTMLButtonElement>('[data-step]')!;
+    const status = figure.querySelector('[data-engineered-status]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const level = (t: number) => { const a = Math.abs(t); return a === 0 ? 0 : a <= 4 ? 1 : a <= 8 ? 2 : 3; };
+    // Until the reader takes over, the figure tells its own story: a few inputs
+    // without the interface, then the interface connects and holds every module.
+    let index = 0, plugged = true, visible = false, timer = 0, tick = 0, manual = false;
+
+    const render = (announce: boolean) => {
+      const frame = frames[index];
+      const sums = plugged ? frame.held : frame.free;
+      const state = plugged ? frame.after : frame.before;
+      tiles.forEach(tile => { tile.dataset.level = String(level(sums[Number(tile.dataset.tile)])); });
+      let hits = 0;
+      outs.forEach((rect, i) => {
+        const hit = state[i] === frame.target[i];
+        if (hit) hits++;
+        rect.classList.toggle('on', state[i] === 1);
+        rect.classList.toggle('miss', !hit);
+      });
+      verdict.textContent = hits === 20 ? 'On target' : 'Drifting';
+      figure.toggleAttribute('data-unplugged', !plugged);
+      unplug.setAttribute('aria-pressed', String(!plugged));
+      unplug.textContent = plugged ? 'Remove interface' : 'Reconnect interface';
+      if (announce) status.textContent = plugged ? 'Interface connected. The brain holds the target state.' : 'Interface removed. The brain drifts off target.';
+    };
+    const advance = () => {
+      index = (index + 1) % frames.length;
+      if (!manual) plugged = tick++ % 8 >= 3;
+      render(false);
+    };
+    const schedule = () => {
+      clearInterval(timer);
+      if (visible && !still.matches && !document.hidden) timer = window.setInterval(advance, 1400);
+    };
+
+    unplug.addEventListener('click', () => { manual = true; plugged = !plugged; render(true); schedule(); });
+    step.addEventListener('click', () => { manual = true; advance(); render(true); schedule(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(figure);
+    document.addEventListener('visibilitychange', schedule);
+    still.addEventListener('change', schedule);
+    render(false);
+    figure.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+  }
+</script>
+
+<style>
+  .engineered {container-type:inline-size;position:relative;margin:0;display:flex;flex-direction:column;color:var(--contour)}
+  .head {margin-bottom:10px}
+  .eyebrow {display:block;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+  h2 {margin:2px 0 0;font:450 clamp(22px,2.2vw,28px)/1.15 var(--serif);letter-spacing:-.02em;color:var(--sumi);text-wrap:balance}
+  .scene {display:block;width:100%;height:auto;overflow:visible}
+  .tile {stroke:var(--sea);stroke-width:.8;transition:fill .5s var(--settle),stroke .5s var(--settle)}
+  .tile[data-level="0"] {fill:color-mix(in oklab,var(--wave) 10%,var(--paper));stroke:var(--sumi)}
+  .tile[data-level="1"] {fill:color-mix(in oklab,var(--wave) 30%,var(--paper))}
+  .tile[data-level="2"] {fill:color-mix(in oklab,var(--wave) 62%,var(--paper))}
+  .tile[data-level="3"] {fill:var(--wave)}
+  .lead {fill:none;stroke:var(--sumi);stroke-width:1}
+  .chip {fill:var(--sumi)}
+  .chip-label {font:600 11px var(--mono);fill:var(--paper)}
+  .unplugged {display:none;font:11px var(--mono);fill:var(--sea)}
+  [data-unplugged] .device {display:none}
+  [data-unplugged] .unplugged {display:inline}
+  .arrow {fill:none;stroke:var(--sea);stroke-width:1.2}
+  .col-label {font:600 9px var(--mono);fill:var(--sumi)}
+  .out {fill:var(--paper);stroke:var(--sea);stroke-width:.8}
+  .out.on {fill:var(--wave);stroke:var(--wave)}
+  .out.target.on {fill:var(--sumi);stroke:var(--sumi)}
+  .out.miss {stroke:var(--sumi);stroke-width:1.6}
+  .verdict {font:600 10px var(--mono);fill:var(--sumi)}
+  [data-unplugged] .verdict {fill:var(--sea);font-weight:400}
+  .foot {display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px}
+  .key {margin:0;font:13px/1.4 var(--mono);color:var(--sea);max-width:34ch}
+  .controls {display:flex;gap:8px;flex-wrap:wrap}.controls[hidden] {display:none}
+  button {min-height:36px;border:1px solid var(--sea);padding:5px 11px;color:var(--wave);background:var(--paper);font:12px/1.4 var(--mono);cursor:pointer}
+  button:hover,button[aria-pressed=true] {color:var(--sumi);background:var(--shoal)}
+  button[aria-pressed=true] {border-color:var(--sumi)}
+  button:focus-visible {outline:2px solid var(--wave);outline-offset:3px}
+  figcaption {margin-top:10px;font:15px/1.42 var(--serif);color:var(--contour)}
+  .assist {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media (prefers-reduced-motion: reduce) {.tile {transition:none}}
+</style>

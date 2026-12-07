@@ -5,34 +5,46 @@ import Modules from '../../components/ScientificWorldModules.astro';
 import Lab from '../../components/ScientificWorldLab.astro';
 import Discovery from '../../components/ScientificWorldDiscovery.astro';
 import Prompts from '../../components/ScientificWorldPrompts.astro';
+import Engineered from '../../components/ScientificWorldEngineered.astro';
+import Leaderboard from '../../components/ScientificWorldLeaderboard.astro';
 import replayFrames from '../../data/scientific-worlds/teaching-figure.json';
 import score from '../../data/scientific-worlds/scorecard.json';
+import board from '../../data/scientific-worlds/leaderboard.json';
 import bibtex from '../../data/scientific-worlds/citation.bib?raw';
 import { writing } from '../../data/writing.js';
 
 const entry = writing.find(item => item.href === '/writing/scientific-worlds/')!;
 const repo = 'https://github.com/BeibaiDraco/scientific-worlds-benchmark';
 const release = repo + '/blob/fa0c8028b2b4fe718acba6bd956c9059415fd59e';
-const citationUrl = repo + '/tree/v' + score.version;
+const citationUrl = repo + '/tree/v' + board.version;
 // Device zero in the released teaching replay uses relabelled neuron addresses.
 const replayWire = { source: 481, destination: 378, inverted: true };
 const { M, F, N0 } = score.conditions;
+const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
 ---
 <Base title={entry.title} description={entry.description} current="Writing" article={true}
-  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="November 24, 2026"
-  socialImage={{...entry.image,type:'image/png',alt:'The Measure of Worlds v1.0 · Virtual Brain. Eight connections in a module of 32 artificial neurons discovered by Astra 6.0 Max.'}}>
+  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 7, 2026"
+  socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds. Eight connections in a module of 32 artificial neurons discovered by Astra 6.0 Max.'}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/writing/scientific-worlds/citation.bib" title="Benchmark citation"/>
   <article class="bay report"><div class="wide sheet">
-    <header class="opening">
-      <h1><span class="series">The Measure of Worlds <span>v1.0</span></span>Virtual Brain</h1>
-      <p class="dek">Can an AI work out what is worth measuring? The first of a series of worlds built to find out.</p>
-      <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · <a href="#results">Astra’s discovery</a> · <a href="#prompts">Scores</a> · <a href="#run">Run it</a> · <a href="#cite">Cite</a></p>
+    <header class="opening hero">
+      <p class="series">The Measure of Worlds <span>v{board.version}</span></p>
+      <h1>Solving Virtual Brain</h1>
+      <blockquote class="epigraph"><p>“What I cannot create, I do not understand.”</p><footer>Richard Feynman</footer></blockquote>
+      <p class="thesis"><strong>To our knowledge, the first benchmark to grade an AI’s research questions, and the work they lead to, by what they let it change.</strong> AI can run research, but choosing which variables are worth studying is still judged by human taste; the objective test, what an idea lets us change, takes decades in the real world and hours in a virtual brain.</p>
     </header>
+
+    <div class="hero-figures">
+      <Engineered frames={replayFrames}/>
+      <Leaderboard methodUrl={repo + '/blob/v' + board.version + '/docs/method.md#publication-score'}/>
+    </div>
+
+    <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · updated December 7 · <a href="#results">Astra’s discovery</a> · <a href="#prompts">Scores</a> · <a href="#run">Run it</a> · <a href="#cite">Cite</a></p>
 
     <div class="prose">
       <p class="lead">We gave an AI an artificial brain it had never seen: 720 input neurons, each active or silent, and 20 output neurons. The inputs flicker at random. The AI must build control circuits for eight copies of this brain, each holding the 20 outputs at a pattern we chose, no matter what the inputs do.</p>
       <p>It can stimulate the brain in any pattern it likes and pay to record the response. We tell it how the neurons interact at the smallest scale: four at a time. We do not tell it which neurons work together, or what to measure about them. <strong>Working that out is the real assignment.</strong></p>
-      <p class="finding">Told what kind of hidden units to look for (how many, what shape, how each combines its neurons), the AI model Astra 6.0 Max built eight working circuits in <strong>all {F.sessions} attempts</strong>. Told only the four-neuron rule, it succeeded in <strong>{M.successes} of {M.sessions}</strong>.</p>
+      <p class="finding">Told what kind of hidden units to look for (how many, what shape, how each combines its neurons), the AI model Astra 6.0 Max built eight working circuits in <strong>all {F.sessions} attempts</strong>. Told only the four-neuron rule, it succeeded in <strong>{M.successes} of {M.sessions}</strong>, and Claude Opus 5.5 Max in <strong>{opus.successes} of {opus.sessions}</strong>.</p>
     </div>
 
     <Experiment frames={replayFrames} exampleWire={replayWire} replayUrl={release+'/docs/method.md#the-replay'}/>
@@ -80,7 +92,7 @@ const { M, F, N0 } = score.conditions;
     <Prompts release={release}/>
 
     <section class="prose" aria-labelledby="reward-title">
-      <p>F is the familiar kind of test: the variables are named, and the AI fills in the details. M stops one step earlier, at the four-neuron rule, and leaves the AI to decide what larger quantities to build. That step is where Astra usually failed. Without even the rule, in N0, it never delivered ({N0.successes} of {N0.sessions}).</p>
+      <p>F is the familiar kind of test: the variables are named, and the AI fills in the details. M stops one step earlier, at the four-neuron rule, and leaves the AI to decide what larger quantities to build. That step is where Astra usually failed, and where Claude Opus 5.5 has failed every time so far. Without even the rule, in N0, Astra never delivered ({N0.successes} of {N0.sessions}).</p>
 
       <h2 id="reward-title">From a measurement to a teacher</h2>
       <p>Today the replay measures what a model can do. It could also teach. In reinforcement learning, where a model improves through trial and reward, an outcome like this one, fast, replayable and indifferent to how it was reached, can reward the choices that led to it across many attempts. A model could learn which questions are worth asking from what its answers let it do, including paths no human has demonstrated. AlphaGo Zero learned Go that way, from games against itself and no human examples, and beat the version trained on expert play 100 games to 0. [<a href="https://www.nature.com/articles/nature24270">Silver et al., 2017</a>] This release provides the evaluation and its replays. Training is a door the design opens, not something we have done.</p>
@@ -99,7 +111,7 @@ const { M, F, N0 } = score.conditions;
 
     <section class="citation prose" id="cite" aria-labelledby="cite-title">
       <h2 id="cite-title">Cite this benchmark</h2>
-      <p>Xu, Y. (2026). <i>The Measure of Worlds: Virtual Brain</i> (Version {score.version}) [Benchmark software]. <a href={citationUrl}>{citationUrl}</a></p>
+      <p>Xu, Y. (2026). <i>The Measure of Worlds: Virtual Brain</i> (Version {board.version}) [Benchmark software]. <a href={citationUrl}>{citationUrl}</a></p>
       <details><summary>BibTeX</summary><pre tabindex="0"><code>{bibtex.trimEnd()}</code></pre><button hidden type="button" data-copy-bib>Copy BibTeX</button><span role="status" class="copy-status"></span></details>
       <a class="download" href="/writing/scientific-worlds/citation.bib" download="measure-of-worlds-v1.bib">Download .bib</a>
     </section>
@@ -125,14 +137,21 @@ const { M, F, N0 } = score.conditions;
 <style>
   .report {grid-template-columns:minmax(1rem,1fr) [rail] minmax(0,8rem) [main] minmax(0,58rem) [note] minmax(0,14rem) minmax(1rem,1fr)}
   .sheet {--reading-width:52rem;width:100%;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
-  .opening,.prose {max-width:var(--reading-width);margin-inline:auto}
+  .opening,.prose,.byline {max-width:var(--reading-width);margin-inline:auto}
   .opening {padding-top:clamp(36px,5vw,70px)}
+  .hero {max-width:none;padding-top:clamp(30px,4.5vw,62px)}
   .byline,.run .links {font-family:var(--mono)}
-  h1 {margin:0;color:var(--sumi);font:390 clamp(43px,5.1vw,74px)/1.02 var(--serif);letter-spacing:-.045em;text-wrap:balance}
-  .series {display:block;font:450 clamp(22px,2.5vw,32px)/1.2 var(--serif);letter-spacing:-.02em;margin-bottom:8px;color:var(--wave)}
-  .series span {font:14px var(--mono);letter-spacing:0;white-space:nowrap}
-  .dek {margin:14px 0 0;font:italic 400 clamp(20px,2vw,25px)/1.3 var(--serif);color:var(--contour);max-width:40ch}
-  .byline {font-size:11px;line-height:1.6;color:var(--sea);margin:18px 0 29px;padding-bottom:18px;border-bottom:1px solid var(--kei)}
+  .series {margin:0 0 8px;font:450 clamp(18px,1.8vw,23px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
+  .series span {font:13px var(--mono);letter-spacing:0;white-space:nowrap}
+  h1 {margin:0;color:var(--sumi);font:390 clamp(48px,6.6vw,96px)/.98 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+  .epigraph {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:16px 0 0;padding:0}
+  .epigraph p {margin:0;font:italic 400 clamp(17px,1.5vw,19px)/1.35 var(--serif);color:var(--sea)}
+  .epigraph footer {font:12px/1.4 var(--mono);color:var(--sea)}
+  .epigraph footer::before {content:'— '}
+  .thesis {margin:16px 0 0;font:400 16px/1.6 var(--serif);color:var(--contour)}
+  .thesis strong {font-weight:600;color:var(--sumi)}
+  .hero-figures {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);margin:24px 0 0;padding:22px 0 20px;border-block:1px solid var(--kei)}
+  .byline {font-size:11px;line-height:1.6;color:var(--sea);margin:18px auto 29px;padding-bottom:18px;border-bottom:1px solid var(--kei)}
   a {text-underline-offset:.18em}
   .byline a {white-space:nowrap}
   .prose {font:20px/1.52 var(--serif);color:var(--contour)}
@@ -158,5 +177,6 @@ const { M, F, N0 } = score.conditions;
   .citation button {font:inherit;color:var(--wave);background:var(--paper);border:1px solid var(--wave);padding:4px 8px;cursor:pointer}
   .copy-status {margin-inline-start:8px}
   .download {display:inline-block;padding:4px 0}
-  @media(max-width:740px){.sheet{padding:0}.opening{padding-top:30px}.prose{font-size:19px;line-height:1.47}.byline{margin:14px 0 20px}}
+  @media(max-width:900px){.hero-figures{grid-template-columns:1fr}}
+  @media(max-width:740px){.sheet{padding:0}.opening{padding-top:30px}.thesis{font-size:16px}.prose{font-size:19px;line-height:1.47}.byline{margin:14px auto 20px}}
 </style>

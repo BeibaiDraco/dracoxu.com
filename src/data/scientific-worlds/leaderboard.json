@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v1.1.0/README.md",
+  "version": "1.1.0",
+  "through": "December 5, 2026",
+  "condition": "M",
+  "metric": "Share of scored M sessions that installed eight working circuits within budget",
+  "models": [
+    {
+      "name": "Astra 6.0",
+      "id": "gpt-6-astra",
+      "effort": "max",
+      "harness": "Codex",
+      "successes": 2,
+      "sessions": 25,
+      "percent": 8,
+      "hours": "10–12 h per attempt",
+      "ledger": "https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v1.1.0/evidence/sessions.json"
+    },
+    {
+      "name": "Claude Opus 5.5",
+      "id": "claude-opus-5-5",
+      "effort": "max",
+      "harness": "Claude Code",
+      "successes": 0,
+      "sessions": 22,
+      "percent": 0,
+      "hours": "10–12 h per attempt",
+      "ledger": "https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v1.1.0/evidence/opus-m.json"
+    }
+  ],
+  "matched": { "worlds": 15, "astra": 0, "opus": 0 },
+  "repeats": { "astra": { "successes": 2, "sessions": 7 }, "opus": { "successes": 0, "sessions": 7 } }
+}

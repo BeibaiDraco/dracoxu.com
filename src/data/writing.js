@@ -15,8 +15,8 @@ export const writing = [
   },
   {
     href: '/writing/scientific-worlds/',
-    title: 'The Measure of Worlds v1.0 · Virtual Brain',
-    description: 'Can an AI work out what is worth measuring? In a virtual brain, Astra found that 32 neurons act as one number and held it at zero with eight connections. Told only the four-neuron rule, it built eight working circuits in 2 of 25 attempts; told the module plan, in 11 of 11.',
+    title: 'Solving Virtual Brain',
+    description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Told only the four-neuron rule, Astra 6.0 succeeded in 2 of 25 attempts and Claude Opus 5.5 in 0 of 22; told the module plan, Astra succeeded in 11 of 11.',
     date: '2026-11-17',
     kind: 'Research',
     readingTime: '7 min read',

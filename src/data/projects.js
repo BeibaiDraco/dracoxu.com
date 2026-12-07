@@ -30,7 +30,7 @@ export const projects = [
     },
     links: [
       { label: 'GitHub', href: 'https://github.com/BeibaiDraco/maieusis' },
-      { label: 'The Measure of Worlds · Virtual Brain', href: '/writing/scientific-worlds/' },
+      { label: 'Solving Virtual Brain', href: '/writing/scientific-worlds/' },
       { label: 'Question gallery', href: 'https://github.com/BeibaiDraco/maieusis/blob/main/demos/QUESTIONS.md' },
       { label: 'DOI', href: 'https://doi.org/10.5281/zenodo.21388806' },
     ],
