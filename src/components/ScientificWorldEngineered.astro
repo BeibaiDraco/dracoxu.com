@@ -132,13 +132,13 @@ const summary = 'Two copies of a cartoon brain receive the same random input. Wi
   </div>
 
   <div class="tools">
-    <p class="key">Each patch is a module: a group of neurons that reaches the outputs only through one combined number. The AI is not told where the modules are.</p>
+    <p class="key">Each patch is a module, a group of neurons that, in this brain, reaches the outputs only through one number: the module’s total. In the main test, the one on the leaderboard, the AI is not told that modules exist.</p>
     <div class="controls" data-controls hidden>
       <button type="button" data-play>Pause</button>
       <button type="button" data-step>Next input</button>
     </div>
   </div>
-  <figcaption>The deeper a module’s color, the harder it pushes the outputs. With the AI’s interface wired in, every module is held at zero and the 20 outputs match the target on every input. Shown: the interface Astra 6.0 built. The brain is a simulation made for this benchmark; its shape is drawn only for the figure.</figcaption>
+  <figcaption>The farther a module’s total is from zero, the deeper its color and the harder it pushes the outputs. Without the interface, the totals change with every input and the outputs miss the target. With the AI’s interface wired in, every total is held at zero, so each output follows its own control input, an extra input that the interface sets to the target. The interface is Astra 6.0’s, drawn as a few of its wires. The brain is a simulation made for this benchmark, not a model of a real brain; its shape is drawn only for the figure.</figcaption>
   <span class="assist" role="status" data-status></span>
 </figure>
 

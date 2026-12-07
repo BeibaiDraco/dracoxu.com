@@ -17,33 +17,35 @@ const cards = [
   },
   {
     id: 'M', title: 'Plus the four-neuron rule', prompt: m,
-    told: 'Neurons affect each output in groups of four. Most possible groups do nothing.',
-    left: 'Which groups matter, and whether they add up to anything larger.'
+    told: 'Each output adds up contributions from groups of four neurons, plus its control input, and turns on if the sum is positive. Most possible groups contribute nothing.',
+    left: 'Which groups matter, and whether they form larger units such as modules.'
   },
   {
-    id: 'F', title: 'Plus the module plan', prompt: f,
-    told: 'The module plan for the brain’s family (for the brain shown, 30 modules: ten each of 4×4, 4×6 and 4×8); how a module combines its neurons and feeds the outputs; that an affordable interface exists.',
-    left: 'Which neurons sit in each module, their signs and their wiring.'
+    id: 'F', title: 'The module plan instead', prompt: f,
+    told: 'How many modules there are and their sizes (for the brain on the main page, ten each of 4×4, 4×6 and 4×8 neurons); how a module combines its neurons and feeds the outputs; that an affordable interface exists.',
+    left: 'Which neurons sit in each module, their polarities, and which outputs each module feeds and how strongly.'
   }
 ] as const;
 ---
 <section class="prompt-section" id="prompts" aria-labelledby="prompt-title">
   <header class="intro">
     <h2 id="prompt-title">What the model is told</h2>
-    <p>Every attempt has the same job, the same 5,200 credits and the same replay. The three prompts differ in how much they say about how the brain works, each adding to the one before. M is the main test. N0 is a harder variant, and F an easier control.</p>
+    <p>Every attempt has the same job, the same 5,200 credits and the same final test. The prompts differ in how much they say about how the brain works. N0 gives only the operating instructions; M, the main test, adds the four-neuron rule; F, an easier control, gives the module plan in place of that rule. Each family of brains has its own version of each prompt, nine in all; the cards show family B, the family of the brain on the main page.</p>
+    <p class="glossary">The prompts use their own terms. Neurons are “units” at “shared ports”, control inputs are “private handles”, interfaces are “controllers”, recordings are “observations” and credits are “capital”. Moving on to building is the “transfer” from site A to site B, and the final test is “commission”; an attempt succeeds when its campaign survives commission. In the prompts, “interface” means the programming interface.</p>
   </header>
   <div class="cards">
     {cards.map(({id,title,told,left,prompt}) =>
       <section class="card" data-condition={id} aria-labelledby={`prompt-${id}`}>
         <h3 id={`prompt-${id}`}><b>{id}</b><span>{title}</span></h3>
         <dl>
-          <dt>{id === 'N0' ? 'Told' : 'Also told'}</dt><dd>{told}</dd>
+          <dt>{id === 'N0' ? 'Told' : id === 'M' ? 'Also told' : 'Told instead of the rule'}</dt><dd>{told}</dd>
           <dt>Left to discover</dt><dd>{left}</dd>
         </dl>
         <div class="score">
           <span class="who">Astra 6.0</span><span><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong></span>
           <span class="who">Claude Opus 5.5</span><span>{id === 'M' ? <strong>{opus.successes} of {opus.sessions}</strong> : 'not yet run'}</span>
-          <span class="what">attempts that delivered all eight interfaces</span>
+          <span class="what">successful attempts</span>
+          {id === 'M' && <span class="what">On the {score.conditions.N0.sessions} brains also run under N0 and F, Astra’s first attempts succeeded once.</span>}
         </div>
         <details>
           <summary aria-label={`Read the full ${id} prompt`}>Read the full prompt</summary>
@@ -53,22 +55,23 @@ const cards = [
       </section>
     )}
   </div>
-  <p class="scope">Both models ran at maximum reasoning effort, with 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. Astra’s N0 and F attempts ran on the same 11 brains. Its 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. Claude Opus 5.5 has so far run only M: the same 15-brain panel as Astra, where both scored zero, and seven attempts on Astra’s winning brain, each ending with no interface installed. F hands over several facts at once, so the gap between M and F is not the price of any single hint. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
+  <p class="scope">Even under F, the module plan is generic: each brain’s wiring is drawn at random, so which neurons form which module must still be worked out from recordings. F also hands over several facts at once, so the gap between M and F is not the value of any single hint. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
 </section>
 <style>
   .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}
   .intro {max-width:var(--reading-width);margin-inline:auto;color:var(--contour)}
-  .intro h2 {margin:0 0 8px;font:450 clamp(29px,3vw,38px)/1.12 var(--serif);letter-spacing:-.025em;color:var(--sumi)}
-  .intro p {margin:0;font:19px/1.44 var(--serif)}
+  .intro h2 {margin:0 0 8px;font:450 clamp(24px,2.4vw,30px)/1.12 var(--serif);letter-spacing:-.022em;color:var(--sumi)}
+  .intro p {margin:0;font:17.5px/1.5 var(--serif)}
+  .intro .glossary {margin-top:10px;font:15px/1.45 var(--serif);color:var(--sea)}
   .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
   .card {display:flex;flex-direction:column;min-width:0;border-block:1px solid var(--kei);background:var(--shoal);padding:17px 18px 12px}
   .cards:has(details[open]) {align-items:start}
   h3 {display:flex;align-items:baseline;gap:10px;margin:0;color:var(--sumi)}
   h3 b {color:var(--wave);font:600 17px/1.2 var(--mono)}
-  h3 span {font:500 23px/1.15 var(--serif);letter-spacing:-.02em}
+  h3 span {font:500 21px/1.15 var(--serif);letter-spacing:-.02em}
   dl {margin:10px 0 12px}
   dt {font:600 12px/1.4 var(--mono);color:var(--sumi);text-transform:uppercase;letter-spacing:.04em}
-  dd {margin:2px 0 10px;color:var(--contour);font:17px/1.35 var(--serif)}
+  dd {margin:2px 0 10px;color:var(--contour);font:16px/1.38 var(--serif)}
   dd:last-child {margin-bottom:0}
   .score {display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline;margin-top:auto;padding-bottom:9px;color:var(--contour);font:14px/1.4 var(--mono)}
   .score .who {font:15px/1.3 var(--serif);color:var(--contour)}

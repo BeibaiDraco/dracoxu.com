@@ -45,15 +45,15 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     </defs>
   </svg>
   <header class="bench-head">
-    <h3 id="bench-title">One interface at work</h3>
-    <span class="sample" data-sample>Input trial 1 of {frames.length}</span>
+    <h3 id="bench-title">Six random inputs</h3>
+    <span class="sample" data-sample>Input 1 of {frames.length}</span>
   </header>
 
   <ol class="flow" role="list" aria-label="Signal path through one deployed device">
     <li>
       <div class="label"><span>Environment</span><h4>Incoming activity</h4></div>
       <div class="visual matrix">
-        <svg viewBox={visualBounds} role="img" aria-label="Random activity across 720 input neurons on this trial">
+        <svg viewBox={visualBounds} role="img" aria-label="Random activity across 720 input neurons on this input">
           <rect width="100%" height="100%" fill="url(#sw-off)"/>
           <use data-incoming href="#sw-input-0"/>
         </svg>
@@ -70,7 +70,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           <span class="pin">Set<b>{destination}</b></span>
         </div>
       </div>
-      <p>Use wires, constants (0 or 1), NOT, AND, OR, XOR or MUX. Here neuron {destination} is active when neuron {source} is silent, and vice versa.</p>
+      <p>An interface is built from wires, constants (0 or 1) and NOT, AND, OR, XOR or MUX gates. This connection makes neuron {destination} active when neuron {source} is silent, and silent when it is active.</p>
     </li>
     <li>
       <div class="label"><span>Into the brain</span><h4>What the brain receives</h4></div>
@@ -80,7 +80,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           <use data-effective href="#sw-controlled-0"/>
         </svg>
       </div>
-      <p><strong data-changes>{first.changes} of 720 neurons changed state on this trial.</strong></p>
+      <p><strong data-changes>Of the 180 neurons the interface overrides, {first.changes} differ from the incoming activity on this input.</strong></p>
     </li>
     <li>
       <div class="label"><span class="model-role">Hidden from the AI</span><h4>The brain</h4></div>
@@ -94,7 +94,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           </g>
         </svg>
       </div>
-      <p>Each output also has its own control input, which the interface sets to the target. It wins only when the brain’s activity stops overpowering it.</p>
+      <p>Each output also has its own control input, which the interface sets to the target. With every module held at zero, nothing pushes against the control input, and the output follows it.</p>
     </li>
     <li>
       <div class="label"><span class="model-role">AI’s goal</span><h4>Match the fixed target</h4></div>
@@ -113,7 +113,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           )}
         </div>)}
       </div>
-      <p>All 20 output signals must match on every trial. Underlines mark misses.</p>
+      <p>All 20 outputs must match the target on every input. Underlines mark misses.</p>
     </li>
   </ol>
 
@@ -121,7 +121,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <button type="button" data-next-input>Try another input</button>
     <button type="button" data-bypass aria-pressed="false">Bypass the interface</button>
   </div>
-  <figcaption>The interface is the one Astra installed in each brain, replayed on random inputs. Filled cells mark active neurons and outputs. <a href={replayUrl}>Replay this interface</a></figcaption>
+  <figcaption>Filled cells mark active neurons and outputs that are on. <a href={replayUrl}>Replay this interface</a></figcaption>
   <span class="assist" aria-live="polite" data-feedback></span>
 </figure>
 
@@ -142,12 +142,12 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
 
     const render = () => {
       const sample = samples[index];
-      const label = `Input trial ${index + 1} of ${samples.length}`;
+      const label = `Input ${index + 1} of ${samples.length}`;
       const state = bypassed ? 'Interface bypassed' : 'Interface connected';
       bench.querySelector('[data-sample]')!.textContent = label;
       bench.querySelector('[data-incoming]')!.setAttribute('href', `#sw-input-${index}`);
       bench.querySelector('[data-effective]')!.setAttribute('href', `#sw-${bypassed ? 'input' : 'controlled'}-${index}`);
-      bench.querySelector('[data-changes]')!.textContent = `${bypassed ? 0 : sample.changes} of 720 neurons changed state on this trial.`;
+      bench.querySelector('[data-changes]')!.textContent = bypassed ? 'Bypassed, the interface changes none of the neurons.' : `Of the 180 neurons the interface overrides, ${sample.changes} differ from the incoming activity on this input.`;
       bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Interface bypassed' : 'One of its 180 connections';
       const summary = [label, state];
       for (const key of ['after', 'before', 'target'] as const) {
@@ -198,7 +198,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
   .bench-head,.controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .bench-head {justify-content:space-between}
   h3,h4,p,figcaption {margin:0}
-  h3 {font:500 clamp(25px,3vw,32px)/1.15 var(--serif);letter-spacing:-.025em;color:var(--sumi)}
+  h3 {font:500 clamp(22px,2.4vw,28px)/1.15 var(--serif);letter-spacing:-.022em;color:var(--sumi)}
   .sample,.gate-label,.wire-example,.row-title,button {font:12px/1.4 var(--mono)}
   .sample,.gate-label,figcaption {color:var(--contour)}
   .flow {--gap:clamp(16px,2vw,32px);display:grid;grid-template-columns:1fr 1.02fr 1fr 1fr 1.45fr;gap:var(--gap);margin:22px 0 16px;padding:0}

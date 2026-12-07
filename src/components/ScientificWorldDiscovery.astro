@@ -35,7 +35,6 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
   data-model={JSON.stringify({ width, height, polarity, wires, initial })} aria-labelledby="discovery-title">
   <header class="head">
     <h3 id="discovery-title">Holding one module at zero</h3>
-    <span class="role">AI discovers</span>
   </header>
 
   <div class="panes">
@@ -54,31 +53,35 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
           })}
         </>)}
       </div>
-      <p class="key"><b>=</b> copies the neuron two rows up · <b>≠</b> takes its opposite state</p>
+      <p class="key">With the connections on, <b>=</b> marks a neuron that copies the neuron two rows up and <b>≠</b> one that takes its opposite state.</p>
     </div>
 
     <div class="pane">
-      <div class="pane-label"><span>The 32 squares</span><span class="quiet">product of four</span></div>
+      <div class="pane-label"><span>The 32 squares</span><span class="quiet">product of four signs</span></div>
       <div class="squares" data-squares>
-        {pairs.map(([upper, lower]) => <span class="pair">
-          {[upper, lower].map(i => <i class:list={['square', products[i] > 0 ? 'plus' : 'minus']} data-square={i}>{products[i] > 0 ? '+1' : '−1'}</i>)}
-        </span>)}
+        {[0, 1].map(band => [
+          <span class="pair labels" aria-hidden="true">{(band ? ['3–4', '4–1'] : ['1–2', '2–3']).map(rows => <i>{rows}</i>)}</span>,
+          ...pairs.slice(band * width, (band + 1) * width).map(([upper, lower]) => <span class="pair">
+            {[upper, lower].map(i => <i class:list={['square', products[i] > 0 ? 'plus' : 'minus']} data-square={i}>{products[i] > 0 ? '+1' : '−1'}</i>)}
+          </span>)
+        ])}
       </div>
-      <p class="key">Each column pairs a square with the one below it.</p>
+      <p class="key">Each square is labeled at left by the two rows of neurons it spans. In each column, the squares on rows <span class="nw">1–2</span> and <span class="nw">2–3</span> are partners, as are those on rows <span class="nw">3–4</span> and <span class="nw">4–1</span>. With the connections on, partners always take opposite values.</p>
     </div>
 
     <div class="pane result">
       <div class="pane-label"><span>Module total</span></div>
       <output class="total" data-total>{signed(total)}</output>
+      <span class="state quiet" data-state>connections off</span>
       <div class="history"><span class="quiet">Recent totals</span><span class="trail" data-history>{signed(total)}</span></div>
     </div>
   </div>
 
   <div class="controls" data-controls hidden>
     <button type="button" data-randomize>New random activity</button>
-    <button type="button" data-wire aria-pressed="false">Connect Astra’s eight</button>
+    <button type="button" data-wire aria-pressed="false">Switch on Astra’s eight connections</button>
   </div>
-  <figcaption>The 4×8 module enlarged in the brain figure above. Without the connections, its total jumps with every new pattern of activity. With them, row 3 follows row 1. Each square spanning rows 1–2 cancels the square below it, spanning rows 2–3; rows 3–4 and 4–1 cancel the same way. The total stays at zero while the other 24 neurons keep changing. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/evidence/discovery.json">Astra’s recovered grid and wiring</a></figcaption>
+  <figcaption>The module enlarged in the figure above; each cell is a neuron, labeled by its number. Without the connections, the module’s total jumps with every new pattern of activity. With them, row 3 follows row 1, every square is canceled by its partner, and the total stays at zero while the other 24 neurons keep changing. Recent totals lists the totals of the last few patterns. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/evidence/discovery.json">Astra’s recovered module and wiring</a></figcaption>
   <span class="assist" role="status" data-discovery-status></span>
 </figure>
 
@@ -131,7 +134,8 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
       figure.querySelector('[data-history]')!.textContent = history.map(signed).join('  ');
       figure.toggleAttribute('data-wired', wired);
       wireButton.setAttribute('aria-pressed', String(wired));
-      wireButton.textContent = wired ? 'Disconnect Astra’s eight' : 'Connect Astra’s eight';
+      wireButton.textContent = wired ? 'Switch off Astra’s eight connections' : 'Switch on Astra’s eight connections';
+      figure.querySelector('[data-state]')!.textContent = wired ? 'connections on' : 'connections off';
       figure.querySelector('[data-discovery-status]')!.textContent =
         `${wired ? 'Astra’s eight connections on' : 'Connections off'}. Module total ${signed(total)}.`;
     };
@@ -154,7 +158,7 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
   .discovery {container-type:inline-size;position:relative;margin:30px 0;padding:16px 0 12px;border-block:1px solid var(--kei);color:var(--contour);scroll-margin-top:20px}
   .head {display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
   h3,p {margin:0}
-  h3 {font:500 clamp(25px,3vw,32px)/1.15 var(--serif);letter-spacing:-.025em;color:var(--sumi)}
+  h3 {font:500 clamp(22px,2.4vw,28px)/1.15 var(--serif);letter-spacing:-.022em;color:var(--sumi)}
   .role {padding:3px 7px;background:var(--sumi);color:var(--paper);font:600 13px/1.35 var(--mono)}
   .panes {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(150px,.55fr);gap:clamp(18px,3vw,44px);margin:18px 0 12px;align-items:start}
   .pane-label {display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font:600 13px/1.35 var(--mono);color:var(--sumi)}
@@ -168,14 +172,20 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
   [data-wired] .link {display:block}
   .key {margin-top:7px;font:14px/1.35 var(--serif);color:var(--contour)}
   .key b {font:700 14px var(--mono);color:var(--sumi)}
-  .squares {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 3px}
+  .nw {white-space:nowrap}
+  .squares {display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:8px 3px}
+  .pair.labels {grid-template-rows:1fr 1fr;align-self:stretch;padding-right:3px}
+  .pair.labels i {align-self:center;font:11px/1 var(--mono);font-style:normal;color:var(--sea);white-space:nowrap}
+  [data-wired] .pair.labels {border-color:transparent}
   .pair {display:grid;gap:2px;padding:2px;border:1px solid transparent}
   [data-wired] .pair {border-color:var(--sumi)}
   .square {display:grid;place-items:center;aspect-ratio:1.25;font:600 12px/1 var(--mono);font-style:normal;border:1px solid var(--sea);color:var(--sumi);background:var(--paper)}
   .square.plus {background:var(--shoal)}
   .square.minus {color:var(--sea)}
-  .total {display:block;font:500 clamp(48px,6vw,72px)/1 var(--serif);color:var(--sumi);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .total {display:block;font:500 clamp(44px,5.2vw,64px)/1 var(--serif);color:var(--sumi);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
   [data-wired] .total {color:var(--wave)}
+  .state {display:block;margin-top:4px;font:12px/1.4 var(--mono)}
+  [data-wired] .state {color:var(--wave)}
   .history {display:grid;gap:3px;margin-top:12px;font:12px/1.4 var(--mono)}
   .trail {color:var(--sumi);word-spacing:.2em;overflow-wrap:anywhere}
   .controls {display:flex;gap:8px;flex-wrap:wrap}.controls[hidden] {display:none}
@@ -183,7 +193,7 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
   button:hover,button[aria-pressed=true] {color:var(--sumi);background:var(--shoal)}
   button[aria-pressed=true] {border-color:var(--sumi)}
   button:focus-visible {outline:2px solid var(--wave);outline-offset:3px}
-  figcaption {margin-top:12px;font:16px/1.38 var(--serif);color:var(--contour);max-width:62rem}
+  figcaption {margin-top:12px;font:15px/1.42 var(--serif);color:var(--contour);max-width:62rem}
   .assist {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   @container(max-width:50rem) {
     .panes {grid-template-columns:1fr 1fr;gap:18px 24px}

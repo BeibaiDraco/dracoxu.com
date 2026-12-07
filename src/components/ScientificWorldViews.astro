@@ -41,11 +41,10 @@ const lit = (bits: string) => bits[output] === '1';
         </div>
       </div>
       <ol class="chain">
-        <li><b>720</b> input neurons</li>
-        <li><b>30</b> modules of 16, 24 or 32 neurons</li>
+        <li><b>720</b> input neurons, in <b>30</b> modules of 16, 24 or 32</li>
         <li><b>20</b> outputs</li>
       </ol>
-      <p class="remark">Inside a module, every 2×2 square multiplies its four signs, and the module’s total adds up the squares. An output turns on when its own control input plus a weighted sum of six module totals is positive.</p>
+      <p class="remark">Each neuron counts as +1 or −1, its sign. Which state gives +1 is set by the neuron’s polarity, hidden from the AI: for some neurons active counts as +1, for others silent does. A module is a grid whose edges wrap around, so the last column neighbors the first and the bottom row neighbors the top. Every 2×2 square of neighbors multiplies its four signs, and the module’s total adds up all its squares. An output adds its own control input, worth +1 or −1, to a weighted sum of six module totals, and turns on if the result is positive. A module’s total is always even, since it adds an even number of ±1 products, and the weights are whole numbers, so any weighted sum other than zero outweighs the control input. The control input decides the output only when that sum is zero.</p>
     </section>
 
     <section class="pane seen" aria-labelledby="seen-title">
@@ -55,10 +54,10 @@ const lit = (bits: string) => bits[output] === '1';
         <div class="box">
           <span class="io in">sets <b>720 neurons</b><br/>and <b>20 control inputs</b></span>
           <div class="brain mask" role="img" aria-label="The same brain as a blank silhouette with a question mark."><span aria-hidden="true">?</span></div>
-          <span class="io out">pays to read<br/><b>20 outputs</b></span>
+          <span class="io out">pays to record<br/><b>20 outputs</b></span>
         </div>
         <div class="recordings" role="table" aria-label={`Four recordings of the 20 outputs; output ${output + 1} is marked.`}>
-          <div class="rec-head" role="row"><span role="columnheader">Paid recordings</span><span role="columnheader" class="mark" style={`--o:${output}`}><span>{output + 1}</span></span></div>
+          <div class="rec-head" role="row"><span role="columnheader">Example recordings</span><span role="columnheader" class="mark" style={`--o:${output}`}><span>↓ output {output + 1}</span></span></div>
           {recordings.map(r => <div class="rec" role="row">
             <span class="rec-label" role="rowheader">{r.label}</span>
             <span class="cells" role="cell" aria-label={`Output ${output + 1} ${lit(r.bits) ? 'on' : 'off'}`}>
@@ -71,7 +70,7 @@ const lit = (bits: string) => bits[output] === '1';
     </section>
   </div>
 
-  <figcaption>Left: the brain as built. Its 720 input neurons form 30 modules; one 4×8 module is enlarged, with each neuron’s hidden sign while it is silent. Right: what the AI can do. It sets inputs and pays to record the outputs; in these four recordings every other input is silent. Both views show the brain from Astra 6.0’s successful attempt, with neurons renumbered.</figcaption>
+  <figcaption>Left: the brain as built, with one module, drawn dark, enlarged to show each neuron’s sign while the neuron is silent. Right: what the AI can do: it sets inputs and pays to record the outputs. In these four example recordings all other inputs are silent, and filled cells are outputs that are on. Both views show the brain Astra 6.0 solved, made public, with its neurons renumbered, for these pages. It belongs to family B, one of three families of brains described on the researchers page.</figcaption>
 </figure>
 
 <style>
@@ -113,12 +112,16 @@ const lit = (bits: string) => bits[output] === '1';
   .mask {position:relative;aspect-ratio:708/516;width:100%;max-width:240px;justify-self:center;background:var(--kei);
     -webkit-mask:url(/images/writing/scientific-worlds/brain-module-v1-light.webp) center/contain no-repeat;
     mask:url(/images/writing/scientific-worlds/brain-module-v1-light.webp) center/contain no-repeat}
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .mask {background:color-mix(in srgb,var(--sea) 55%,var(--paper))}
+  }
+  :global(:root[data-theme="dark"]) .mask {background:color-mix(in srgb,var(--sea) 55%,var(--paper))}
   .mask span {position:absolute;inset:0;display:grid;place-items:center;font:400 52px/1 var(--serif);color:var(--paper)}
   .recordings {display:grid;gap:5px;margin-top:4px}
   .rec-head,.rec {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
   .rec-head {font:11.5px/1.35 var(--mono);color:var(--sea)}
   .rec-head .mark {width:calc(20 * 11px + 19 * 2px);padding-left:calc(var(--o) * 13px);font-weight:600;color:var(--wave)}
-  .rec-head .mark span {display:inline-block;width:11px;text-align:center}
+  .rec-head .mark span {display:inline-block;white-space:nowrap;margin-left:-2px}
   .rec-label {font:12px/1.3 var(--mono);color:var(--contour);white-space:nowrap}
   .cells {display:grid;grid-template-columns:repeat(20,11px);gap:2px}
   .cells i {height:15px;border:1px solid var(--sea);background:var(--paper)}
@@ -135,7 +138,6 @@ const lit = (bits: string) => bits[output] === '1';
     .built .art {grid-template-columns:1fr}
     .cells {grid-template-columns:repeat(20,9px)}
     .rec-head .mark {width:calc(20 * 9px + 19 * 2px);padding-left:calc(var(--o) * 11px)}
-    .rec-head .mark span {width:9px}
     .box {grid-template-columns:1fr;justify-items:center;text-align:center}
     .io.in,.io.in::after {text-align:center}
   }

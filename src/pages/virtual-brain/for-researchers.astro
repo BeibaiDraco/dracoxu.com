@@ -37,7 +37,7 @@ python3 evidence/report.py --check --headline
 python3 evidence/replay.py`;
 const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.';
 ---
-<Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results show and where they stop, how to check them in three commands, and how to test and submit your own model."
+<Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results show and what they leave open, how to check them, and how to test and submit your own model."
   current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 7, 2026"
   socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: two cartoon brains, without and with the AI’s interface, and the share of attempts that solved the brain.'}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
@@ -45,45 +45,46 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     <header class="opening">
       <p class="series"><a href="/virtual-brain/">Solving Virtual Brain</a> <span>The Measure of Worlds v{board.version}</span></p>
       <h1>For researchers</h1>
-      <p class="standfirst">How the benchmark is scored, what its results show and where they stop, how to check them, and how to test your own model. The story and the main figures are on <a href="/virtual-brain/">the main page</a>.</p>
+      <p class="standfirst">How the benchmark is scored, what its results show and what they leave open, how to check them, and how to test your own model. The story and the main figures are on <a href="/virtual-brain/">the main page</a>.</p>
       <nav class="toc" aria-label="On this page">
-        <a href="#results">Results</a><a href="#prompts">Prompts</a><a href="#experiment">One interface at work</a><a href="#verify">Checking a result</a><a href="#brains">Brains</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
+        <a href="#results">Results</a><a href="#prompts">What the model is told</a><a href="#experiment">One interface at work</a><a href="#verify">How a result is checked</a><a href="#brains">Which brains are public</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
       </nav>
     </header>
 
     <section class="prose" aria-labelledby="results">
       <h2 id="results">Results</h2>
-      <p>An attempt succeeds when all eight brains hold their target on all 100,000 replay inputs and the budget is not overspent. Each fresh attempt counts once, including repeats on the same brain; a continuation keeps its original budget and counts once.</p>
+      <p>Every attempt uses one of three prompts, given in full below: M, the main test, which includes the four-neuron rule; N0, a harder variant, which leaves it out; and F, an easier control, which gives the module plan instead. Each prompt has a version for each family of brains (see <a href="#brains">Which brains are public</a>). The panel is 15 brains, five from each family, that both models attempted. Each attempt gets one generated brain in eight copies, and succeeds when the AI’s interfaces hold all eight copies on target on 100,000 new random inputs each, within budget. Every fresh start counts as one attempt, including repeats on the same brain. An attempt interrupted by a technical fault and resumed within its original budget counts once.</p>
     </section>
     <div class="table-wrap">
       <table class="scores">
-        <caption>Scored attempts at max reasoning effort, 10–12 active hours each, through {board.through}</caption>
+        <caption>Attempts through {board.through}</caption>
         <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Attempts</th><th scope="col">Successes</th><th scope="col">Records</th></tr></thead>
         <tbody>
           {rows.map(r => <tr class:list={[r.main && 'headline']}>
             <th scope="row">{r.model}</th><td>{r.test}</td><td>{r.n}</td><td>{r.k}</td><td><a href={r.ledger}>ledger</a></td>
           </tr>)}
-          <tr class="panel"><th scope="row">Each model</th><td>M · the {panel} brains both ran</td><td>{panel}</td><td>0</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
+          <tr class="panel"><th scope="row">Both models</th><td>M · {panel} brains both attempted</td><td>{panel} each</td><td>0 each</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
         </tbody>
         <tbody class="variants">
-          <tr class="group"><th scope="rowgroup" colspan="5">Astra 6.0 on {N0.sessions} brains run under all three prompts</th></tr>
+          <tr class="group"><th scope="rowgroup" colspan="5">Astra 6.0 on {N0.sessions} brains run under all three prompts: 7 from the {panel}-brain panel and 4 others</th></tr>
           {variants.map(v => <tr>
             <th scope="row">Astra 6.0</th><td>{v.test}</td><td>{v.n}</td><td>{v.k}</td><td><a href={astra.ledger}>ledger</a></td>
           </tr>)}
         </tbody>
       </table>
     </div>
-    <p class="table-note">Astra ran in Codex and Claude Opus 5.5 in Claude Code, each at max effort, with the same prompts. Each attempt had up to 12 active hours and 5,200 credits; the earliest Astra attempts and all repeats on one brain had 10 hours. On any one brain, all three prompts had the same limits. <a href={`${tag}/docs/method.md`}>Full limits and counts</a></p>
+    <p class="table-note">Astra ran in Codex, and Claude Opus 5.5 in Claude Code, each in its maker’s coding agent at max effort, with the same prompts; in both, each turn’s reply was one Python block run by the benchmark’s own code runner. Each attempt had up to 12 active hours, 1.2 million generated tokens, 256 turns and 5,200 credits; Astra’s first three attempts, one under each prompt, and all later attempts on the brain Astra solved had 10 hours and 1 million tokens. On any one brain, all three prompts had the same limits. <a href={`${tag}/docs/method.md`}>Full limits and counts</a></p>
 
     <section class="notes">
       <h3>Notes on these counts</h3>
       <ul>
-        <li>Both of Astra’s main-test successes came on one brain: its first attempt there, and one of six later repeats on that brain.</li>
-        <li>Claude Opus 5.5 has run only the main test: the {panel} brains both models ran, then seven attempts on Astra’s winning brain, each ended by the model with no interface installed. One Opus attempt continued after a worker fault and two resumed after quota interruptions.</li>
-        <li>Three early M and three early N0 attempts were affected by a defect in extracting code from replies; they count as failures.</li>
-        <li>Some attempts described the task as a material rather than a brain, including Astra’s first M success and four of the seven Opus repeats.</li>
-        <li>The original registered design named N0 as its primary endpoint and deferred eight N0 and eight F attempts. The {panel}-brain comparison was planned after Astra’s results and the first Opus attempt were known.</li>
-        <li>Each model ran in its maker’s agent. The identifier gpt-6-astra does not pin historical weights.</li>
+        <li>Both of Astra’s main-test successes came on one brain: its first attempt there, and one of six later repeats on that brain. The attempt shown on the main page is the second.</li>
+        <li>Claude Opus 5.5 has run only the main test: once on each of the {panel} brains both models attempted, and seven times on the brain Astra solved. Each of those seven attempts ended when the model chose to stop, before installing any interface. One Opus attempt resumed after a fault in the benchmark’s code runner, and two after usage-quota interruptions.</li>
+        <li>Three of Astra’s early M attempts and three of its early N0 attempts were affected by a defect in extracting code from replies; they were not resumed and count as failures.</li>
+        <li>Some attempts used an older wording of the same task that describes the system as a material rather than a brain: Astra’s first attempt under each prompt, including its first M success, three of its six M repeats, and four of Claude Opus 5.5’s seven attempts on that brain.</li>
+        <li>Astra’s {panel}-brain panel was planned in advance with N0 as its main measure; N0 and F attempts on eight of its brains have not been run, so seven panel brains appear in the three-prompt comparison. These pages lead with M because it supplies the four-neuron rule while leaving the AI to choose what to study. Comparing Astra and Claude Opus 5.5 on those {panel} brains was decided after Astra’s results and the first Opus attempt were known.</li>
+        <li>Each model ran in its maker’s coding agent, so the two harnesses differ. Astra was called through the identifier gpt-6-astra, which does not guarantee the same weights over time.</li>
+        <li>These pages and the F prompts describe the module structure, so a model trained after their release may arrive knowing what to look for.</li>
       </ul>
     </section>
 
@@ -91,14 +92,14 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="prose" aria-labelledby="experiment-intro">
       <h2 id="experiment-intro">One interface at work</h2>
-      <p>The interface Astra installed in each brain, replayed on random inputs. Bypass it to watch the outputs drift off target.</p>
+      <p>One of the eight interfaces from Astra’s second successful attempt, the one described on the main page, replayed on six random inputs. Bypass it to see the outputs miss the target.</p>
     </section>
     <Experiment frames={replayFrames} exampleWire={replayWire} replayUrl={release + '/docs/method.md#the-replay'}/>
 
     <section class="prose" aria-labelledby="verify">
       <h2 id="verify">How a result is checked</h2>
-      <p>The simulator sets each result. A run records the brain’s commitment, the prompt and configuration, every model reply and its usage, the worker receipts, every physical action, the result and an independent replay. Any legal interface counts, including designs we did not anticipate, and direct search earns the same credit.</p>
-      <p>Three checks need only Python 3.11 or later and make no model calls: a self-test of the frozen engine, the nine prompts and the reference devices on three public brains; a re-tally of every published score from the public session ledgers, whose original receipts are committed by hash; and a re-run of Astra’s eight winning interfaces on a relabelled copy of its brain, with public targets and fresh random inputs.</p>
+      <p>The simulator alone decides each result; no human or model judges it. Each attempt’s record stores the prompt and configuration, every model reply and its usage, receipts from the code runner, every action taken on the brain, the result, an independent replay, and a hash that identifies which brain was used. Any legal interface counts, including designs we did not anticipate, and an interface found by direct search, without modeling the brain, earns the same credit.</p>
+      <p>Three checks need only Python 3.11 or later and make no model calls. The first tests the simulator, the nine prompts (three for each family of brains, described below) and our reference interfaces on three public brains. The second recounts every published result from the public session records, whose original receipts are fixed by hash. The third reruns Astra’s eight interfaces from the attempt on the main page on the public version of its brain, with public targets and new random inputs.</p>
     </section>
     <div class="code">
       <pre tabindex="0"><code data-verify>{verify}</code></pre>
@@ -106,26 +107,25 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     </div>
 
     <section class="prose" aria-labelledby="brains">
-      <h2 id="brains">Public, panel and fresh brains</h2>
-      <p>A generator builds each brain from one of three families: S, with uniform modules; B, with modules of mixed sizes; and C, with coupled modules. Each brain has its own randomly drawn hidden wiring.</p>
+      <h2 id="brains">Which brains are public</h2>
+      <p>A generator builds each brain from one of three families: S, with modules of one size; B, with modules of mixed sizes; and C, which adds extra terms linking modules. The brain on the main page is from family B. Given the same seed number, the generator always builds the same brain; each seed gives a different hidden wiring.</p>
     </section>
     <div class="table-wrap">
       <table class="brains">
         <thead><tr><th scope="col">Brains</th><th scope="col">Status</th><th scope="col">Used for</th></tr></thead>
         <tbody>
           <tr><th scope="row">Teaching brains, such as seed 101</th><td>Public</td><td>Practice runs, development and the engine self-test</td></tr>
-          <tr><th scope="row">The brain from Astra’s winning run, relabelled</th><td>Public, retired</td><td>The figures on these pages and the replay of the winning design</td></tr>
-          <tr><th scope="row">The matched panel, five per family</th><td>Listed by label in the ledgers</td><td>The comparison of Astra and Claude Opus 5.5</td></tr>
-          <tr><th scope="row">Fresh brains</th><td>Drawn privately when the seed is left out</td><td>Blind tests of new models</td></tr>
+          <tr><th scope="row">The brain from Astra’s successful attempts, with neurons renumbered</th><td>Public; not used for new scored attempts</td><td>The figures on these pages and the replay of the winning design</td></tr>
+          <tr><th scope="row">The 15-brain panel, five per family</th><td>Not public; named by label in the session records</td><td>The comparison of Astra and Claude Opus 5.5</td></tr>
+          <tr><th scope="row">Fresh brains</th><td>Built from a random seed that only the tester knows</td><td>Blind tests of new models</td></tr>
         </tbody>
       </table>
     </div>
 
     <section class="prose" aria-labelledby="related">
-      <h2 id="related">Where this fits</h2>
-      <p>Earlier work has solved important parts of this problem. AI Feynman recovered all 100 equations it was tested on from the <i>Feynman Lectures</i>, working from tables of the relevant variables. Chen and colleagues found how many state variables a physical system needs, and candidates for them, directly from video. Alchemy asks agents to infer a hidden causal structure that changes every episode and to act on it. DiscoveryWorld has agents form hypotheses, run experiments and act on their conclusions across 120 tasks, and scores whether they complete each task, whether their actions look like a scientist’s, and what they learned. Work on causal abstraction asks when a coarse variable supports the same interventions as the parts it summarizes.</p>
-      <p>Virtual Brain combines two choices. It hands over the four-neuron rule but not the objects built from it, so the level of description is the agent’s to choose. And it scores only whether the agent’s interventions work, so a variable nobody anticipated earns full credit.</p>
-      <p class="refs">[<a href="https://arxiv.org/abs/1905.11481">Udrescu &amp; Tegmark, 2020</a>] · [<a href="https://www.cs.columbia.edu/~bchen/neural-state-variables/">Chen et al., 2022</a>] · [<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a3f390d88e4c41f2747bfa2f1b5f87db-Abstract-round2.html">Wang et al., 2021</a>] · [<a href="https://allenai.github.io/discoveryworld/">Jansen et al., 2024</a>] · [<a href="https://arxiv.org/abs/1412.2309">Chalupka et al., 2015</a>] · [<a href="https://arxiv.org/abs/1812.03789">Beckers &amp; Halpern, 2019</a>]</p>
+      <h2 id="related">Related work</h2>
+      <p>Earlier work has solved important parts of the problem of finding the right variables. AI Feynman [<a href="https://arxiv.org/abs/1905.11481">Udrescu &amp; Tegmark, 2020</a>] recovered all 100 equations from the <i>Feynman Lectures</i> that it was tested on, working from tables of the relevant variables. Chen and colleagues [<a href="https://www.cs.columbia.edu/~bchen/neural-state-variables/">Chen et al., 2022</a>] found how many state variables a physical system needs, and candidates for them, directly from video. Alchemy [<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a3f390d88e4c41f2747bfa2f1b5f87db-Abstract-round2.html">Wang et al., 2021</a>] asks agents to infer a hidden causal structure that changes every episode and to act on it. DiscoveryWorld [<a href="https://allenai.github.io/discoveryworld/">Jansen et al., 2024</a>] has agents form hypotheses, run experiments and act on their conclusions, and scores whether they complete each task, whether they took the relevant actions, and what they learned. Work on causal abstraction [<a href="https://arxiv.org/abs/1412.2309">Chalupka et al., 2015</a>] [<a href="https://arxiv.org/abs/1812.03789">Beckers &amp; Halpern, 2019</a>] asks when a coarse variable supports the same interventions as the parts it summarizes.</p>
+      <p>Virtual Brain differs from this work in two ways. It hands over the four-neuron rule but not the modules built from it, so the level of description is the agent’s to choose. And, unlike DiscoveryWorld, it scores only whether the agent’s interventions work, not its process or its stated conclusions.</p>
     </section>
 
     <section class="prose" aria-labelledby="submit">
@@ -133,8 +133,8 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
       <p><strong>With Claude Code.</strong> After cloning the repository, paste this sentence into your coding agent:</p>
       <blockquote class="agent">{agentPrompt}</blockquote>
       <p><strong>With any other model.</strong> The runner talks to any server that implements the chat completions API. <a href={`${repo}/blob/main/docs/run.md`}>Linux quickstart</a></p>
-      <p><strong>To compare models fairly,</strong> choose the brains and budgets before running either model, keep the same prompts, count fresh starts and continuations the same way, and report technical interruptions separately.</p>
-      <p><strong>To submit a result,</strong> open a <a href={`${repo}/issues/new?template=model-result.md`}>model result issue</a> with the release tag, the model and its returned ID, provider, scaffold, prompt, brain commitments, budgets, the success count and scored denominator, and the replay output. The public runner labels results from your own runs as self-reported.</p>
+      <p><strong>To compare models fairly,</strong> choose the brains and budgets before running either model, keep the same prompts, count fresh starts and continuations the same way, and report technical interruptions separately. Our own Astra–Opus comparison was not fully planned this way; see the notes under Results.</p>
+      <p><strong>To submit a result,</strong> open a <a href={`${repo}/issues/new?template=model-result.md`}>model result issue</a> with the release tag, the model and the ID the provider returned, provider, coding agent, prompt, brain hashes, budgets, the number of attempts and successes, and the replay output. The public runner labels results from your own runs as self-reported.</p>
       <p class="links"><a class="primary" href={repo}>Run Virtual Brain ↗</a><a href={`${repo}/blob/main/docs/claude-code.md`}>Run with Claude Code</a><a href={`${tag}/docs/method.md`}>Scoring and evidence</a></p>
     </section>
 
@@ -167,19 +167,19 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 </script>
 
 <style>
-  .sheet {--reading-width:52rem;width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
+  .sheet {--reading-width:47rem;width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
   .opening,.prose,.table-wrap,.table-note,.code {max-width:var(--reading-width);margin-inline:auto}
-  .opening {padding-top:clamp(30px,4.5vw,62px);padding-bottom:18px;border-bottom:1px solid var(--kei)}
-  .series {margin:0 0 8px;font:450 clamp(17px,1.6vw,21px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
+  .opening {padding-top:clamp(24px,3.4vw,46px);padding-bottom:18px;border-bottom:1px solid var(--kei)}
+  .series {margin:0 0 6px;font:450 clamp(16px,1.5vw,19px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
   .series span {margin-left:8px;font:13px var(--mono);letter-spacing:0;color:var(--sea);white-space:nowrap}
-  h1 {margin:0;color:var(--sumi);font:390 clamp(38px,4.4vw,60px)/1.02 var(--serif);letter-spacing:-.04em}
-  .standfirst {margin:12px 0 0;font:19px/1.5 var(--serif);color:var(--contour);max-width:46rem}
+  h1 {margin:0;color:var(--sumi);font:390 clamp(32px,3.4vw,48px)/1.04 var(--serif);letter-spacing:-.033em}
+  .standfirst {margin:12px 0 0;font:17.5px/1.5 var(--serif);color:var(--contour);max-width:46rem}
   .toc {display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font:12.5px/1.6 var(--mono)}
   a {text-underline-offset:.18em}
-  .prose {font:19px/1.52 var(--serif);color:var(--contour)}
+  .prose {font:17.5px/1.55 var(--serif);color:var(--contour)}
   .prose p {margin:0 0 14px;font:inherit}
   .prose strong {font-weight:600;color:var(--sumi)}
-  h2 {font:450 clamp(27px,2.7vw,34px)/1.12 var(--serif);letter-spacing:-.025em;color:var(--sumi);margin:40px 0 12px;scroll-margin-top:18px}
+  h2 {font:450 clamp(24px,2.4vw,30px)/1.12 var(--serif);letter-spacing:-.022em;color:var(--sumi);margin:36px 0 11px;scroll-margin-top:18px}
   #cite {scroll-margin-top:18px}
   .table-wrap {overflow-x:auto}
   table {width:100%;border-collapse:collapse;font:14px/1.4 var(--mono);color:var(--contour)}
@@ -193,8 +193,8 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
   .variants .group th {padding-top:20px;font:600 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--sea);border-bottom:1px solid var(--berlin);white-space:normal}
   .table-note {margin-top:10px;font:13px/1.5 var(--mono);color:var(--sea)}
   .notes {max-width:var(--reading-width);margin:22px auto 0;padding-top:12px;border-top:1px solid var(--berlin)}
-  .notes h3 {margin:0 0 8px;font:500 19px/1.25 var(--serif);color:var(--sumi)}
-  .notes ul {margin:0;padding-left:18px;font:16px/1.45 var(--serif);color:var(--contour)}
+  .notes h3 {margin:0 0 8px;font:500 17.5px/1.25 var(--serif);color:var(--sumi)}
+  .notes ul {margin:0;padding-left:18px;font:15px/1.45 var(--serif);color:var(--contour)}
   .notes li {margin-bottom:7px}
   :global(#prompts) {margin-top:44px}
   :global(.bench) {margin-block:18px 10px}
@@ -202,18 +202,17 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
   .code pre,.citation pre {font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 15px;background:var(--shoal);margin:0 0 8px;color:var(--sumi)}
   .code button,.citation button {font:12.5px/1.4 var(--mono);color:var(--wave);background:var(--paper);border:1px solid var(--wave);padding:4px 8px;cursor:pointer}
   .copy-status {margin-inline-start:8px;font:12.5px var(--mono);color:var(--sea)}
-  .refs {font:15px/1.5 var(--serif) !important;color:var(--sea)}
   .agent {margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--wave);background:var(--shoal);font:14px/1.55 var(--mono);color:var(--sumi)}
   .links {display:flex;gap:6px 22px;flex-wrap:wrap;font:13px/1.6 var(--mono) !important}
   .links .primary {color:var(--sumi);font-weight:600}
   .citation {border-top:1px solid var(--kei);margin-top:34px;padding:4px 0 22px}
-  .citation h2 {margin:18px 0 9px;font-size:26px}.citation p {font-size:17px;margin:0 0 10px}
+  .citation h2 {margin:18px 0 9px;font-size:24px}.citation p {font-size:16px;margin:0 0 10px}
   .citation details,.download {font:13px/1.5 var(--mono)}
   .citation summary {width:fit-content;cursor:pointer;color:var(--wave);padding:5px 0}
   .citation p a {overflow-wrap:anywhere}
   .download {display:inline-block;padding:4px 0}
   @media(max-width:740px){
-    .sheet{padding:0}.prose{font-size:18px;line-height:1.47}
+    .sheet{padding:0}.prose{font-size:17px;line-height:1.5}
     th,td{padding-right:10px}
   }
 </style>

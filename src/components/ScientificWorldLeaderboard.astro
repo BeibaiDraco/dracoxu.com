@@ -6,7 +6,7 @@ const { methodUrl } = Astro.props;
 const ticks = [100, 75, 50, 25, 0];
 const notes: Record<string, string> = {
   'gpt-6-astra': 'Both successes came on one brain, in 2 of 7 attempts there.',
-  'claude-opus-5-5': '15 matched brains, then 7 attempts on Astra’s winning brain.'
+  'claude-opus-5-5': '15 brains also attempted by Astra, then 7 attempts on the brain Astra solved.'
 };
 const pending = 2;
 ---
@@ -14,7 +14,7 @@ const pending = 2;
   <header class="head">
     <span class="eyebrow">Leaderboard</span>
     <h2 id="board-title">Share of attempts that solved the brain</h2>
-    <p class="sub">Main test, told only the four-neuron rule. An attempt counts when all eight brains hold their target within budget.</p>
+    <p class="sub">Each attempt gives the AI eight copies of one brain and a fixed budget. It succeeds when all eight of its interfaces hold their outputs on target.</p>
   </header>
 
   <div class="plot" aria-hidden="true">
@@ -27,7 +27,7 @@ const pending = 2;
           <span class="value" style={`--v:${m.percent}`}><b>{m.percent}%</b><small>{m.successes} of {m.sessions}</small></span>
           <span class:list={['bar', m.percent === 0 && 'zero']} style={`--v:${m.percent}`}></span>
         </div>
-        <span class="tip" role="tooltip">{m.successes} of {m.sessions} scored attempts · {m.harness} · {m.hours}. {notes[m.id]}</span>
+        <span class="tip" role="tooltip">{m.successes} of {m.sessions} attempts · {m.harness} · {m.hours}. {notes[m.id]}</span>
       </div>)}
       {Array.from({ length: pending }, () => <div class="column pending">
         <div class="track"><span class="value" style="--v:0"><b>?</b></span><span class="ghost"></span></div>
@@ -40,12 +40,12 @@ const pending = 2;
   </div>
 
   <table class="assist">
-    <caption>Share of scored attempts in the main test that built eight working interfaces</caption>
+    <caption>Share of attempts in the main test that built eight working interfaces</caption>
     <thead><tr><th scope="col">Model</th><th scope="col">Reasoning effort</th><th scope="col">Solved</th><th scope="col">Share</th></tr></thead>
     <tbody>{board.models.map(m => <tr><th scope="row">{m.name} ({m.id})</th><td>{m.effort}</td><td>{m.successes} of {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
   </table>
 
-  <figcaption>Each attempt runs alone for up to 10–12 hours with 5,200 credits; Astra ran in Codex, Opus in Claude Code. Both models scored 0 of 15 on the same 15 brains; the totals pool different sets of attempts. Results through {board.through}. <a href={methodUrl}>How attempts are counted</a></figcaption>
+  <figcaption>Each attempt runs on its own for up to 12 hours; Astra 6.0 ran in Codex, and Claude Opus 5.5 in Claude Code. Astra’s 25 attempts covered 19 brains, and both successes came on one of them: its first attempt there and one of six later repeats. Claude Opus 5.5 also attempted that brain seven times. All other attempts failed, including those on 15 brains that both models attempted. Results through {board.through}. <a href={methodUrl}>All results</a></figcaption>
 </figure>
 
 <style>
