@@ -65,15 +65,15 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
     </section>
 
     <section class="prose" aria-labelledby="discovery-heading">
-      <h2 id="discovery-heading">Thirty-two neurons, one number</h2>
-      <p>In one successful attempt under the main test, Astra 6.0 found such a quantity. It identified 32 neurons that belong together: a grid four rows high and eight wide, wrapping at the edges, in which every square of four neighbors contributes +1 or −1. The outputs see the grid only through the sum of these contributions, and many different patterns of activity give the same sum. That sum, a number built from 32 neurons, was the variable to work with. The grid is the module enlarged above.</p>
-      <p>Astra then wired the eight neurons in the grid’s third row to follow the neurons two rows above them. Six copy their partner’s state and two take the opposite; which ones invert depends on the neurons’ hidden signs. With this wiring every square has a partner square that always takes the opposite value, so the total stays at zero whatever the other 24 neurons do. Try it below.</p>
+      <h2 id="discovery-heading">One successful attempt</h2>
+      <p>In one of its two successful attempts under the main test, Astra 6.0 identified 32 neurons that belong together: a grid four rows high and eight wide, wrapping at the edges, in which each square of four neighboring neurons contributes +1 or −1. The grid affects the outputs only through the sum of these contributions, so many different patterns of activity in it act the same way. Astra then worked with that sum rather than with the individual neurons. The grid is the module enlarged above.</p>
+      <p>To hold the sum at zero, Astra connected each of the eight neurons in the grid’s third row to the neuron two rows above it. Six connections copy the partner’s state and two invert it; which ones invert depends on the neurons’ hidden signs. With these connections each square has a partner square that always takes the opposite value, so the sum stays at zero while the other 24 neurons follow the random input. In the figure below you can switch the connections on and off.</p>
     </section>
 
     <Discovery/>
 
     <section class="prose" aria-labelledby="attempt-title">
-      <h3 class="eyebrow" id="attempt-title">Astra 6.0’s successful attempt</h3>
+      <h3 class="eyebrow" id="attempt-title">The whole attempt</h3>
       <ul class="stats" role="list">
         <li><b>{hours} h</b><span>of work</span></li>
         <li><b>{fmt(won.observations)}</b><span>credits spent on recordings</span></li>
@@ -98,7 +98,7 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
       <h2 id="next-title">For researchers</h2>
       <p>Everything needed to check, rerun or extend these results.</p>
       <ul role="list">
-        <li><a href={researchers + '#results'}>Results with 95% intervals</a> and their limits</li>
+        <li><a href={researchers + '#results'}>Results</a>: attempts and successes for each model</li>
         <li><a href={researchers + '#prompts'}>The three prompts</a>, in full</li>
         <li><a href={researchers + '#experiment'}>One interface at work</a>, replayed input by input</li>
         <li><a href={researchers + '#verify'}>How a result is checked</a>, in three commands</li>

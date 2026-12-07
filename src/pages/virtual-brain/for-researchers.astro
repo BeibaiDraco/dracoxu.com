@@ -19,12 +19,6 @@ const { M, F, N0 } = score.conditions;
 const astra = board.models.find(m => m.id === 'gpt-6-astra')!;
 const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
 
-// 95% Wilson score interval, in whole percent.
-function wilson(k: number, n: number) {
-  const z = 1.959964, p = k / n, d = 1 + z * z / n;
-  const c = (p + z * z / (2 * n)) / d, h = z / d * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
-  return `${Math.max(0, Math.round((c - h) * 100))}–${Math.min(100, Math.round((c + h) * 100))}%`;
-}
 const panel = 15;
 const rows = [
   { model: 'Astra 6.0', test: 'M · main test', k: M.successes, n: M.sessions, main: true, ledger: astra.ledger },
@@ -64,47 +58,34 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     <div class="table-wrap">
       <table class="scores">
         <caption>Scored attempts at max reasoning effort, 10–12 active hours each, through {board.through}</caption>
-        <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Solved</th><th scope="col">Share</th><th scope="col">95% interval</th><th scope="col">Records</th></tr></thead>
+        <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Attempts</th><th scope="col">Successes</th><th scope="col">Records</th></tr></thead>
         <tbody>
           {rows.map(r => <tr class:list={[r.main && 'headline']}>
-            <th scope="row">{r.model}</th><td>{r.test}</td><td>{r.k} of {r.n}</td><td>{Math.round(r.k / r.n * 100)}%</td><td>{wilson(r.k, r.n)}</td><td><a href={r.ledger}>ledger</a></td>
+            <th scope="row">{r.model}</th><td>{r.test}</td><td>{r.n}</td><td>{r.k}</td><td><a href={r.ledger}>ledger</a></td>
           </tr>)}
-          <tr class="panel"><th scope="row">Both models</th><td>M · the same {panel} brains</td><td>0 of {panel} each</td><td>0%</td><td>{wilson(0, panel)}</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
+          <tr class="panel"><th scope="row">Each model</th><td>M · the {panel} brains both ran</td><td>{panel}</td><td>0</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
         </tbody>
         <tbody class="variants">
-          <tr class="group"><th scope="rowgroup" colspan="6">Astra 6.0 on {N0.sessions} brains run under all three prompts</th></tr>
+          <tr class="group"><th scope="rowgroup" colspan="5">Astra 6.0 on {N0.sessions} brains run under all three prompts</th></tr>
           {variants.map(v => <tr>
-            <th scope="row">Astra 6.0</th><td>{v.test}</td><td>{v.k} of {v.n}</td><td>{Math.round(v.k / v.n * 100)}%</td><td>{wilson(v.k, v.n)}</td><td><a href={astra.ledger}>ledger</a></td>
+            <th scope="row">Astra 6.0</th><td>{v.test}</td><td>{v.n}</td><td>{v.k}</td><td><a href={astra.ledger}>ledger</a></td>
           </tr>)}
         </tbody>
       </table>
     </div>
-    <p class="table-note">Intervals are 95% Wilson score intervals. They treat attempts as independent, which repeats on one brain are not. The difference between the two main-test totals is not statistically significant (Fisher’s exact test, p ≈ 0.49). Astra ran in Codex and Claude Opus 5.5 in Claude Code, each at max effort. Both received the same prompts and answered each turn with one Python block, which the benchmark’s own worker ran and metered. Limits per attempt: 12 active hours, 1.2 million generated tokens, 256 turns, 4,800 seconds of worker CPU, 2 GiB of memory and 5,200 credits, except 10 hours and 1 million tokens for the earliest Astra attempts and for all repeats on one brain. On any one brain, all three prompts had the same limits. <a href={`${tag}/evidence/report.py`}>Score checker</a></p>
+    <p class="table-note">Astra ran in Codex and Claude Opus 5.5 in Claude Code, each at max effort, with the same prompts. Each attempt had up to 12 active hours and 5,200 credits; the earliest Astra attempts and all repeats on one brain had 10 hours. On any one brain, all three prompts had the same limits. <a href={`${tag}/docs/method.md`}>Full limits and counts</a></p>
 
-    <div class="shows">
-      <section>
-        <h3>What these results show</h3>
-        <ul>
-          <li>Told the module plan, Astra 6.0 solved every attempt, so the job fits the budget once the right quantities are known.</li>
-          <li>Told only the four-neuron rule, Astra 6.0 rarely succeeded and Claude Opus 5.5 has not yet succeeded.</li>
-          <li>In the successful attempt shown on the main page, the structure Astra saved during its research, the connections it installed and the replay agree.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Limits</h3>
-        <ul>
-          <li>{M.percent}% describes the attempts made, not the chance of success on a new brain.</li>
-          <li>Both of Astra’s M successes came on one brain: its first attempt there, and one of six repeats run on that brain after the first win. On the matched {panel} brains, both models scored 0 of {panel}.</li>
-          <li>The {panel}-brain comparison plan was written after Astra’s outcomes and the first Opus session were known.</li>
-          <li>The registered design named N0 as its primary endpoint; this page leads with M. Eight N0 and eight F slots of that design were deferred.</li>
-          <li>Three early M and three early N0 attempts were affected by a defect in extracting code from replies; they count as failures.</li>
-          <li>Some attempts described the same task as a material rather than a brain, including Astra’s first M success and four of the seven Opus repeats.</li>
-          <li>One Opus attempt continued after a worker fault and two resumed after quota interruptions. All seven Opus repeats ended by the model’s own choice, with no interface installed.</li>
-          <li>Each model ran in its maker’s agent; a run of both in one harness has not been done. The identifier gpt-6-astra does not pin historical weights.</li>
-          <li>F hands over several facts at once, so the gap between M and F is not the value of any single one.</li>
-        </ul>
-      </section>
-    </div>
+    <section class="notes">
+      <h3>Notes on these counts</h3>
+      <ul>
+        <li>Both of Astra’s main-test successes came on one brain: its first attempt there, and one of six later repeats on that brain.</li>
+        <li>Claude Opus 5.5 has run only the main test: the {panel} brains both models ran, then seven attempts on Astra’s winning brain, each ended by the model with no interface installed. One Opus attempt continued after a worker fault and two resumed after quota interruptions.</li>
+        <li>Three early M and three early N0 attempts were affected by a defect in extracting code from replies; they count as failures.</li>
+        <li>Some attempts described the task as a material rather than a brain, including Astra’s first M success and four of the seven Opus repeats.</li>
+        <li>The original registered design named N0 as its primary endpoint and deferred eight N0 and eight F attempts. The {panel}-brain comparison was planned after Astra’s results and the first Opus attempt were known.</li>
+        <li>Each model ran in its maker’s agent. The identifier gpt-6-astra does not pin historical weights.</li>
+      </ul>
+    </section>
 
     <Prompts release={release}/>
 
@@ -187,7 +168,7 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
 <style>
   .sheet {--reading-width:52rem;width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
-  .opening,.prose,.table-wrap,.table-note,.shows,.code {max-width:var(--reading-width);margin-inline:auto}
+  .opening,.prose,.table-wrap,.table-note,.code {max-width:var(--reading-width);margin-inline:auto}
   .opening {padding-top:clamp(30px,4.5vw,62px);padding-bottom:18px;border-bottom:1px solid var(--kei)}
   .series {margin:0 0 8px;font:450 clamp(17px,1.6vw,21px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
   .series span {margin-left:8px;font:13px var(--mono);letter-spacing:0;color:var(--sea);white-space:nowrap}
@@ -206,18 +187,15 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
   th,td {text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--kei);vertical-align:top}
   thead th {font:600 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--sea);border-bottom:1px solid var(--berlin)}
   tbody th {font:500 15px/1.35 var(--serif);color:var(--sumi);white-space:nowrap}
-  .scores td:nth-child(3),.scores td:nth-child(4),.scores td:nth-child(5) {white-space:nowrap;font-variant-numeric:tabular-nums}
-  .scores tr.headline td:nth-child(3) {color:var(--sumi);font-weight:600}
+  .scores td:nth-child(3),.scores td:nth-child(4) {white-space:nowrap;font-variant-numeric:tabular-nums}
+  .scores tr.headline td:nth-child(4) {color:var(--sumi);font-weight:600}
   .brains tbody th {white-space:normal}
   .variants .group th {padding-top:20px;font:600 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--sea);border-bottom:1px solid var(--berlin);white-space:normal}
   .table-note {margin-top:10px;font:13px/1.5 var(--mono);color:var(--sea)}
-  .shows {display:grid;grid-template-columns:1fr 1.25fr;gap:0;margin-top:24px;border-top:1px solid var(--berlin)}
-  .shows section {padding:14px 22px 6px 0}
-  .shows section + section {padding:14px 0 6px 22px;border-left:1px solid var(--kei)}
-  .shows h3 {margin:0 0 8px;font:500 19px/1.25 var(--serif);color:var(--sumi)}
-  .shows ul {margin:0;padding-left:18px;font:16px/1.45 var(--serif);color:var(--contour)}
-  .shows li {margin-bottom:7px}
-  .shows b {font-weight:600;color:var(--sumi)}
+  .notes {max-width:var(--reading-width);margin:22px auto 0;padding-top:12px;border-top:1px solid var(--berlin)}
+  .notes h3 {margin:0 0 8px;font:500 19px/1.25 var(--serif);color:var(--sumi)}
+  .notes ul {margin:0;padding-left:18px;font:16px/1.45 var(--serif);color:var(--contour)}
+  .notes li {margin-bottom:7px}
   :global(#prompts) {margin-top:44px}
   :global(.bench) {margin-block:18px 10px}
   .code {position:relative;margin-top:2px}
@@ -236,7 +214,6 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
   .download {display:inline-block;padding:4px 0}
   @media(max-width:740px){
     .sheet{padding:0}.prose{font-size:18px;line-height:1.47}
-    .shows{grid-template-columns:1fr}.shows section+section{padding:14px 0 6px;border-left:0;border-top:1px solid var(--kei)}
     th,td{padding-right:10px}
   }
 </style>
