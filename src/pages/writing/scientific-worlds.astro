@@ -31,7 +31,7 @@ const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
       <p class="series">The Measure of Worlds <span>v{board.version}</span></p>
       <h1>Solving Virtual Brain</h1>
       <blockquote class="epigraph"><p>“What I cannot create, I do not understand.”</p><footer>Richard Feynman</footer></blockquote>
-      <p class="thesis"><strong>To our knowledge, the first benchmark to grade an AI’s research questions, and the work they lead to, by what they let it change.</strong> AI can run research, but choosing which variables are worth studying is still judged by human taste; the objective test, what an idea lets us change, takes decades in the real world and hours in a virtual brain.</p>
+      <p class="thesis"><strong>To our knowledge, the first benchmark to grade an AI’s research questions, and the work they lead to, by what they let it change.</strong> Everyone wants AI to become a better scientist, but no one can grade the questions it asks. No one can put a score on the beauty or insight of an idea; that judgment falls to human taste, which cannot be measured objectively and is hard even to justify. What a good question leads to can be measured: what it lets us change. In the real world that verdict can take generations, sometimes centuries, far too slow to grade an AI by. A virtual world can deliver it within a single working session. Scoring an AI by what it changes is not new. Here the world is built so that what the AI can change depends on whether it found the right variables to study, and the score grades that choice.</p>
     </header>
 
     <div class="hero-figures">
@@ -148,7 +148,7 @@ const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
   .epigraph p {margin:0;font:italic 400 clamp(17px,1.5vw,19px)/1.35 var(--serif);color:var(--sea)}
   .epigraph footer {font:12px/1.4 var(--mono);color:var(--sea)}
   .epigraph footer::before {content:'— '}
-  .thesis {margin:16px 0 0;font:400 16px/1.6 var(--serif);color:var(--contour)}
+  .thesis {margin:16px 0 0;max-width:48rem;font:400 17px/1.55 var(--serif);color:var(--contour);text-wrap:pretty}
   .thesis strong {font-weight:600;color:var(--sumi)}
   .hero-figures {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);margin:24px 0 0;padding:22px 0 20px;border-block:1px solid var(--kei)}
   .byline {font-size:11px;line-height:1.6;color:var(--sea);margin:18px auto 29px;padding-bottom:18px;border-bottom:1px solid var(--kei)}
