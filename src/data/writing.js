@@ -16,7 +16,7 @@ export const writing = [
   {
     href: '/virtual-brain/',
     title: 'Solving Virtual Brain',
-    description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Told only the four-neuron rule, Astra 6.0 succeeded in 2 of 25 attempts and Claude Opus 5.5 in 0 of 22; told the module plan, Astra succeeded in 11 of 11.',
+    description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Two models tested so far: Astra 6.0 solved 2 of 25 attempts and Claude Opus 5.5 0 of 22.',
     date: '2026-11-17',
     kind: 'Research',
     readingTime: '7 min read',
