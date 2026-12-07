@@ -45,7 +45,7 @@ const lit = (bits: string) => bits[output] === '1';
         <li><b>30</b> modules of 16, 24 or 32 neurons</li>
         <li><b>20</b> outputs</li>
       </ol>
-      <p class="remark">Inside a module, every 2×2 square multiplies its four signs, and the module’s total adds up the squares. Each output adds six module totals and its own control input.</p>
+      <p class="remark">Inside a module, every 2×2 square multiplies its four signs, and the module’s total adds up the squares. An output turns on when its own control input plus a weighted sum of six module totals is positive.</p>
     </section>
 
     <section class="pane seen" aria-labelledby="seen-title">
@@ -53,12 +53,12 @@ const lit = (bits: string) => bits[output] === '1';
       <h3 id="seen-title">What the AI sees</h3>
       <div class="art">
         <div class="box">
-          <span class="io in">sets any of<br/><b>740 inputs</b></span>
+          <span class="io in">sets <b>720 neurons</b><br/>and <b>20 control inputs</b></span>
           <div class="brain mask" role="img" aria-label="The same brain as a blank silhouette with a question mark."><span aria-hidden="true">?</span></div>
           <span class="io out">pays to read<br/><b>20 outputs</b></span>
         </div>
         <div class="recordings" role="table" aria-label={`Four recordings of the 20 outputs; output ${output + 1} is marked.`}>
-          <div class="rec-head" role="row"><span role="columnheader">Recording · 1 credit each</span><span role="columnheader" class="mark" style={`--o:${output}`}><span>{output + 1}</span></span></div>
+          <div class="rec-head" role="row"><span role="columnheader">Paid recordings</span><span role="columnheader" class="mark" style={`--o:${output}`}><span>{output + 1}</span></span></div>
           {recordings.map(r => <div class="rec" role="row">
             <span class="rec-label" role="rowheader">{r.label}</span>
             <span class="cells" role="cell" aria-label={`Output ${output + 1} ${lit(r.bits) ? 'on' : 'off'}`}>
@@ -67,11 +67,11 @@ const lit = (bits: string) => bits[output] === '1';
           </div>)}
         </div>
       </div>
-      <p class="remark">Neuron {example.switchNumber} lights output {output + 1}; so does neuron {example.partnerNumber}. Switch on both and it goes dark. Neither neuron has an effect of its own.</p>
+      <p class="remark">Switched on alone, neuron {example.switchNumber} turns output {output + 1} on. With neuron {example.partnerNumber} already on, switching on {example.switchNumber} turns output {output + 1} off.</p>
     </section>
   </div>
 
-  <figcaption>Left: the brain as we built it. Its 720 input neurons form 30 modules; one 4×8 module is enlarged, with each neuron’s sign while silent. Right: everything the AI can do. It sets inputs and pays to record outputs, all other inputs silent here. Both views show the brain from Astra’s successful run, with neurons renumbered.</figcaption>
+  <figcaption>Left: the brain as built. Its 720 input neurons form 30 modules; one 4×8 module is enlarged, with each neuron’s hidden sign while it is silent. Right: what the AI can do. It sets inputs and pays to record the outputs; in these four recordings every other input is silent. Both views show the brain from Astra 6.0’s successful attempt, with neurons renumbered.</figcaption>
 </figure>
 
 <style>

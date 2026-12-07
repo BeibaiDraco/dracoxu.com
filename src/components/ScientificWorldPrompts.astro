@@ -22,7 +22,7 @@ const cards = [
   },
   {
     id: 'F', title: 'Plus the module plan', prompt: f,
-    told: '30 modules, ten each of 4×4, 4×6 and 4×8; how each combines its neurons and feeds the outputs; an affordable interface exists.',
+    told: 'The module plan for the brain’s family (for the brain shown, 30 modules: ten each of 4×4, 4×6 and 4×8); how a module combines its neurons and feeds the outputs; that an affordable interface exists.',
     left: 'Which neurons sit in each module, their signs and their wiring.'
   }
 ] as const;
@@ -30,7 +30,7 @@ const cards = [
 <section class="prompt-section" id="prompts" aria-labelledby="prompt-title">
   <header class="intro">
     <h2 id="prompt-title">What the model is told</h2>
-    <p>Every attempt has the same job, budget and replay. The three prompts differ in how much of the brain’s science they hand over, each adding to the one before. We call them N0, M and F; M is the headline test.</p>
+    <p>Every attempt has the same job, the same 5,200 credits and the same replay. The three prompts differ in how much they say about how the brain works, each adding to the one before. M is the main test. N0 is a harder variant, and F an easier control.</p>
   </header>
   <div class="cards">
     {cards.map(({id,title,told,left,prompt}) =>

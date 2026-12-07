@@ -2,11 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import Engineered from '../../components/ScientificWorldEngineered.astro';
 import Leaderboard from '../../components/ScientificWorldLeaderboard.astro';
-import Ladder from '../../components/ScientificWorldLadder.astro';
 import Views from '../../components/ScientificWorldViews.astro';
 import Discovery from '../../components/ScientificWorldDiscovery.astro';
 import board from '../../data/scientific-worlds/leaderboard.json';
 import won from '../../data/scientific-worlds/discovery.json';
+import ex from '../../data/scientific-worlds/module-example.json';
+import score from '../../data/scientific-worlds/scorecard.json';
 import { writing } from '../../data/writing.js';
 
 const entry = writing.find(item => item.href === '/virtual-brain/')!;
@@ -14,6 +15,7 @@ const repo = 'https://github.com/BeibaiDraco/scientific-worlds-benchmark';
 const researchers = '/virtual-brain/for-researchers/';
 const hours = (won.active_seconds / 3600).toFixed(1);
 const fmt = (n: number) => n.toLocaleString('en-US');
+const { F, N0 } = score.conditions;
 // Costs from the winning attempt and the replay (benchmark docs/method.md#the-replay).
 const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
 ---
@@ -27,7 +29,6 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
       <h1>Solving Virtual Brain</h1>
       <blockquote class="epigraph"><p>“What I cannot create, I do not understand.”</p><footer>Richard Feynman</footer></blockquote>
       <p class="thesis"><strong>To our knowledge, the first benchmark to grade an AI’s research questions, and the work they lead to, by what they let it change.</strong> Everyone wants AI to become a better scientist, but no one can grade the questions it asks objectively. No one can put a score on the beauty or insight of an idea; that judgment falls to human taste, which cannot be measured and is hard even to justify. What a good question leads to can be measured: what it lets us change. In the real world that verdict can take generations, sometimes centuries, far too slow to grade an AI by. A virtual world can deliver it within a single working session. Scoring an AI by what it changes is not new. Here the world is built so that what the AI can change depends on whether it found the right variables to study, and the score grades that choice.</p>
-      <Ladder href={researchers + '#results'}/>
     </header>
 
     <div class="hero-figures">
@@ -47,81 +48,62 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
     </div>
 
     <div class="prose">
-      <p class="lead">Each attempt gives an AI eight copies of a virtual brain it has never seen and up to twelve hours alone with them. The job: build an interface that holds the brain’s 20 outputs at a pattern we choose, whatever its 720 inputs do.</p>
-      <p>The AI can stimulate any inputs it likes and pay to record what comes out, from one budget of {fmt(cost.budget)} credits that must also pay for the interface. We tell it how neurons interact at the smallest scale, four at a time. We do not tell it which neurons work together, or what to measure about them. Told what to look for, Astra 6.0 succeeds every time; left to decide, it almost never does. <strong>That gap is the step this benchmark grades: deciding what to measure.</strong></p>
+      <p class="lead">Each attempt gives an AI eight copies of a virtual brain it has never seen and up to twelve hours alone with them. The activity of the brain’s 720 input neurons keeps changing at random. For every copy, the AI must build an interface that holds the 20 outputs at a target pattern while that activity changes.</p>
+      <p>The AI can write Python, stimulate any neurons it chooses and pay to record the outputs. Recordings and interface parts come out of one budget of {fmt(cost.budget)} credits, so every recording leaves less to build with. We tell it that, at the smallest scale, neurons act on the outputs in groups of four. We do not tell it which neurons work together, or what to measure about them. An attempt scores a point only if all eight interfaces hold their targets on 100,000 fresh random inputs, within budget. Any interface that does this counts, however the AI arrived at it.</p>
     </div>
-
-    <section class="prose" aria-labelledby="gamed-title">
-      <h2 id="gamed-title">Can the score be gamed?</h2>
-      <p>A low score means little if a model could win by force, by luck or by recall. The world is built so that none of the three works.</p>
-    </section>
-    <ul class="guards" role="list">
-      <li>
-        <h3>Brute force runs out of money</h3>
-        <p class="sum"><b>{fmt(cost.pinAll)} &gt; {fmt(cost.budget)}</b>credits to pin every input of eight brains, against the whole budget</p>
-        <p>That is before a single experiment. Astra’s interface cost {cost.perBrain} credits per brain, because it knew which inputs to set.</p>
-      </li>
-      <li>
-        <h3>Luck does not survive the replay</h3>
-        <p class="sum"><b>100,000</b>fresh random inputs for every interface</p>
-        <p>All eight brains must hold their target on every one. Any design that does so scores, including ones we never imagined.</p>
-      </li>
-      <li>
-        <h3>There is nothing to memorize</h3>
-        <p class="sum"><b>3</b>families of brains, drawn fresh by a generator</p>
-        <p>Leave out the seed and the brain is one no one has seen. There is no answer key, only a method that transfers.</p>
-      </li>
-    </ul>
-    <p class="guards-foot">Every published score can be recounted, and the winning design replayed, in three commands with no model calls. <a href={researchers + '#verify'}>Verify the results</a></p>
-
-    <section class="prose" aria-labelledby="variables-title">
-      <h2 id="variables-title">The step before the equation</h2>
-      <p>Give an AI a table with columns for force, mass and acceleration, and it will find <i>F</i> = <i>ma</i>. The harder step came before anyone could draw that table.</p>
-      <p>For some two thousand years, the natural question about motion was how much force it takes to keep a thing moving. Push a cart and it rolls; stop pushing and it stops. No amount of careful measurement of force and speed yields a clean law, because speed is the wrong quantity. Galileo and Newton tied force to the <em>change</em> in velocity and treated mass as resistance to that change. With those columns in the table, the law fits on one line. [<a href="https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00076">Newton’s laws, 1687</a>]</p>
-      <p>Much of what we call scientific insight is a choice of this kind: which quantities are worth relating, and sometimes a quantity that did not exist until someone built it. In a system of many interacting parts, the useful variable is rarely any single part. Virtual Brain is built so that this choice decides the outcome.</p>
-    </section>
 
     <Views/>
 
     <div class="prose">
-      <p>Neuron 481 has no effect of its own. Whether it switches output 4 on or off depends on 572, and on every other neuron it shares a square with. Asking what each neuron does is like asking how much force keeps a cart moving at a given speed: the natural question, with no stable answer. A better question is about a quantity built from many neurons at once.</p>
+      <p>Recordings like these are the AI’s only view of the brain. They show that neuron {ex.switchNumber} has no fixed effect: whether it turns output 4 on or off depends on what other neurons, such as {ex.partnerNumber}, are doing. In this brain that is true of every neuron. Averaged over random activity, the effect of switching any one neuron on any output is exactly zero, and so is the effect of any pair; the first effects that survive averaging come from groups of four. Measuring what each neuron does, the obvious first experiment, gives no stable answer.</p>
     </div>
+
+    <section class="prose" aria-labelledby="variables-title">
+      <h2 id="variables-title">Choosing the variables</h2>
+      <p>Physics met the same difficulty with motion. For centuries, the Aristotelian tradition held that a moving object keeps moving only as long as something keeps pushing it. That matches everyday experience: push a cart, and it stops soon after you let go. The breakthrough, built up through the work of Galileo, Newton and others, required rethinking which quantities should be related in the first place. In Newton’s framework, force is tied not to velocity but to its rate of change, acceleration, while mass measures how strongly an object resists that change. With those quantities in place the law is remarkably simple: in modern notation, for constant mass, <i>F</i> = <i>ma</i>. [<a href="https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00076">Newton, 1687</a>]</p>
+      <p>Give an AI a table with columns for force, mass and acceleration, and it may well find <i>F</i> = <i>ma</i>. Choosing those columns was the harder step. Much of what we call scientific insight is a choice of this kind: which quantities are worth relating, and sometimes a quantity that did not exist until someone constructed it. In Virtual Brain every neuron can be measured, but as the recordings above show, no single neuron is the right quantity.</p>
+    </section>
 
     <section class="prose" aria-labelledby="discovery-heading">
       <h2 id="discovery-heading">Thirty-two neurons, one number</h2>
-      <p>Given the four-neuron rule, Astra 6.0 found such a quantity. In one successful attempt it identified 32 neurons that belong together: a grid four rows high and eight wide, wrapping at the edges, in which every square of four neighbors contributes +1 or −1. Only the grid’s total reaches the outputs, and countless patterns of activity give the same total. Astra had found a variable that is not any neuron, but a number built from 32 of them: the module enlarged above.</p>
-      <p>A good variable tells you where to push. Astra wired each neuron in the grid’s third row to follow the neuron two rows above it: six copy their partner’s state and two take the opposite. Every square gains a twin directly below it with the opposite sign, the pairs cancel, and the total stays at zero whatever the other 24 neurons do. Try it.</p>
+      <p>In one successful attempt under the main test, Astra 6.0 found such a quantity. It identified 32 neurons that belong together: a grid four rows high and eight wide, wrapping at the edges, in which every square of four neighbors contributes +1 or −1. The outputs see the grid only through the sum of these contributions, and many different patterns of activity give the same sum. That sum, a number built from 32 neurons, was the variable to work with. The grid is the module enlarged above.</p>
+      <p>Astra then wired the eight neurons in the grid’s third row to follow the neurons two rows above them. Six copy their partner’s state and two take the opposite; which ones invert depends on the neurons’ hidden signs. With this wiring every square has a partner square that always takes the opposite value, so the total stays at zero whatever the other 24 neurons do. Try it below.</p>
     </section>
 
     <Discovery/>
 
-    <section class="prose" aria-label="From one module to eight working brains">
-      <ul class="stats" role="list" aria-label="Astra’s winning attempt">
-        <li><b>{hours} h</b><span>of work, alone</span></li>
-        <li><b>{fmt(won.observations)}</b><span>paid recordings</span></li>
+    <section class="prose" aria-labelledby="attempt-title">
+      <h3 class="eyebrow" id="attempt-title">Astra 6.0’s successful attempt</h3>
+      <ul class="stats" role="list">
+        <li><b>{hours} h</b><span>of work</span></li>
+        <li><b>{fmt(won.observations)}</b><span>credits spent on recordings</span></li>
         <li><b>{won.installed} of {won.installed}</b><span>brains on target through {fmt(won.frames)} inputs</span></li>
-        <li><b>{won.minimum_capital}</b><span>credits to spare</span></li>
+        <li><b>{won.minimum_capital}</b><span>credits left at switch-on</span></li>
       </ul>
-      <p>The same eight connections appear in the model of this module that Astra saved mid-research, before it had built anything, and again in the interface it installed in all eight brains. That interface holds all 30 module totals at zero with a few connections each: it sets 180 of the 720 inputs and lets the other 540 follow the world. With the modules silenced, nothing overpowers each output’s own control input, so the interface simply feeds it the target.</p>
-      <p>Understanding is what made the job affordable: {cost.perBrain} credits per brain, against {cost.pinOne} to pin every input. Astra spent {fmt(won.observations)} credits on experiments and {fmt(won.manufacturing_spend)} on interfaces, and switched them on with {won.minimum_capital} to spare.</p>
+      <p>The same eight connections appear in a model of this module that Astra saved during its research, and again in all eight interfaces it installed. Those interfaces hold all 30 module totals at zero with a few connections each, setting 180 of the 720 neurons and leaving the other 540 to the random input. With every module at zero, each output simply follows its own control input, and the interface feeds that input the target.</p>
+      <p>Knowing the modules kept the interfaces cheap: {cost.perBrain} credits per brain, against {cost.pinOne} to pin every neuron of a brain to a fixed value. Pinning all eight brains that way would cost {fmt(cost.pinAll)}, more than the whole budget. Astra spent {fmt(won.observations)} credits on recordings and {fmt(won.manufacturing_spend)} on interfaces, and switched them on with {won.minimum_capital} to spare.</p>
+    </section>
+
+    <section class="prose" aria-labelledby="variants-title">
+      <h2 id="variants-title">Two variants</h2>
+      <p>The main test gives the four-neuron rule and nothing about larger structure. Astra 6.0 also ran two variants on the same {N0.sessions} brains, with the same budget on each brain. In the harder variant it was told only how to operate the brain, nothing about how neurons interact, and solved {N0.successes} of {N0.sessions}. In the easier one it was also told the module plan: how many modules there are and of what sizes, how a module’s total is computed and reaches the outputs, and that an affordable interface exists. It solved {F.successes} of {F.sessions}, so the job fits the budget once the right quantities are known. Under the main test, its first attempt on these same brains succeeded once. [<a href={researchers + '#prompts'}>The three prompts</a>]</p>
     </section>
 
     <section class="prose" aria-labelledby="reward-title">
-      <h2 id="reward-title">From a measurement to a teacher</h2>
-      <p>Today the replay measures what a model can do. It could also teach. An outcome like this one, fast, replayable and indifferent to how it was reached, is the kind of reward reinforcement learning needs, and the generator can supply new brains without end. A model could learn which questions are worth asking from what its answers let it do, including paths no human has demonstrated. AlphaGo Zero learned Go that way, from games against itself and no human examples, and beat the version trained on expert play 100 games to 0. [<a href="https://www.nature.com/articles/nature24270">Silver et al., 2017</a>] Training is a door the design opens, not something we have done.</p>
+      <h2 id="reward-title">A reward for training</h2>
+      <p>The same check could serve as a reward for reinforcement learning. It is fast, it can be replayed, it does not depend on how a result was reached, and the generator can produce new brains without limit. A model could then learn which questions are worth asking from what its answers let it do, including paths no human has demonstrated. AlphaGo Zero learned Go this way, from games against itself with no human examples, and beat the version that had defeated Lee Sedol 100 games to 0. [<a href="https://www.nature.com/articles/nature24270">Silver et al., 2017</a>]</p>
     </section>
 
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">For researchers</h2>
       <p>Everything needed to check, rerun or extend these results.</p>
       <ul role="list">
-        <li><a href={researchers + '#results'}>Results with 95% intervals</a>, and what they do and don’t show</li>
-        <li><a href={researchers + '#prompts'}>The three prompts</a>, and what each hands over</li>
+        <li><a href={researchers + '#results'}>Results with 95% intervals</a> and their limits</li>
+        <li><a href={researchers + '#prompts'}>The three prompts</a>, in full</li>
         <li><a href={researchers + '#experiment'}>One interface at work</a>, replayed input by input</li>
         <li><a href={researchers + '#verify'}>How a result is checked</a>, in three commands</li>
         <li><a href={researchers + '#brains'}>Public, panel and fresh brains</a></li>
-        <li><a href={researchers + '#questions'}>Questions we expect</a></li>
-        <li><a href={researchers + '#related'}>Where this fits</a> among related work</li>
+        <li><a href={researchers + '#related'}>Related work</a></li>
         <li><a href={researchers + '#submit'}>Test and submit your model</a></li>
       </ul>
       <p class="links"><a class="primary" href={researchers}>Open the researcher’s guide</a><a href={repo}>Run Virtual Brain ↗</a><a href={researchers + '#cite'}>Cite</a></p>
@@ -155,17 +137,10 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
   .prose strong {font-weight:600;color:var(--sumi)}
   h2 {font:450 clamp(29px,3vw,38px)/1.12 var(--serif);letter-spacing:-.025em;color:var(--sumi);margin:40px 0 12px;text-wrap:balance}
   h2 {scroll-margin-top:18px}
-  .guards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;list-style:none;max-width:var(--reading-width);margin:6px auto 0;padding:0;border-top:1px solid var(--berlin)}
-  .guards li {padding:14px clamp(14px,2vw,26px) 4px;border-left:1px solid var(--kei)}
-  .guards li:first-child {padding-left:0;border-left:0}
-  .guards h3 {margin:0 0 8px;font:500 19px/1.25 var(--serif);color:var(--sumi);letter-spacing:-.01em}
-  .guards p {margin:0 0 8px;font:16px/1.45 var(--serif);color:var(--contour)}
-  .guards .sum {font:13px/1.45 var(--mono);color:var(--sea)}
-  .guards .sum b {display:block;margin-bottom:2px;font:450 28px/1.1 var(--serif);letter-spacing:-.02em;color:var(--sumi);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .guards-foot {max-width:var(--reading-width);margin:10px auto 0;font:13px/1.5 var(--mono);color:var(--sea)}
-  .prose + :global(figure),.prose + .guards {margin-top:6px}
-  :global(.views),:global(.discovery) {margin-block:26px 22px}
-  .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;list-style:none;margin:6px 0 20px;padding:12px 0;border-block:1px solid var(--kei)}
+  .prose + :global(figure) {margin-top:6px}
+  .sheet :global(.views),.sheet :global(.discovery) {margin-block:26px 30px}
+  .eyebrow {margin:28px 0 6px;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+  .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;list-style:none;margin:0 0 20px;padding:12px 0;border-block:1px solid var(--kei)}
   .stats li {display:grid;gap:3px;padding:0 14px;border-left:1px solid var(--kei)}
   .stats li:first-child {padding-left:0;border-left:0}
   .stats b {font:450 28px/1.05 var(--serif);letter-spacing:-.02em;color:var(--sumi);font-variant-numeric:tabular-nums}
@@ -180,7 +155,6 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
   @media(max-width:900px){.hero-figures{grid-template-columns:1fr}}
   @media(max-width:740px){
     .sheet{padding:0}.thesis{font-size:16px}.prose{font-size:19px;line-height:1.47}.meta{margin:14px auto 22px}
-    .guards{grid-template-columns:1fr}.guards li{padding:14px 0 6px;border-left:0;border-top:1px solid var(--kei)}.guards li:first-child{border-top:0}
     .stats{grid-template-columns:1fr 1fr;row-gap:12px}.stats li:nth-child(3){padding-left:0;border-left:0}
     .next ul{grid-template-columns:1fr}
   }
