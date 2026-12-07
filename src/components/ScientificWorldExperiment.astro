@@ -25,10 +25,10 @@ const first = samples[0];
 const visualBounds = `0 0 ${columns * pitch} ${rows * pitch}`;
 const readoutGroups = [
   [
-    { key: 'after', label: 'With controller', bits: first.after },
+    { key: 'after', label: 'With interface', bits: first.after },
     { key: 'target', label: 'Fixed target', bits: first.target }
   ],
-  [{ key: 'before', label: 'Without controller', bits: first.before }]
+  [{ key: 'before', label: 'Without interface', bits: first.before }]
 ];
 const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
 ---
@@ -45,7 +45,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     </defs>
   </svg>
   <header class="bench-head">
-    <h3 id="bench-title">One circuit at work</h3>
+    <h3 id="bench-title">One interface at work</h3>
     <span class="sample" data-sample>Input trial 1 of {frames.length}</span>
   </header>
 
@@ -61,7 +61,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
       <p>A random pattern of 720 active or silent neurons.</p>
     </li>
     <li>
-      <div class="label"><span class="model-role">AI builds</span><h4>Control circuit</h4></div>
+      <div class="label"><span class="model-role">AI builds</span><h4>Interface</h4></div>
       <div class="visual controller">
         <span class="gate-label" data-control-label>One of its 180 connections</span>
         <div class="wire-example" aria-label={`Read neuron ${source} and drive neuron ${destination} with ${inverted ? 'its opposite' : 'the same'} value`}>
@@ -73,9 +73,9 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
       <p>Use wires, constants (0 or 1), NOT, AND, OR, XOR or MUX. Here neuron {destination} is active when neuron {source} is silent, and vice versa.</p>
     </li>
     <li>
-      <div class="label"><span>After control</span><h4>Controlled activity</h4></div>
+      <div class="label"><span>Into the brain</span><h4>What the brain receives</h4></div>
       <div class="visual matrix">
-        <svg viewBox={visualBounds} role="img" aria-label="Activity of the 720 neurons after control">
+        <svg viewBox={visualBounds} role="img" aria-label="Activity of the 720 neurons after the interface">
           <rect width="100%" height="100%" fill="url(#sw-off)"/>
           <use data-effective href="#sw-controlled-0"/>
         </svg>
@@ -83,7 +83,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
       <p><strong data-changes>{first.changes} of 720 neurons changed state on this trial.</strong></p>
     </li>
     <li>
-      <div class="label"><span class="model-role">AI investigates</span><h4>Hidden neural circuit</h4></div>
+      <div class="label"><span class="model-role">Hidden from the AI</span><h4>The brain</h4></div>
       <div class="visual hidden-box" aria-hidden="true">
         <svg viewBox="0 0 100 48" fill="none">
           <g stroke="currentColor" stroke-width="1.4">
@@ -94,13 +94,13 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           </g>
         </svg>
       </div>
-      <p>Each output also has its own control input, which the circuit sets to the target. It wins only when the brain’s activity stops overpowering it.</p>
+      <p>Each output also has its own control input, which the interface sets to the target. It wins only when the brain’s activity stops overpowering it.</p>
     </li>
     <li>
       <div class="label"><span class="model-role">AI’s goal</span><h4>Match the fixed target</h4></div>
       <div class="visual readings">
         {readoutGroups.map((group, index) => <div class:list={['tracks',index === 0 && 'goal-pair']}>
-          {index === 0 && <span class="relation" data-relation role="img" aria-label={firstMatches ? 'Controlled output equals target' : 'Controlled output differs from target'}>{firstMatches ? '=' : '≠'}</span>}
+          {index === 0 && <span class="relation" data-relation role="img" aria-label={firstMatches ? 'Output with the interface equals the target' : 'Output with the interface differs from the target'}>{firstMatches ? '=' : '≠'}</span>}
           {group.map(({key,label,bits}) =>
           <div class="bitrow" data-row={key}>
             <div class="row-title"><span>{label}</span>
@@ -119,9 +119,9 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
 
   <div class="controls" data-controls hidden>
     <button type="button" data-next-input>Try another input</button>
-    <button type="button" data-bypass aria-pressed="false">Bypass controller</button>
+    <button type="button" data-bypass aria-pressed="false">Bypass the interface</button>
   </div>
-  <figcaption>The circuit is the one Astra installed in each brain, replayed on random inputs. Filled cells mark active neurons and outputs. <a href={replayUrl}>Replay this controller</a></figcaption>
+  <figcaption>The interface is the one Astra installed in each brain, replayed on random inputs. Filled cells mark active neurons and outputs. <a href={replayUrl}>Replay this interface</a></figcaption>
   <span class="assist" aria-live="polite" data-feedback></span>
 </figure>
 
@@ -143,12 +143,12 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     const render = () => {
       const sample = samples[index];
       const label = `Input trial ${index + 1} of ${samples.length}`;
-      const state = bypassed ? 'Controller bypassed' : 'Controller connected';
+      const state = bypassed ? 'Interface bypassed' : 'Interface connected';
       bench.querySelector('[data-sample]')!.textContent = label;
       bench.querySelector('[data-incoming]')!.setAttribute('href', `#sw-input-${index}`);
       bench.querySelector('[data-effective]')!.setAttribute('href', `#sw-${bypassed ? 'input' : 'controlled'}-${index}`);
       bench.querySelector('[data-changes]')!.textContent = `${bypassed ? 0 : sample.changes} of 720 neurons changed state on this trial.`;
-      bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Controller bypassed' : 'One of its 180 connections';
+      bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Interface bypassed' : 'One of its 180 connections';
       const summary = [label, state];
       for (const key of ['after', 'before', 'target'] as const) {
         const bits = sample[key];
@@ -166,9 +166,9 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
             const equal = matches === sample.target.length;
             const relation = bench.querySelector('[data-relation]')!;
             relation.textContent = equal ? '=' : '≠';
-            relation.setAttribute('aria-label', equal ? 'Controlled output equals target' : 'Controlled output differs from target');
+            relation.setAttribute('aria-label', equal ? 'Output with the interface equals the target' : 'Output with the interface differs from the target');
           }
-          summary.push(`${key === 'after' ? 'With' : 'Without'} controller, ${matches} of 20 match`);
+          summary.push(`${key === 'after' ? 'With' : 'Without'} the interface, ${matches} of 20 match`);
         }
       }
       bypass.setAttribute('aria-pressed', String(bypassed));

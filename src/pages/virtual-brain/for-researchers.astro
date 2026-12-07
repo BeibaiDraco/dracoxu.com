@@ -1,0 +1,249 @@
+---
+import Base from '../../layouts/Base.astro';
+import Experiment from '../../components/ScientificWorldExperiment.astro';
+import Prompts from '../../components/ScientificWorldPrompts.astro';
+import replayFrames from '../../data/scientific-worlds/teaching-figure.json';
+import score from '../../data/scientific-worlds/scorecard.json';
+import board from '../../data/scientific-worlds/leaderboard.json';
+import bibtex from '../../data/scientific-worlds/citation.bib?raw';
+import { writing } from '../../data/writing.js';
+
+const entry = writing.find(item => item.href === '/virtual-brain/')!;
+const repo = 'https://github.com/BeibaiDraco/scientific-worlds-benchmark';
+const tag = `${repo}/blob/v${board.version}`;
+const release = repo + '/blob/fa0c8028b2b4fe718acba6bd956c9059415fd59e';
+const citationUrl = repo + '/tree/v' + board.version;
+// Device zero in the released teaching replay uses relabelled neuron addresses.
+const replayWire = { source: 481, destination: 378, inverted: true };
+const { M, F, N0 } = score.conditions;
+const astra = board.models.find(m => m.id === 'gpt-6-astra')!;
+const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
+
+// 95% Wilson score interval, in whole percent.
+function wilson(k: number, n: number) {
+  const z = 1.959964, p = k / n, d = 1 + z * z / n;
+  const c = (p + z * z / (2 * n)) / d, h = z / d * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return `${Math.max(0, Math.round((c - h) * 100))}–${Math.min(100, Math.round((c + h) * 100))}%`;
+}
+const panel = 15;
+const rows = [
+  { model: 'Astra 6.0', test: 'M · told the four-neuron rule', k: M.successes, n: M.sessions, main: true, ledger: astra.ledger },
+  { model: 'Claude Opus 5.5', test: 'M · told the four-neuron rule', k: opus.successes, n: opus.sessions, main: true, ledger: `${tag}/evidence/opus-m.json` },
+  { model: 'Astra 6.0', test: 'F · told the module plan', k: F.successes, n: F.sessions, ledger: astra.ledger },
+  { model: 'Astra 6.0', test: 'N0 · told neither', k: N0.successes, n: N0.sessions, ledger: astra.ledger },
+];
+const verify = `git clone ${repo}.git
+cd scientific-worlds-benchmark
+python3 benchmark/runner/cli.py self-test
+python3 evidence/report.py --check --headline
+python3 evidence/replay.py`;
+const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.';
+---
+<Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results do and do not show, how to check them in three commands, and how to test and submit your own model."
+  current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 7, 2026"
+  socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: two cartoon brains, without and with the AI’s interface, and the share of attempts that solved the brain.'}}>
+  <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
+  <article class="bay report"><div class="wide sheet">
+    <header class="opening">
+      <p class="series"><a href="/virtual-brain/">Solving Virtual Brain</a> <span>The Measure of Worlds v{board.version}</span></p>
+      <h1>For researchers</h1>
+      <p class="standfirst">How the benchmark is scored, what its results do and do not show, how to check them, and how to test your own model. The story and the main figures are on <a href="/virtual-brain/">the main page</a>.</p>
+      <nav class="toc" aria-label="On this page">
+        <a href="#results">Results</a><a href="#prompts">Prompts</a><a href="#experiment">One interface at work</a><a href="#verify">Checking a result</a><a href="#brains">Brains</a><a href="#questions">Questions</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
+      </nav>
+    </header>
+
+    <section class="prose" aria-labelledby="results">
+      <h2 id="results">Results</h2>
+      <p>An attempt succeeds when all eight brains hold their target on all 100,000 replay inputs and the budget is not overspent. Each fresh attempt counts once, including repeats on the same brain; a continuation keeps its original budget and counts once.</p>
+    </section>
+    <div class="table-wrap">
+      <table class="scores">
+        <caption>Scored attempts at max reasoning effort, 10–12 active hours each, through {board.through}</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Solved</th><th scope="col">Share</th><th scope="col">95% interval</th><th scope="col">Records</th></tr></thead>
+        <tbody>
+          {rows.map(r => <tr class:list={[r.main && 'headline']}>
+            <th scope="row">{r.model}</th><td>{r.test}</td><td>{r.k} of {r.n}</td><td>{Math.round(r.k / r.n * 100)}%</td><td>{wilson(r.k, r.n)}</td><td><a href={r.ledger}>ledger</a></td>
+          </tr>)}
+          <tr class="panel"><th scope="row">Both models</th><td>M · the same {panel} brains</td><td>0 of {panel} each</td><td>0%</td><td>{wilson(0, panel)}</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Intervals are 95% Wilson score intervals. Astra ran in Codex and Claude Opus 5.5 in Claude Code, each at max effort under the same limits: 12 active hours, 1.2 million generated tokens, 256 turns, 4,800 seconds of worker CPU, 2 GiB of memory and 5,200 credits (10 hours and 1 million tokens for the earliest Astra attempts and for the repeats on one brain). <a href={`${tag}/evidence/report.py`}>Score checker</a></p>
+
+    <div class="shows">
+      <section>
+        <h3>What these results show</h3>
+        <ul>
+          <li>Told the module plan, Astra solved every attempt. The task fits the budget, and building the interface is not the bottleneck.</li>
+          <li>Left to choose its own variables, Astra rarely succeeded, and Claude Opus 5.5 has not yet succeeded.</li>
+          <li>In the winning attempt shown on the main page, the structure Astra saved mid-research, the connections it installed and the replay all agree.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>What they do not show</h3>
+        <ul>
+          <li><b>A forecast.</b> {M.percent}% describes the attempts made, not the chance of success on a new brain.</li>
+          <li><b>Breadth.</b> Both of Astra’s M successes came on one brain: its first win there and one of six later repeats. On the matched {panel} brains, both models scored 0 of {panel}.</li>
+          <li><b>A preregistered comparison.</b> The {panel}-brain plan was written after Astra’s outcomes and the first Opus session were known.</li>
+          <li><b>Harness parity.</b> Each model ran in its maker’s agent. A run of both in one harness has not been done.</li>
+          <li><b>Pinned weights.</b> The service identifier gpt-6-astra does not pin historical weights.</li>
+          <li><b>The price of one hint.</b> F hands over several facts at once, so the gap between M and F is not the value of any single one.</li>
+        </ul>
+      </section>
+    </div>
+
+    <Prompts release={release}/>
+
+    <section class="prose" aria-labelledby="experiment-intro">
+      <h2 id="experiment-intro">One interface at work</h2>
+      <p>The interface Astra installed in each brain, replayed on random inputs. Bypass it to watch the outputs drift off target.</p>
+    </section>
+    <Experiment frames={replayFrames} exampleWire={replayWire} replayUrl={release + '/docs/method.md#the-replay'}/>
+
+    <section class="prose" aria-labelledby="verify">
+      <h2 id="verify">How a result is checked</h2>
+      <p>The simulator, not a judge, sets each result. A run records the brain’s commitment, the prompt and configuration, every model reply and its usage, the worker receipts, every physical action, the result and an independent replay. Any legal interface counts, including designs we never imagined, and direct search earns the same credit.</p>
+      <p>Three checks need only Python 3.11 or later and make no model calls: a self-test of the frozen engine, the nine prompts and the reference devices on three public brains; a recount of every scored attempt from the session ledgers; and a replay of Astra’s winning design.</p>
+    </section>
+    <div class="code">
+      <pre tabindex="0"><code data-verify>{verify}</code></pre>
+      <button hidden type="button" data-copy="verify">Copy</button><span role="status" class="copy-status"></span>
+    </div>
+
+    <section class="prose" aria-labelledby="brains">
+      <h2 id="brains">Public, panel and fresh brains</h2>
+      <p>A generator builds each brain from one of three families: S, with uniform modules; B, with modules of mixed sizes; and C, with coupled modules. Each brain has its own randomly drawn hidden wiring.</p>
+    </section>
+    <div class="table-wrap">
+      <table class="brains">
+        <thead><tr><th scope="col">Brains</th><th scope="col">Status</th><th scope="col">Used for</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Teaching brains, such as seed 101</th><td>Public</td><td>Practice runs, development and the engine self-test</td></tr>
+          <tr><th scope="row">The brain from Astra’s winning run, relabelled</th><td>Public, retired</td><td>The figures on these pages and the replay of the winning design</td></tr>
+          <tr><th scope="row">The matched panel, five per family</th><td>Listed by label in the ledgers</td><td>The comparison of Astra and Claude Opus 5.5</td></tr>
+          <tr><th scope="row">Fresh brains</th><td>Drawn privately when the seed is left out</td><td>Blind tests of new models</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="prose questions" aria-labelledby="questions">
+      <h2 id="questions">Questions we expect</h2>
+      <details><summary>Isn’t the four-neuron rule a giveaway?</summary>
+        <p>It names the smallest interaction, not the structure. There are about 11 billion possible groups of four among 720 neurons, and the budget buys a few thousand recordings. The rule does not say which groups matter, or that they add up to modules. Told the module plan as well, Astra solved {F.successes} of {F.sessions}; told only the rule, {M.successes} of {M.sessions}.</p></details>
+      <details><summary>Isn’t this just system identification?</summary>
+        <p>Fitting the brain neuron by neuron is system identification, and the budget does not allow it. Succeeding takes a coarser description, which quantities to build from many neurons, and an interface engineered on that description. Choosing the description is the part we grade.</p></details>
+      <details><summary>Could a model memorize the answers?</summary>
+        <p>The public brains are practice brains and one retired brain from Astra’s winning run. Leave out the seed and the generator draws a brain no one has seen. What transfers between brains is method, not answers.</p></details>
+      <details><summary>Why call it a brain?</summary>
+        <p>It is a virtual system with neuron-like binary inputs and outputs, built for this benchmark. It is not a model of any biological brain.</p></details>
+      <details><summary>How do you know the idea mattered, rather than luck?</summary>
+        <p>In Astra’s winning attempt three records line up: the structure it saved mid-research, the connections inside the interfaces it installed, and the replay on inputs it had never seen. The score itself does not depend on that reading. A model that succeeded with a description we have never imagined, or by sheer search, would earn the same point.</p></details>
+      <details><summary>Why do the two models run in different agents?</summary>
+        <p>Each ran in its maker’s coding agent at max effort, under identical limits. The agent may matter. A comparison in one harness is still to be done, and the runner accepts any model server.</p></details>
+      <details><summary>Can it train models?</summary>
+        <p>The verdict is fast, replayable and indifferent to method, and the generator can supply new brains without end, so it could serve as a reward. We have not trained on it. <a href="/virtual-brain/#reward-title">More on the main page</a></p></details>
+    </section>
+
+    <section class="prose" aria-labelledby="related">
+      <h2 id="related">Where this fits</h2>
+      <p>Earlier work has solved important parts of this problem. AI Feynman recovered all 100 equations it was tested on from the <i>Feynman Lectures</i>, working from tables of the relevant variables. Chen and colleagues found how many state variables a physical system needs, and candidates for them, directly from video. Alchemy asks agents to infer a hidden causal structure that changes every episode and to act on it. DiscoveryWorld has agents form hypotheses, run experiments and act on their conclusions across 120 tasks, and checks what they learned against questions written for each task. Virtual Brain makes two different choices. It hands over the four-neuron rule but not the objects built from it, so the level of description is the agent’s to choose. And it scores only whether the interfaces work, so a variable nobody anticipated earns full credit.</p>
+      <p class="refs">[<a href="https://arxiv.org/abs/1905.11481">Udrescu &amp; Tegmark, 2020</a>] · [<a href="https://www.cs.columbia.edu/~bchen/neural-state-variables/">Chen et al., 2022</a>] · [<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a3f390d88e4c41f2747bfa2f1b5f87db-Abstract-round2.html">Wang et al., 2021</a>] · [<a href="https://allenai.github.io/discoveryworld/">Jansen et al., 2024</a>]</p>
+    </section>
+
+    <section class="prose" aria-labelledby="submit">
+      <h2 id="submit">Test your model</h2>
+      <p><strong>With Claude Code.</strong> After cloning the repository, paste this sentence into your coding agent:</p>
+      <blockquote class="agent">{agentPrompt}</blockquote>
+      <p><strong>With any other model.</strong> The runner talks to any server that implements the chat completions API. <a href={`${repo}/blob/main/docs/run.md`}>Linux quickstart</a></p>
+      <p><strong>To compare models fairly,</strong> choose the brains and budgets before running either model, keep the same prompts, count fresh starts and continuations the same way, and report technical interruptions separately.</p>
+      <p><strong>To submit a result,</strong> open a <a href={`${repo}/issues/new?template=model-result.md`}>model result issue</a> with the release tag, the model and its returned ID, provider, scaffold, prompt, brain commitments, budgets, the success count and scored denominator, and the replay output. The public runner labels results from your own runs as self-reported.</p>
+      <p class="links"><a class="primary" href={repo}>Run Virtual Brain ↗</a><a href={`${repo}/blob/main/docs/claude-code.md`}>Run with Claude Code</a><a href={`${tag}/docs/method.md`}>Scoring and evidence</a></p>
+    </section>
+
+    <section class="citation prose" id="cite" aria-labelledby="cite-title">
+      <h2 id="cite-title">Cite this benchmark</h2>
+      <p>Xu, Y. (2026). <i>The Measure of Worlds: Virtual Brain</i> (Version {board.version}) [Benchmark software]. <a href={citationUrl}>{citationUrl}</a></p>
+      <details><summary>BibTeX</summary><pre tabindex="0"><code data-bib>{bibtex.trimEnd()}</code></pre><button hidden type="button" data-copy="bib">Copy BibTeX</button><span role="status" class="copy-status"></span></details>
+      <a class="download" href="/virtual-brain/citation.bib" download="measure-of-worlds-v1.bib">Download .bib</a>
+    </section>
+  </div></article>
+</Base>
+<script>
+  if (navigator.clipboard?.writeText) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const box = button.parentElement!;
+        const status = box.querySelector('[role="status"]')!;
+        const code = box.querySelector('code')!;
+        try {
+          await navigator.clipboard.writeText(code.textContent!);
+          status.textContent = 'Copied.';
+        } catch {
+          status.textContent = 'Select the text above to copy it.';
+          box.querySelector('pre')!.focus();
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .sheet {--reading-width:52rem;width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
+  .opening,.prose,.table-wrap,.table-note,.shows,.code {max-width:var(--reading-width);margin-inline:auto}
+  .opening {padding-top:clamp(30px,4.5vw,62px);padding-bottom:18px;border-bottom:1px solid var(--kei)}
+  .series {margin:0 0 8px;font:450 clamp(17px,1.6vw,21px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
+  .series span {margin-left:8px;font:13px var(--mono);letter-spacing:0;color:var(--sea);white-space:nowrap}
+  h1 {margin:0;color:var(--sumi);font:390 clamp(38px,4.4vw,60px)/1.02 var(--serif);letter-spacing:-.04em}
+  .standfirst {margin:12px 0 0;font:19px/1.5 var(--serif);color:var(--contour);max-width:46rem}
+  .toc {display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font:12.5px/1.6 var(--mono)}
+  a {text-underline-offset:.18em}
+  .prose {font:19px/1.52 var(--serif);color:var(--contour)}
+  .prose p {margin:0 0 14px;font:inherit}
+  .prose strong {font-weight:600;color:var(--sumi)}
+  h2 {font:450 clamp(27px,2.7vw,34px)/1.12 var(--serif);letter-spacing:-.025em;color:var(--sumi);margin:40px 0 12px;scroll-margin-top:18px}
+  #cite {scroll-margin-top:18px}
+  .table-wrap {overflow-x:auto}
+  table {width:100%;border-collapse:collapse;font:14px/1.4 var(--mono);color:var(--contour)}
+  caption {text-align:left;padding:0 0 8px;font:14px/1.4 var(--serif);color:var(--sea)}
+  th,td {text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--kei);vertical-align:top}
+  thead th {font:600 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--sea);border-bottom:1px solid var(--berlin)}
+  tbody th {font:500 15px/1.35 var(--serif);color:var(--sumi);white-space:nowrap}
+  .scores td:nth-child(3),.scores td:nth-child(4),.scores td:nth-child(5) {white-space:nowrap;font-variant-numeric:tabular-nums}
+  .scores tr.headline td:nth-child(3) {color:var(--sumi);font-weight:600}
+  .brains tbody th {white-space:normal}
+  .table-note {margin-top:10px;font:13px/1.5 var(--mono);color:var(--sea)}
+  .shows {display:grid;grid-template-columns:1fr 1.25fr;gap:0;margin-top:24px;border-top:1px solid var(--berlin)}
+  .shows section {padding:14px 22px 6px 0}
+  .shows section + section {padding:14px 0 6px 22px;border-left:1px solid var(--kei)}
+  .shows h3 {margin:0 0 8px;font:500 19px/1.25 var(--serif);color:var(--sumi)}
+  .shows ul {margin:0;padding-left:18px;font:16px/1.45 var(--serif);color:var(--contour)}
+  .shows li {margin-bottom:7px}
+  .shows b {font-weight:600;color:var(--sumi)}
+  :global(#prompts) {margin-top:44px}
+  :global(.bench) {margin-block:18px 10px}
+  .code {position:relative;margin-top:2px}
+  .code pre,.citation pre {font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 15px;background:var(--shoal);margin:0 0 8px;color:var(--sumi)}
+  .code button,.citation button {font:12.5px/1.4 var(--mono);color:var(--wave);background:var(--paper);border:1px solid var(--wave);padding:4px 8px;cursor:pointer}
+  .copy-status {margin-inline-start:8px;font:12.5px var(--mono);color:var(--sea)}
+  .questions details {border-top:1px solid var(--kei);padding:10px 0}
+  .questions details:last-of-type {border-bottom:1px solid var(--kei)}
+  .questions summary {cursor:pointer;font:500 19px/1.35 var(--serif);color:var(--sumi)}
+  .questions details p {margin:8px 0 2px;font-size:17px}
+  .refs {font:15px/1.5 var(--serif) !important;color:var(--sea)}
+  .agent {margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--wave);background:var(--shoal);font:14px/1.55 var(--mono);color:var(--sumi)}
+  .links {display:flex;gap:6px 22px;flex-wrap:wrap;font:13px/1.6 var(--mono) !important}
+  .links .primary {color:var(--sumi);font-weight:600}
+  .citation {border-top:1px solid var(--kei);margin-top:34px;padding:4px 0 22px}
+  .citation h2 {margin:18px 0 9px;font-size:26px}.citation p {font-size:17px;margin:0 0 10px}
+  .citation details,.download {font:13px/1.5 var(--mono)}
+  .citation summary {width:fit-content;cursor:pointer;color:var(--wave);padding:5px 0}
+  .citation p a {overflow-wrap:anywhere}
+  .download {display:inline-block;padding:4px 0}
+  @media(max-width:740px){
+    .sheet{padding:0}.prose{font-size:18px;line-height:1.47}
+    .shows{grid-template-columns:1fr}.shows section+section{padding:14px 0 6px;border-left:0;border-top:1px solid var(--kei)}
+    th,td{padding-right:10px}
+  }
+</style>

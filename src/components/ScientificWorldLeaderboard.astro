@@ -43,12 +43,12 @@ const reference = score.conditions.F;
   </div>
 
   <table class="assist">
-    <caption>Share of scored attempts in the main test that built eight working circuits</caption>
+    <caption>Share of scored attempts in the main test that built eight working interfaces</caption>
     <thead><tr><th scope="col">Model</th><th scope="col">Reasoning effort</th><th scope="col">Solved</th><th scope="col">Share</th></tr></thead>
     <tbody>{board.models.map(m => <tr><th scope="row">{m.name} ({m.id})</th><td>{m.effort}</td><td>{m.successes} of {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
   </table>
 
-  <figcaption>Each attempt is one 10–12 hour session with 5,200 credits; Astra ran in Codex, Opus in Claude Code. Both models scored 0 of 15 on the same 15 brains; the totals pool different sets of attempts. Results through {board.through}. <a href={methodUrl}>How attempts are counted</a></figcaption>
+  <figcaption>Each attempt runs alone for up to 10–12 hours with 5,200 credits; Astra ran in Codex, Opus in Claude Code. Both models scored 0 of 15 on the same 15 brains; the totals pool different sets of attempts. Results through {board.through}. <a href={methodUrl}>How attempts are counted</a></figcaption>
 </figure>
 
 <style>

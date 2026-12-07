@@ -1,0 +1,142 @@
+---
+// Two views of the public teaching brain: the structure we built (hidden from the AI)
+// and what the AI can do with it. The brain pictures come from the same shader as the
+// opening figure (one module drawn dark); the grid, signs and recordings come from
+// module-example.json, the relabelled 4x8 module from the brain in Astra's winning run.
+import example from '../data/scientific-worlds/module-example.json';
+import { initialWindow, ports, readModule, signed, windows } from '../data/scientific-worlds/module-rule';
+
+const width = example.ports[0].length;
+const quiet = readModule(false);
+const corners = windows[initialWindow];
+const product = quiet.products[initialWindow];
+const output = Array.from(example.switchOnReading).findIndex((b, i) => b !== example.allOffReading[i]);
+const recordings = [
+  { label: 'All silent', bits: example.allOffReading },
+  { label: `Neuron ${example.switchNumber} on`, bits: example.switchOnReading },
+  { label: `Neuron ${example.partnerNumber} on`, bits: example.partnerOnlyReading },
+  { label: `Both on`, bits: example.bothOnReading },
+];
+const lit = (bits: string) => bits[output] === '1';
+---
+<figure class="views" id="views" aria-labelledby="views-title">
+  <header class="head">
+    <span class="eyebrow">Two views of one brain</span>
+    <h2 id="views-title">What we built, and what the AI sees</h2>
+  </header>
+
+  <div class="panes">
+    <section class="pane built" aria-labelledby="built-title">
+      <p class="tag">Hidden from the AI</p>
+      <h3 id="built-title">What we built</h3>
+      <div class="art">
+        <div class="brain still" role="img" aria-label="Cartoon brain divided into patches, one of them drawn dark."></div>
+        <div class="zoom">
+          <span class="zoom-label">That module, enlarged: 32 neurons</span>
+          <div class="grid" role="img" aria-label={`Four-by-eight grid of signs. The outlined square holds neurons ${corners.map(i => ports[i]).join(', ')}.`}>
+            {quiet.signs.map((s, i) => <span class:list={['cell', corners.includes(i) && 'square', s < 0 && 'minus']}
+              style={`--r:${Math.floor(i / width)};--c:${i % width}`}>{s > 0 ? '+' : '−'}</span>)}
+          </div>
+          <span class="zoom-note">Outlined square: {corners.map(i => signed(quiet.signs[i])).join(' × ')} = <b>{signed(product)}</b></span>
+        </div>
+      </div>
+      <ol class="chain">
+        <li><b>720</b> input neurons</li>
+        <li><b>30</b> modules of 16, 24 or 32 neurons</li>
+        <li><b>20</b> outputs</li>
+      </ol>
+      <p class="remark">Inside a module, every 2×2 square multiplies its four signs, and the module’s total adds up the squares. Each output adds six module totals and its own control input.</p>
+    </section>
+
+    <section class="pane seen" aria-labelledby="seen-title">
+      <p class="tag">All the AI gets</p>
+      <h3 id="seen-title">What the AI sees</h3>
+      <div class="art">
+        <div class="box">
+          <span class="io in">sets any of<br/><b>740 inputs</b></span>
+          <div class="brain mask" role="img" aria-label="The same brain as a blank silhouette with a question mark."><span aria-hidden="true">?</span></div>
+          <span class="io out">pays to read<br/><b>20 outputs</b></span>
+        </div>
+        <div class="recordings" role="table" aria-label={`Four recordings of the 20 outputs; output ${output + 1} is marked.`}>
+          <div class="rec-head" role="row"><span role="columnheader">Recording · 1 credit each</span><span role="columnheader" class="mark" style={`--o:${output}`}><span>{output + 1}</span></span></div>
+          {recordings.map(r => <div class="rec" role="row">
+            <span class="rec-label" role="rowheader">{r.label}</span>
+            <span class="cells" role="cell" aria-label={`Output ${output + 1} ${lit(r.bits) ? 'on' : 'off'}`}>
+              {Array.from(r.bits, (b, i) => <i class:list={[b === '1' && 'on', i === output && 'watch']}></i>)}
+            </span>
+          </div>)}
+        </div>
+      </div>
+      <p class="remark">Neuron {example.switchNumber} lights output {output + 1}; so does neuron {example.partnerNumber}. Switch on both and it goes dark. Neither neuron has an effect of its own.</p>
+    </section>
+  </div>
+
+  <figcaption>Left: the brain as we built it. Its 720 input neurons form 30 modules; one 4×8 module is enlarged, with each neuron’s sign while silent. Right: everything the AI can do. It sets inputs and pays to record outputs, all other inputs silent here. Both views show the brain from Astra’s successful run, with neurons renumbered.</figcaption>
+</figure>
+
+<style>
+  .views {container-type:inline-size;margin:0;color:var(--contour)}
+  .head {margin-bottom:14px}
+  .eyebrow {display:block;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+  h2 {margin:2px 0 0;font:450 clamp(22px,2.2vw,28px)/1.15 var(--serif);letter-spacing:-.02em;color:var(--sumi)}
+  .panes {display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--berlin)}
+  .pane {display:flex;flex-direction:column;padding:14px 0 0;min-width:0}
+  .pane.built {padding-right:clamp(14px,2.4cqi,28px);border-right:1px solid var(--kei)}
+  .pane.seen {padding-left:clamp(14px,2.4cqi,28px)}
+  .tag {margin:0;font:600 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+  .seen .tag {color:var(--wave)}
+  h3 {margin:2px 0 10px;font:500 20px/1.2 var(--serif);color:var(--sumi);letter-spacing:-.01em}
+  .art {display:grid;gap:10px;align-content:start}
+  .built .art {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
+  .still {aspect-ratio:708/516;width:100%;background:url(/images/writing/scientific-worlds/brain-module-v1-light.webp) center/contain no-repeat}
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .still {background-image:url(/images/writing/scientific-worlds/brain-module-v1-dark.webp)}
+  }
+  :global(:root[data-theme="dark"]) .still {background-image:url(/images/writing/scientific-worlds/brain-module-v1-dark.webp)}
+  .zoom {display:grid;gap:6px;padding:8px 0 8px 12px;border-left:3px solid var(--berlin)}
+  .zoom-label,.zoom-note {font:11.5px/1.35 var(--mono);color:var(--sea)}
+  .zoom-note b {color:var(--sumi)}
+  .grid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--sea);max-width:220px}
+  .cell {position:relative;display:grid;place-items:center;aspect-ratio:1;font:500 12px/1 var(--mono);color:var(--sumi);background:var(--paper);border:1px solid var(--kei);margin:-1px 0 0 -1px}
+  .cell.minus {background:var(--shoal);color:var(--sea)}
+  .cell.square {outline:2px solid var(--berlin);outline-offset:-2px;z-index:1}
+  .chain {display:flex;flex-wrap:wrap;gap:4px 0;list-style:none;margin:14px 0 0;padding:0;font:12px/1.4 var(--mono);color:var(--sea)}
+  .chain li+li::before {content:'→';margin:0 8px;color:var(--berlin)}
+  .chain b {font-weight:600;color:var(--sumi)}
+  .remark {margin:8px 0 0;font:15px/1.45 var(--serif);color:var(--contour);text-wrap:pretty}
+  .box {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+  .io {font:11.5px/1.35 var(--mono);color:var(--sea)}
+  .io b {font-weight:600;color:var(--sumi)}
+  .io.in {text-align:right}
+  .io.in::after,.io.out::before {content:'→';display:block;font:18px/1 var(--serif);color:var(--berlin)}
+  .io.in::after {text-align:right}
+  .mask {position:relative;aspect-ratio:708/516;width:100%;max-width:240px;justify-self:center;background:var(--kei);
+    -webkit-mask:url(/images/writing/scientific-worlds/brain-module-v1-light.webp) center/contain no-repeat;
+    mask:url(/images/writing/scientific-worlds/brain-module-v1-light.webp) center/contain no-repeat}
+  .mask span {position:absolute;inset:0;display:grid;place-items:center;font:400 52px/1 var(--serif);color:var(--paper)}
+  .recordings {display:grid;gap:5px;margin-top:4px}
+  .rec-head,.rec {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+  .rec-head {font:11.5px/1.35 var(--mono);color:var(--sea)}
+  .rec-head .mark {width:calc(20 * 11px + 19 * 2px);padding-left:calc(var(--o) * 13px);font-weight:600;color:var(--wave)}
+  .rec-head .mark span {display:inline-block;width:11px;text-align:center}
+  .rec-label {font:12px/1.3 var(--mono);color:var(--contour);white-space:nowrap}
+  .cells {display:grid;grid-template-columns:repeat(20,11px);gap:2px}
+  .cells i {height:15px;border:1px solid var(--sea);background:var(--paper)}
+  .cells i.on {background:var(--sea);border-color:var(--sea)}
+  .cells i.watch {border:1.5px solid var(--wave)}
+  .cells i.watch.on {background:var(--wave)}
+  figcaption {margin-top:16px;padding-top:10px;border-top:1px solid var(--kei);font:15px/1.42 var(--serif);color:var(--contour);max-width:var(--reading-width,52rem)}
+  @container (max-width: 640px) {
+    .panes {grid-template-columns:1fr}
+    .pane.built {padding-right:0;border-right:0;padding-bottom:18px;border-bottom:1px solid var(--kei)}
+    .pane.seen {padding-left:0}
+  }
+  @container (max-width: 380px) {
+    .built .art {grid-template-columns:1fr}
+    .cells {grid-template-columns:repeat(20,9px)}
+    .rec-head .mark {width:calc(20 * 9px + 19 * 2px);padding-left:calc(var(--o) * 11px)}
+    .rec-head .mark span {width:9px}
+    .box {grid-template-columns:1fr;justify-items:center;text-align:center}
+    .io.in,.io.in::after {text-align:center}
+  }
+</style>

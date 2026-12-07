@@ -14,7 +14,7 @@ export const writing = [
     image: { src: '/writing/equal-time-covariance/critical-profiles.png', width: 1034, height: 921, paperPlot: true },
   },
   {
-    href: '/writing/scientific-worlds/',
+    href: '/virtual-brain/',
     title: 'Solving Virtual Brain',
     description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Told only the four-neuron rule, Astra 6.0 succeeded in 2 of 25 attempts and Claude Opus 5.5 in 0 of 22; told the module plan, Astra succeeded in 11 of 11.',
     date: '2026-11-17',

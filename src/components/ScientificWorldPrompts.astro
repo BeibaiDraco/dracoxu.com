@@ -12,7 +12,7 @@ const { release } = Astro.props;
 const cards = [
   {
     id: 'N0', title: 'The manual', prompt: n0,
-    told: 'How to stimulate the brain, record its outputs and build circuits. The prices of recordings and parts. The goal.',
+    told: 'How to stimulate the brain, record its outputs and build an interface. The prices of recordings and parts. The goal.',
     left: 'Everything about how the brain works.'
   },
   {
@@ -22,7 +22,7 @@ const cards = [
   },
   {
     id: 'F', title: 'Plus the module plan', prompt: f,
-    told: '30 modules, ten each of 4×4, 4×6 and 4×8; how each combines its neurons and feeds the outputs; an affordable circuit exists.',
+    told: '30 modules, ten each of 4×4, 4×6 and 4×8; how each combines its neurons and feeds the outputs; an affordable interface exists.',
     left: 'Which neurons sit in each module, their signs and their wiring.'
   }
 ] as const;
@@ -43,7 +43,7 @@ const cards = [
         <div class="score">
           <span class="who">Astra 6.0</span><span><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong></span>
           <span class="who">Claude Opus 5.5</span><span>{id === 'M' ? <strong>{opus.successes} of {opus.sessions}</strong> : 'not yet run'}</span>
-          <span class="what">attempts that delivered all eight circuits</span>
+          <span class="what">attempts that delivered all eight interfaces</span>
         </div>
         <details>
           <summary aria-label={`Read the full ${id} prompt`}>Read the full prompt</summary>
@@ -53,7 +53,7 @@ const cards = [
       </section>
     )}
   </div>
-  <p class="scope">Both models ran at maximum reasoning effort, with 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. Astra’s N0 and F attempts ran on the same 11 brains. Its 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. Claude Opus 5.5 has so far run only M: the same 15-brain panel as Astra, where both scored zero, and seven attempts on Astra’s winning brain, each ending with no circuit installed. F hands over several facts at once, so the gap between M and F is not the price of any single hint. These counts describe the attempts made; {score.conditions.M.percent}% is not a forecast for a new brain. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
+  <p class="scope">Both models ran at maximum reasoning effort, with 10–12 hours of active work per attempt. Each brain has its own randomly drawn hidden wiring. Astra’s N0 and F attempts ran on the same 11 brains. Its 25 M attempts covered 19 brains; both successes came on one brain, which we tried six more times after its first win. Claude Opus 5.5 has so far run only M: the same 15-brain panel as Astra, where both scored zero, and seven attempts on Astra’s winning brain, each ending with no interface installed. F hands over several facts at once, so the gap between M and F is not the price of any single hint. These counts describe the attempts made; {score.conditions.M.percent}% is not a forecast for a new brain. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
 </section>
 <style>
   .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}
