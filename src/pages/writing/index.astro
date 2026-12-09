@@ -34,7 +34,11 @@ const updated = entries.length ? new Intl.DateTimeFormat('en-US', {
               <p class="entry-meta"><time datetime={entry.date}>{dateLabel(entry.date)}</time><span aria-hidden="true">·</span>{entry.kind}</p>
               <h3><a href={entry.href}>{entry.title}</a></h3>
               <p class="entry-description">{entry.description}</p>
-              <p class="entry-bottom"><span>{entry.readingTime}</span><a href={entry.href} aria-label={`Read ${entry.title}`}>{entry.cta ?? 'Read essay'} <span aria-hidden="true">↗</span></a></p>
+              <p class="entry-bottom">
+                <span>{entry.readingTime}</span>
+                <a href={entry.href} aria-label={`Read ${entry.title}`}>{entry.cta ?? 'Read essay'} <span aria-hidden="true">↗</span></a>
+                {entry.pdf && <a href={entry.pdf} download aria-label={`Download PDF of ${entry.title}`}>Download PDF</a>}
+              </p>
             </div>
             {entry.image && <a class="entry-cover" href={entry.href} tabindex="-1" aria-hidden="true">
               <img class:list={{ 'paper-plot': entry.image.paperPlot }} src={entry.image.src} width={entry.image.width} height={entry.image.height}
@@ -63,6 +67,8 @@ const updated = entries.length ? new Intl.DateTimeFormat('en-US', {
   h3 a { color: var(--sumi); text-decoration-thickness: 1px; text-decoration-color: var(--kei); text-underline-offset: 5px; }
   h3 a:hover { color: var(--wave); text-decoration-color: var(--wave); }
   .entry-description { max-width: 42ch; font-size: 19px; line-height: 1.5; margin: 0 0 var(--ma-4); }
+  .writing-entry:not(.with-cover) h3 { max-width: 40ch; }
+  .writing-entry:not(.with-cover) .entry-description { max-width: 64ch; text-wrap: balance; }
   .entry-bottom { margin: 0; }
   .entry-bottom a { margin-left: var(--ma-2); }
   .entry-cover { display: block; margin-top: 3px; }

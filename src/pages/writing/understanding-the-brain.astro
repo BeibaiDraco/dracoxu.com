@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Content, getHeadings } from '../../content/understanding-the-brain.md';
+import { site } from '../../data/site.js';
+import { writing } from '../../data/writing.js';
+import '../../styles/research-essay.css';
+
+const essay = writing.find((entry) => entry.href === '/writing/understanding-the-brain/')!;
+const original = writing.find((entry) => entry.href === '/writing/scientific-understanding/')!;
+const { title, description, date, kind, readingTime, pdf } = essay;
+const headings = getHeadings().filter((heading) => heading.depth === 2);
+const dateLabel = (iso: string) => new Intl.DateTimeFormat('en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(iso));
+---
+
+<Base {title} {description} current="Writing" article={true} author={site.name}
+  noindex={Boolean(essay.hidden)} publishedTime={date} updated={dateLabel(date)}>
+  <Fragment slot="head">
+    <meta name="citation_title" content={title} />
+    <meta name="citation_author" content="Xu, Yunlong" />
+    <meta name="citation_publication_date" content={date.replaceAll('-', '/')} />
+    <meta name="citation_pdf_url" content={new URL(pdf, Astro.site).href} />
+    <link rel="alternate" type="application/pdf" href={pdf} title={title} />
+  </Fragment>
+
+  <header class="bay essay-heading">
+    <div class="wide">
+      <p class="essay-eyebrow"><span class="seal" aria-hidden="true"></span><a href="/writing/">Writing</a> <span aria-hidden="true">/</span> {kind}</p>
+      <h1>{title}</h1>
+      <p class="essay-subtitle">{description}</p>
+      <p class="essay-author">{site.name} <span aria-hidden="true">·</span> {site.institution}</p>
+      <p class="essay-meta"><time datetime={date}>{dateLabel(date)}</time> <span aria-hidden="true">·</span> {readingTime}</p>
+      <p class="essay-paper-link">
+        <a href={pdf} download>Download PDF (2 pages)</a>
+        <a href={original.href}>Read the longer essay</a>
+      </p>
+    </div>
+    <div class="horizon"></div>
+  </header>
+
+  <div class="bay">
+    <div class="wide essay-layout">
+      <article class="research-essay" aria-label={title}>
+        <Content />
+        <footer class="essay-paper">
+          <p><em>Author’s note.</em> This essay is adapted from <a href={original.href}><cite>{original.title}</cite></a>,
+            originally published <time datetime={original.date}>{dateLabel(original.date)}</time>.</p>
+          <p>Claude and ChatGPT assisted with drafting and revision; ChatGPT also assisted with translation, source searches, and checks.</p>
+          <p><em>{site.name} is a Ph.D. candidate in computational neuroscience at the University of Chicago.</em></p>
+        </footer>
+      </article>
+      <aside class="essay-contents">
+        <nav aria-label="On this page">
+          <p class="lbl">On this page</p>
+          <ol>{headings.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .essay-subtitle { text-wrap: balance; }
+  .essay-paper-link { display: flex; flex-wrap: wrap; gap: var(--ma-2) var(--ma-4); }
+</style>

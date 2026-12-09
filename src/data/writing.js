@@ -4,6 +4,15 @@
 // sitemap, and marks the page noindex; delete the line to publish it.
 export const writing = [
   {
+    href: '/writing/understanding-the-brain/',
+    pdf: '/writing/understanding-the-brain/understanding-the-brain.pdf',
+    title: 'What would count as understanding the brain?',
+    description: 'What knowledge would let us understand a neural system as a whole, and must that understanding be human?',
+    date: '2026-12-09',
+    kind: 'Short essay',
+    readingTime: '6 min read',
+  },
+  {
     href: '/writing/equal-time-covariance/',
     title: 'Computing the equal-time covariance spectrum of random recurrent networks',
     description: 'The critical rank exponent is 2/3 at exact symmetry and 4/3 at any fixed asymmetry. In a nearly symmetric network the steep decay can occupy just a few leading modes, leaving a shallow slope over the ranks used in a fit.',

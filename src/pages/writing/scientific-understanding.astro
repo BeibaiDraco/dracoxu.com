@@ -5,6 +5,7 @@ import { writing } from '../../data/writing.js';
 import '../../styles/research-essay.css';
 
 const essay = writing.find((entry) => entry.href === '/writing/scientific-understanding/');
+const shortVersion = writing.find((entry) => entry.href === '/writing/understanding-the-brain/');
 const { title, description, date, kind, readingTime, image } = essay;
 const dateLabel = new Intl.DateTimeFormat('en-US', {
   month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -25,6 +26,9 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
       <h1>{title}</h1>
       <p class="essay-author">Draco (Yunlong) Xu <span aria-hidden="true">·</span> University of Chicago</p>
       <p class="essay-meta"><time datetime={date}>{dateLabel}</time> <span aria-hidden="true">·</span> {readingTime}</p>
+      {shortVersion && !shortVersion.hidden && (
+        <p class="essay-paper-link">Shorter version · <a href={shortVersion.href}>{shortVersion.title}</a></p>
+      )}
     </div>
     <div class="horizon"></div>
   </header>
