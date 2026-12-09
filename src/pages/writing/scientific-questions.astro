@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Content } from '../../content/scientific-questions.md';
+import { writing } from '../../data/writing.js';
+import '../../styles/research-essay.css';
+
+const entry = writing.find((item) => item.href === '/writing/scientific-questions/')!;
+const { title, description, date, kind, readingTime, pdf } = entry;
+const author = 'Yunlong (Draco) Xu';
+const dateLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(date));
+---
+
+<Base {title} {description} {author} current="Writing" article={true}
+  publishedTime={date} updated={dateLabel} noindex={Boolean(entry.hidden)}>
+  <Fragment slot="head">
+    <meta name="citation_title" content={title} />
+    <meta name="citation_author" content="Xu, Yunlong" />
+    <meta name="citation_publication_date" content={date.replaceAll('-', '/')} />
+    <meta name="citation_pdf_url" content={new URL(pdf, Astro.site).href} />
+    <link rel="alternate" type="application/pdf" href={pdf} title={title} />
+  </Fragment>
+
+  <header class="bay essay-heading">
+    <div class="wide">
+      <p class="essay-eyebrow"><span class="seal" aria-hidden="true"></span><a href="/writing/">Writing</a> <span aria-hidden="true">/</span> {kind}</p>
+      <h1>{title}</h1>
+      <p class="essay-author">{author}</p>
+      <p class="affiliation">PhD Candidate in Computational Neuroscience, University of Chicago <span aria-hidden="true">·</span> <a href="/">dracoxu.com</a></p>
+      <p class="essay-meta"><time datetime={date}>{dateLabel}</time> <span aria-hidden="true">·</span> {readingTime}</p>
+      <p class="essay-paper-link"><a href={pdf} download>Download PDF (1 page)</a></p>
+    </div>
+    <div class="horizon"></div>
+  </header>
+
+  <div class="bay">
+    <div class="wide essay-layout">
+      <article class="research-essay" aria-label={title}>
+        <Content />
+      </article>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .essay-heading h1 { max-width: 34ch; }
+  .essay-author { margin-top: var(--ma-4); margin-bottom: 0; }
+  .affiliation { font-size: 1rem; line-height: 1.5; color: var(--sea); text-wrap: balance; }
+  .research-essay { text-wrap: pretty; }
+</style>

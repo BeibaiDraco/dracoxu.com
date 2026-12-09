@@ -4,6 +4,16 @@
 // sitemap, and marks the page noindex; delete the line to publish it.
 export const writing = [
   {
+    href: '/writing/scientific-questions/',
+    pdf: '/writing/scientific-questions/scientific-questions.pdf',
+    title: 'How Can AI Learn to Ask Better Scientific Questions (in Neuroscience)?',
+    description: 'AI can learn from how scientists choose their questions. In virtual worlds, it can also test which questions lead to useful discoveries.',
+    date: '2026-12-09',
+    kind: 'Perspective',
+    readingTime: '3 min read',
+    cta: 'Read perspective',
+  },
+  {
     href: '/writing/understanding-the-brain/',
     pdf: '/writing/understanding-the-brain/understanding-the-brain.pdf',
     title: 'What would count as understanding the brain?',
