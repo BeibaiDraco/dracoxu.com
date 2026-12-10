@@ -6,7 +6,7 @@ const { methodUrl } = Astro.props;
 const ticks = [100, 75, 50, 25, 0];
 const notes: Record<string, string> = {
   'gpt-6-astra': 'Both successes came on one brain, in 2 of 7 attempts there.',
-  'claude-opus-5-5': '15 brains also attempted by Astra, then 7 attempts on the brain Astra solved.'
+  'claude-opus-5-5': '0 of 15 on the panel, 0 of 3 on the original pilots, and 0 of 7 on the brain Astra solved.'
 };
 const pending = 2;
 ---
@@ -45,7 +45,7 @@ const pending = 2;
     <tbody>{board.models.map(m => <tr><th scope="row">{m.name} ({m.id})</th><td>{m.effort}</td><td>{m.successes} of {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
   </table>
 
-  <figcaption>Each attempt runs on its own for up to 12 hours; Astra 6.0 ran in Codex, and Claude Opus 5.5 in Claude Code. Astra’s 25 attempts covered 19 brains, and both successes came on one of them: its first attempt there and one of six later repeats. Claude Opus 5.5 also attempted that brain seven times. All other attempts failed, including those on 15 brains that both models attempted. Results through {board.through}. <a href={methodUrl}>All results</a></figcaption>
+  <figcaption>Astra ran in Codex and Claude Opus in Claude Code, with up to 12 hours per attempt. Each had one attempt on each of 15 panel brains and three pilot brains. Both models scored zero on those 18. On the remaining brain, Astra solved its first attempt and one of six later repeats. Opus had seven attempts there and solved none. Results through {board.through}. <a href={methodUrl}>All results</a></figcaption>
 </figure>
 
 <style>

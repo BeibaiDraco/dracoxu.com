@@ -19,8 +19,8 @@ const { F, N0 } = score.conditions;
 const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
 ---
 <Base title={entry.title} description={entry.description} current="Writing" article={true}
-  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 7, 2026"
-  socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: understand a brain, then re-engineer it. Two cartoon brains, without and with the AI’s interface. Share of attempts that solved the brain, each attempt running on its own for up to 12 hours at max reasoning effort and told only the four-neuron rule: Astra 6.0, 8% (2 of 25); Claude Opus 5.5, 0% (0 of 22).'}}>
+  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 10, 2026"
+  socialImage={{...entry.image,type:'image/png',alt: 'Two copies of a virtual brain, with and without an interface. ' + board.models.map(m => m.name + ' solved ' + m.successes + ' of ' + m.sessions + ' attempts (' + m.percent + '%).').join(' ')}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
   <article class="bay report"><div class="wide sheet">
     <header class="opening hero">
@@ -36,7 +36,7 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
     </div>
 
     <div class="meta">
-      <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · updated December 7</p>
+      <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · updated December 10</p>
       <nav class="actions" aria-label="Benchmark resources">
         <a class="primary" href={repo}>Run Virtual Brain ↗</a>
         <a href={researchers + '#verify'}>Verify the results</a>
@@ -79,7 +79,7 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
 
     <section class="prose" aria-labelledby="variants-title">
       <h2 id="variants-title">An easier control and a harder variant</h2>
-      <p>Astra 6.0 also ran the task with more information and with less, on {N0.sessions} of the brains it attempted in the main test, with the same budget and time. In the easier control it was told the module plan instead of the four-neuron rule: how many modules there are and their sizes, how a module’s total is computed and reaches the outputs, and that an affordable interface exists. In the harder variant it was told only how to operate the brain. On these {N0.sessions} brains, Astra succeeded on all {F.sessions} with the module plan, on one of its {N0.sessions} first attempts under the main test, and on none without the four-neuron rule. Three of those main-test attempts and three of those harder-variant attempts were affected by a defect in how the benchmark extracted code from replies; they count as failures. The job is within reach once the module plan is known. So far only Astra has run these two variants. [<a href={researchers + '#prompts'}>The three prompts</a>]</p>
+      <p>Astra 6.0 also ran the task with more information and with less, on {N0.sessions} of the brains it attempted in the main test, with the same budget and time. In the easier control it was told the module plan instead of the four-neuron rule: how many modules there are and their sizes, how a module’s total is computed and reaches the outputs, and that an affordable interface exists. In the harder variant it was told only how to operate the brain. On these {N0.sessions} brains, Astra succeeded on all {F.sessions} with the module plan, on one of its {N0.sessions} first attempts under the main test, and on none without the four-neuron rule. Three of those main-test attempts and three of those harder-variant attempts were affected by a defect in how the benchmark extracted code from replies; they count as failures. The job is within reach once the module plan is known. [<a href={researchers + '#prompts'}>The three prompts</a>]</p>
     </section>
 
     <section class="prose" aria-labelledby="reward-title">
