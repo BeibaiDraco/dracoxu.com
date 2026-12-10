@@ -83,7 +83,7 @@ const personLd = {
   <section class="bay">
     <div class="approaches">
       <div class="triad">
-        {site.approaches.map((a) => (<div><h3>{a.name}</h3><p>{a.line}</p></div>))}
+        {site.approaches.map((a) => (<div><h3>{a.name}</h3><p set:html={a.line}></p></div>))}
       </div>
       <p class="undernote">{site.approachesNote}</p>
       <p class="linkrow" style="margin-top:var(--ma-3)"><a href="/research/">Full research statement →</a></p>
