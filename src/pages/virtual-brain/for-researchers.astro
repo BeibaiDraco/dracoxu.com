@@ -12,7 +12,8 @@ const entry = writing.find(item => item.href === '/virtual-brain/')!;
 const repo = 'https://github.com/BeibaiDraco/scientific-worlds-benchmark';
 const tag = `${repo}/blob/v${board.version}`;
 const release = repo + '/blob/fa0c8028b2b4fe718acba6bd956c9059415fd59e';
-const citationUrl = repo + '/tree/v' + board.version;
+const citationVersion = '1.3.0';
+const citationUrl = `${repo}/releases/tag/v${citationVersion}`;
 // Device zero in the released teaching replay uses relabelled neuron addresses.
 const replayWire = { source: 481, destination: 378, inverted: true };
 const { M, F, N0 } = score.conditions;
@@ -38,7 +39,7 @@ python3 evidence/replay.py`;
 const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.';
 ---
 <Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results show and what they leave open, how to check them, and how to test and submit your own model."
-  current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 7, 2026"
+  current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 10, 2026"
   socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: two cartoon brains, without and with the AI’s interface, and the share of attempts that solved the brain.'}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
   <article class="bay report"><div class="wide sheet">
@@ -140,9 +141,9 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="citation prose" id="cite" aria-labelledby="cite-title">
       <h2 id="cite-title">Cite this benchmark</h2>
-      <p>Xu, Y. (2026). <i>The Measure of Worlds: Virtual Brain</i> (Version {board.version}) [Benchmark software]. <a href={citationUrl}>{citationUrl}</a></p>
-      <details><summary>BibTeX</summary><pre tabindex="0"><code data-bib>{bibtex.trimEnd()}</code></pre><button hidden type="button" data-copy="bib">Copy BibTeX</button><span role="status" class="copy-status"></span></details>
-      <a class="download" href="/virtual-brain/citation.bib" download="measure-of-worlds-v1.bib">Download .bib</a>
+      <p>Xu, Y. (2026). <i>Solving Virtual Brain</i> (Version {citationVersion}) [Benchmark software]. <a href={citationUrl}>{citationUrl}</a></p>
+      <details><summary>BibTeX</summary><pre tabindex="0"><code data-bib>{bibtex}</code></pre><button hidden type="button" data-copy="bib">Copy BibTeX</button><span role="status" class="copy-status"></span></details>
+      <a class="download" href="/virtual-brain/citation.bib" download={`solving-virtual-brain-v${citationVersion}.bib`}>Download .bib</a>
     </section>
   </div></article>
 </Base>
