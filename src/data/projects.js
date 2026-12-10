@@ -8,6 +8,19 @@ import { mineOrYours } from './publications.js';
 
 export const projects = [
   {
+    id: 'virtual-brain',
+    short: 'Virtual Brain',
+    title: 'Solving Virtual Brain: A Benchmark for Scientific Discovery',
+    plate: 'graph',
+    panels: ['AI for Science'],
+    papers: [],
+    blurb: 'Can AI discover the right scientific abstractions and use them to achieve a specified goal in a simulated world?',
+    body: [
+      `Virtual Brain is the first environment in Scientific Worlds, a benchmark for evaluating scientific discovery through the usefulness of the knowledge acquired. Agents investigate an abstract simulated system, identify relevant variables and relationships, and apply their discoveries to specified goals. The benchmark is motivated by the distinction between scientific truth and scientific value: discoveries can be equally true yet differ in what they enable an investigator to accomplish. By accelerating feedback in simulation, Scientific Worlds aims to make this distinction measurable.`,
+    ],
+    links: [{ label: 'Project website', href: '/virtual-brain/' }],
+  },
+  {
     id: 'maieusis',
     short: 'Maieusis',
     title: 'Maieusis: Generating Valuable and Dataset-Answerable Scientific Questions',
