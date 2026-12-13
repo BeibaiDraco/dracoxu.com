@@ -6,14 +6,15 @@ const { methodUrl } = Astro.props;
 const ticks = [100, 75, 50, 25, 0];
 const notes: Record<string, string> = {
   'gpt-6-astra': 'Both successes came on one brain, in 2 of 7 attempts there.',
+  'deepseek-v4-pro:0813': '0 of 15 on the panel, 0 of 3 on the original pilots, and 0 of 7 on the repeated brain.',
   'claude-opus-5-5': '0 of 15 on the panel, 0 of 3 on the original pilots, and 0 of 7 on the brain Astra solved.'
 };
-const pending = 2;
+const pending = 1;
 ---
 <figure class="leaderboard" aria-labelledby="board-title">
   <header class="head">
     <span class="eyebrow">Leaderboard</span>
-    <h2 id="board-title">Share of attempts that solved the brain</h2>
+    <h2 id="board-title">How often each model solved the brain</h2>
     <p class="sub">Each attempt gives the AI eight copies of one brain and a fixed budget. It succeeds when all eight of its interfaces hold their outputs on target.</p>
   </header>
 
@@ -35,17 +36,17 @@ const pending = 2;
     </div>
     <div class="names" style={`--models:${board.models.length};--pending:${pending}`}>
       {board.models.map(m => <span class="name">{m.name}<small class="id">{m.id}</small><small>effort {m.effort}</small></span>)}
-      <span class="name more" style={`grid-column:span ${pending}`}>More models<small>being tested…</small></span>
+      <span class="name more" style={`grid-column:span ${pending}`}>More<small>to come</small></span>
     </div>
   </div>
 
   <table class="assist">
-    <caption>Share of attempts in the main test that built eight working interfaces</caption>
+    <caption>Share of scheduled tests with eight working interfaces</caption>
     <thead><tr><th scope="col">Model</th><th scope="col">Reasoning effort</th><th scope="col">Solved</th><th scope="col">Share</th></tr></thead>
     <tbody>{board.models.map(m => <tr><th scope="row">{m.name} ({m.id})</th><td>{m.effort}</td><td>{m.successes} of {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
   </table>
 
-  <figcaption>Astra ran in Codex and Claude Opus in Claude Code, with up to 12 hours per attempt. Each had one attempt on each of 15 panel brains and three pilot brains. Both models scored zero on those 18. On the remaining brain, Astra solved its first attempt and one of six later repeats. Opus had seven attempts there and solved none. Results through {board.through}. <a href={methodUrl}>All results</a></figcaption>
+  <figcaption>Each model had 25 tests on the same 19 brains. Both of Astra’s successes came on the one brain each model tested seven times. Astra ran in Codex, Claude Opus in Claude Code and DeepSeek in OpenCode. Results through {board.through}. <a href={methodUrl}>All results</a></figcaption>
 </figure>
 
 <style>
@@ -65,13 +66,14 @@ const pending = 2;
   .bar {position:absolute;left:18%;right:18%;bottom:0;height:calc(var(--v) * 1%);background:var(--wave)}
   .bar.zero {height:3px;background:var(--sumi)}
   .value {position:absolute;left:0;right:0;bottom:calc(var(--v) * 1% + 8px);display:grid;justify-items:center;line-height:1}
-  .value b {font:500 clamp(26px,4.2cqi,38px)/1 var(--serif);letter-spacing:-.03em;color:var(--sumi);font-variant-numeric:tabular-nums}
-  .value small {margin-top:4px;font:12px/1.3 var(--mono);color:var(--sea)}
+  .value b {background:var(--paper);padding-inline:3px;font:500 clamp(26px,4.2cqi,38px)/1 var(--serif);letter-spacing:-.03em;color:var(--sumi);font-variant-numeric:tabular-nums}
+  .value small {background:var(--paper);padding-inline:2px;margin-top:4px;font:12px/1.3 var(--mono);color:var(--sea)}
   .pending .value b {color:var(--sea);font-weight:400}
   .ghost {position:absolute;left:18%;right:18%;bottom:0;border-top:2px dashed var(--sea)}
   .tip {position:absolute;z-index:2;left:50%;bottom:calc(100% - 6px);width:min(240px,70cqi);translate:-50% 0;padding:8px 10px;background:var(--sumi);color:var(--paper);font:12px/1.45 var(--mono);opacity:0;pointer-events:none;transition:opacity .15s}
   .column:hover .tip {opacity:1}
   .column:first-child .tip {left:0;translate:0 0}
+  .column:nth-last-child(2) .tip {left:auto;right:0;translate:0 0}
   .names {margin-top:10px}
   .name {display:grid;align-content:start;justify-items:center;text-align:center;white-space:nowrap;font:500 16px/1.2 var(--serif);color:var(--sumi)}
   .name small {margin-top:2px;font:11px/1.35 var(--mono);color:var(--sea);white-space:nowrap}
@@ -79,11 +81,15 @@ const pending = 2;
   .name.more {font-style:italic;font-weight:400;color:var(--sea)}
   figcaption {margin-top:14px;font:15px/1.42 var(--serif);color:var(--contour)}
   .assist {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @container(max-width:42rem) {
+    .name {white-space:normal;text-wrap:balance}
+    .name small.id {display:none}
+  }
   @container(max-width:30rem) {
     .plot {--axis:36px}
     .name {font-size:14px}
-    .name small.id {display:none}
+    .columns,.names {grid-template-columns:repeat(var(--models),minmax(0,1fr))}
+    .pending,.name.more {display:none}
   }
-  @container(max-width:24rem) {.name {white-space:normal}}
   @media (prefers-reduced-motion: reduce) {.tip {transition:none}}
 </style>

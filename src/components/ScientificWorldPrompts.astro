@@ -7,6 +7,9 @@ import board from '../data/scientific-worlds/leaderboard.json';
 
 const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
 
+const deepseek = board.models.find(m => m.id === 'deepseek-v4-pro:0813')!;
+const control = board.controls.deepseek.F;
+
 interface Props { release: string }
 const { release } = Astro.props;
 const cards = [
@@ -44,7 +47,8 @@ const cards = [
         <div class="score">
           <span class="who">Astra 6.0</span><span><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong></span>
           <span class="who">Claude Opus 5.5</span><span>{id === 'M' ? <strong>{opus.successes} of {opus.sessions}</strong> : 'not yet run'}</span>
-          <span class="what">successful attempts</span>
+          <span class="who">{deepseek.name}</span><span>{id === 'M' ? <strong>{deepseek.successes} of {deepseek.sessions}</strong> : id === 'F' ? <strong>{control.successes} of {control.sessions}</strong> : 'not yet run'}</span>
+          <span class="what">successful tests</span>
           {id === 'M' && <span class="what">On the {score.conditions.N0.sessions} brains also run under N0 and F, Astra’s first attempts succeeded once.</span>}
         </div>
         <details>
@@ -55,7 +59,7 @@ const cards = [
       </section>
     )}
   </div>
-  <p class="scope">Even under F, the module plan is generic: each brain’s wiring is drawn at random, so which neurons form which module must still be worked out from recordings. F also hands over several facts at once, so the gap between M and F is not the value of any single hint. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md`}>Full counts and method</a></p>
+  <p class="scope">Even under F, the module plan is generic: each brain’s wiring is drawn at random, so which neurons form which module must still be worked out from recordings. F also hands over several facts at once, so the gap between M and F is not the value of any single hint. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md#publication-score`}>Full counts and method</a></p>
 </section>
 <style>
   .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}

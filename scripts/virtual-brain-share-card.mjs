@@ -29,14 +29,14 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   .series{font-size:22px;color:#0b3a5d;letter-spacing:1px}
   h1{font-size:99px;line-height:1.04;font-weight:460;letter-spacing:-3px;margin:11px 0 6px}
   header p{font-size:36px;margin:0}.caption,small,footer{color:#506a79;font-size:18px}
-  .caption{margin:27px 0 16px}.row{display:flex;gap:19px;align-items:center;height:96px}
-  .rate{width:123px;font-size:83px;line-height:1;color:#0b3a5d}.row strong{font-size:31px}
-  small{display:block;margin-top:6px}footer{position:absolute;left:70px;bottom:42px;line-height:1.5}
+  .caption{margin:20px 0 10px}.row{display:flex;gap:19px;align-items:center;height:73px}
+  .rate{width:101px;font-size:69px;line-height:1;color:#0b3a5d}.row strong{font-size:29px}
+  small{display:block;margin-top:6px}footer{position:absolute;left:70px;bottom:22px;line-height:1.5}
   .diagram{position:absolute;left:510px;top:286px;width:640px;height:305px;background:url(${diagram}) -510px -286px / 1200px 630px no-repeat}
   </style><main><header><span class="series">THE MEASURE OF WORLDS / v${board.version}</span>
   <h1>Solving Virtual Brain</h1><p>Understand a brain, then re-engineer it.</p></header>
-  <div class="caption">Share of attempts that solved the brain</div>${rows}<div class="diagram"></div>
-  <footer>${board.models[0].sessions} attempts per model on ${worlds} brains.<br>Up to 12 hours per attempt.</footer></main>`;
+  <div class="caption">Share of tests solved</div>${rows}<div class="diagram"></div>
+  <footer>${board.models[0].sessions} tests per model on ${worlds} brains.<br>Up to 12 hours per attempt.</footer></main>`;
 const temp = mkdtempSync(join(tmpdir(), 'virtual-brain-card-'));
 try {
   const page = join(temp, 'card.html');

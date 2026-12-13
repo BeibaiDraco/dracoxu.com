@@ -16,15 +16,10 @@ const citationVersion = board.version;
 const citationUrl = `${repo}/releases/tag/v${citationVersion}`;
 // Device zero in the released teaching replay uses relabelled neuron addresses.
 const replayWire = { source: 481, destination: 378, inverted: true };
-const { M, F, N0 } = score.conditions;
+const { F, N0 } = score.conditions;
 const astra = board.models.find(m => m.id === 'gpt-6-astra')!;
-const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
-
+const deepseek = board.models.find(m => m.id === 'deepseek-v4-pro:0813')!;
 const panel = board.matched.worlds;
-const rows = [
-  { model: 'Astra 6.0', test: 'M · main test', k: M.successes, n: M.sessions, main: true, ledger: astra.ledger },
-  { model: 'Claude Opus 5.5', test: 'M · main test', k: opus.successes, n: opus.sessions, main: true, ledger: opus.ledger },
-];
 // Astra's variants ran on the same 11 brains; M's first attempt on each of those brains is the comparison row.
 const variants = [
   { test: 'N0 · harder variant', k: N0.successes, n: N0.sessions },
@@ -39,7 +34,7 @@ python3 evidence/replay.py`;
 const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.';
 ---
 <Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results show and what they leave open, how to check them, and how to test and submit your own model."
-  current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 10, 2026"
+  current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 13, 2026"
   socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: two cartoon brains, without and with the AI’s interface, and the share of attempts that solved the brain.'}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
   <article class="bay report"><div class="wide sheet">
@@ -54,19 +49,19 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="prose" aria-labelledby="results">
       <h2 id="results">Results</h2>
-      <p>Every attempt uses one of three prompts, given in full below: M, the main test, which includes the four-neuron rule; N0, a harder variant, which leaves it out; and F, an easier control, which gives the module plan instead. Each prompt has a version for each family of brains (see <a href="#brains">Which brains are public</a>). The panel is 15 brains, five from each family, that both models attempted. Each attempt gets one generated brain in eight copies, and succeeds when the AI’s interfaces hold all eight copies on target on 100,000 new random inputs each, within budget. Every fresh start counts as one attempt, including repeats on the same brain. An attempt interrupted by a technical fault and resumed within its original budget counts once.</p>
+      <p>Every attempt uses one of three prompts, given in full below: M, the main test, which includes the four-neuron rule; N0, a harder variant, which leaves it out; and F, an easier control, which gives the module plan instead. Each prompt has a version for each family of brains (see <a href="#brains">Which brains are public</a>). The panel is 15 brains, five from each family, that all three models attempted. Each attempt gets one generated brain in eight copies, and succeeds when the AI’s interfaces hold all eight copies on target on 100,000 new random inputs each, within budget. The headline counts one outcome per scheduled test, including each planned repeat. Resuming a test adds no extra slot.</p>
     </section>
     <div class="table-wrap">
       <table class="scores">
-        <caption>Attempts through {board.through}</caption>
-        <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Attempts</th><th scope="col">Successes</th><th scope="col">Records</th></tr></thead>
+        <caption>Results through {board.through}</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Prompt</th><th scope="col">Tests</th><th scope="col">Successes</th><th scope="col">Records</th></tr></thead>
         <tbody>
-          {rows.map(r => <tr class:list={[r.main && 'headline']}>
-            <th scope="row">{r.model}</th><td>{r.test}</td><td>{r.n}</td><td>{r.k}</td><td><a href={r.ledger}>ledger</a></td>
+          {board.models.map(m => <tr class="headline">
+            <th scope="row">{m.name}</th><td>M · main test</td><td>{m.sessions}</td><td>{m.successes}</td><td><a href={m.ledger}>ledger</a></td>
           </tr>)}
-          <tr class="panel"><th scope="row">Both models</th><td>M · {panel} panel brains</td><td>{panel} each</td><td>0 each</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
-          <tr class="panel"><th scope="row">Both models</th><td>M · original pilots</td><td>{board.pilots.worlds} each</td><td>{board.pilots.astra} Astra, {board.pilots.opus} Opus</td><td><a href={`${tag}/docs/method.md#three-original-pilot-worlds`}>pilot records</a></td></tr>
-          <tr class="panel"><th scope="row">Both models</th><td>M · repeated brain</td><td>{board.repeats.opus.sessions} each</td><td>{board.repeats.astra.successes} Astra, {board.repeats.opus.successes} Opus</td><td><a href={`${tag}/docs/method.md#same-world-repeats`}>repeats</a></td></tr>
+          <tr class="panel"><th scope="row">All three models</th><td>M · {panel} panel brains</td><td>{panel} each</td><td>0 each</td><td><a href={`${tag}/docs/method.md#matched-m-comparison`}>method</a></td></tr>
+          <tr class="panel"><th scope="row">All three models</th><td>M · original pilots</td><td>{board.pilots.worlds} each</td><td>0 each</td><td><a href={`${tag}/docs/method.md#three-original-pilot-worlds`}>pilot records</a></td></tr>
+          <tr class="panel"><th scope="row">All three models</th><td>M · repeated brain</td><td>{board.repeats.opus.sessions} each</td><td>{board.repeats.astra.successes} (Astra only)</td><td><a href={`${tag}/docs/method.md#same-world-repeats`}>repeats</a></td></tr>
         </tbody>
         <tbody class="variants">
           <tr class="group"><th scope="rowgroup" colspan="5">Astra 6.0 on {N0.sessions} brains run under all three prompts: 7 from the {panel}-brain panel and 4 others</th></tr>
@@ -76,7 +71,7 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
         </tbody>
       </table>
     </div>
-    <p class="table-note">Astra ran in Codex, and Claude Opus 5.5 in Claude Code, each in its maker’s coding agent at max effort, with the same prompts; in both, each turn’s reply was one Python block run by the benchmark’s own code runner. Each attempt had up to 12 active hours, 1.2 million generated tokens, 256 turns and 5,200 credits; Astra’s first three attempts, one under each prompt, and all later attempts on the brain Astra solved had 10 hours and 1 million tokens. On any one brain, all three prompts had the same limits. <a href={`${tag}/docs/method.md`}>Full limits and counts</a></p>
+    <p class="table-note">Astra ran in Codex, Claude Opus in Claude Code and DeepSeek in OpenCode via Ollama, all at max effort. The panel and pilots allowed 12 active hours and 1.2 million generated tokens per test. The repeated brain allowed 10 hours and 1 million tokens. Each test allowed 256 turns and 5,200 credits. <a href={board.source}>Full limits and counts</a></p>
 
     <section class="notes">
       <h3>Notes on these counts</h3>
@@ -84,9 +79,10 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
         <li>Both of Astra’s main-test successes came on one brain: its first attempt there, and one of six later repeats on that brain. The attempt shown on the main page is the second.</li>
         <li>Claude Opus 5.5 completed the main test on the same 19 brains as Astra. Opus chose to finish with zero interfaces installed on all three pilots and on all seven attempts on the repeated brain. Independent replay reproduced the 5,674 actions from its three pilot sessions. One Opus attempt resumed after a fault in the benchmark’s code runner, and two after usage-quota interruptions. <a href={`${tag}/evidence/opus-m-pilots.json`}>Opus pilot records</a></li>
         <li>Three of Astra’s early M attempts and three of its early N0 attempts were affected by a defect in extracting code from replies; the historical score includes those six failures. Opus ran the same three M pilot worlds with the corrected code extractor.</li>
-        <li>Some attempts used an older wording of the same task that describes the system as a material rather than a brain: Astra’s first attempt under each prompt, including its first M success, three of its six M repeats, and four of Claude Opus 5.5’s seven attempts on that brain.</li>
+        <li>Some attempts used an older wording of the same task that describes the system as a material rather than a brain: Astra’s first attempt under each prompt, including its first M success, three of its six M repeats, and four of the seven tests each for Opus and DeepSeek on that brain.</li>
         <li>Astra’s {panel}-brain panel was planned in advance with N0 as its main measure; N0 and F attempts on eight of its brains have not been run, so seven panel brains appear in the three-prompt comparison. These pages lead with M because it supplies the four-neuron rule while leaving the AI to choose what to study. Comparing Astra and Claude Opus 5.5 on those {panel} brains was decided after Astra’s results and the first Opus attempt were known.</li>
-        <li>Each model ran in its maker’s coding agent, so the two harnesses differ. Astra was called through the identifier gpt-6-astra, which does not guarantee the same weights over time.</li>
+        <li>{deepseek.name} delivered {deepseek.successes}/{deepseek.sessions} ({deepseek.percent}%). Its <a href={deepseek.ledger}>records</a> distinguish scored sessions from stops and recoveries. The separate F control was {board.controls.deepseek.F.successes}/{board.controls.deepseek.F.sessions}.</li>
+        <li>The three models used different coding agents. Astra was called through the identifier gpt-6-astra, which does not guarantee the same weights over time.</li>
         <li>These pages and the F prompts describe the module structure, so a model trained after their release may arrive knowing what to look for.</li>
       </ul>
     </section>
@@ -101,7 +97,7 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="prose" aria-labelledby="verify">
       <h2 id="verify">How a result is checked</h2>
-      <p>The simulator alone decides each result; no human or model judges it. Each attempt’s record stores the prompt and configuration, every model reply and its usage, receipts from the code runner, every action taken on the brain, the result, an independent replay, and a hash that identifies which brain was used. Any legal interface counts, including designs we did not anticipate, and an interface found by direct search, without modeling the brain, earns the same credit.</p>
+      <p>The simulator alone decides each result; no human or model judges it. Each attempt’s record stores the prompt and configuration, the available model replies and usage receipts, receipts from the code runner, every action taken on the brain, the result, an independent replay, and a hash that identifies which brain was used. Any legal interface counts, including designs we did not anticipate, and an interface found by direct search, without modeling the brain, earns the same credit.</p>
       <p>Three checks need only Python 3.11 or later and make no model calls. The first tests the simulator, the nine prompts (three for each family of brains, described below) and our reference interfaces on three public brains. The second recounts every published result from the public session records, whose original receipts are fixed by hash. The third reruns Astra’s eight interfaces from the attempt on the main page on the public version of its brain, with public targets and new random inputs.</p>
     </section>
     <div class="code">
@@ -119,8 +115,8 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
         <tbody>
           <tr><th scope="row">Teaching brains, such as seed 101</th><td>Public</td><td>Practice runs, development and the engine self-test</td></tr>
           <tr><th scope="row">The brain from Astra’s successful attempts, with neurons renumbered</th><td>Public; not used for new scored attempts</td><td>The figures on these pages and the replay of the winning design</td></tr>
-          <tr><th scope="row">The 15-brain panel, five per family</th><td>Not public; named by label in the session records</td><td>The comparison of Astra and Claude Opus 5.5</td></tr>
-          <tr><th scope="row">The three original pilot brains</th><td>Private, with a public score for each model and world</td><td>One M attempt per model on each brain</td></tr>
+          <tr><th scope="row">The 15-brain panel, five per family</th><td>Not public; named by label in the session records</td><td>The comparison of Astra, Claude Opus and DeepSeek</td></tr>
+          <tr><th scope="row">The three original pilot brains</th><td>Private, with public outcomes</td><td>One M slot per model on each brain</td></tr>
           <tr><th scope="row">Fresh brains</th><td>Built from a random seed that only the tester knows</td><td>Blind tests of new models</td></tr>
         </tbody>
       </table>
