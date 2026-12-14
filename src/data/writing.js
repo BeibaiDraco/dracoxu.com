@@ -35,11 +35,11 @@ export const writing = [
   {
     href: '/virtual-brain/',
     title: 'Solving Virtual Brain',
-    description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Across 25 tests on 19 brains, Astra 6.0 solved 2, Claude Opus 5.5 solved 0 and DeepSeek V4 Pro solved 0.',
+    description: 'A benchmark that grades an AI’s research questions by what they let it change. To re-engineer a virtual brain, the AI must first work out what is worth measuring. Across 25 tests on 19 brains, Astra 6.0 solved 2. Claude Opus 5.5, DeepSeek V4 Pro, GLM 5.3 and Grok 4.7 each solved 0.',
     date: '2026-11-17',
     kind: 'Research',
     readingTime: '7 min read',
-    image: { src: '/images/writing/scientific-worlds/solving-virtual-brain-v1.3.2.png', width: 1200, height: 630 },
+    image: { src: '/images/writing/scientific-worlds/solving-virtual-brain-v1.3.3.png', width: 1200, height: 630 },
   },
   {
     href: '/writing/mine-or-yours/',

@@ -19,7 +19,7 @@ const { F, N0 } = score.conditions;
 const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
 ---
 <Base title={entry.title} description={entry.description} current="Writing" article={true}
-  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 13, 2026"
+  author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 14, 2026"
   socialImage={{...entry.image,type:'image/png',alt: 'Two copies of a virtual brain, with and without an interface. ' + board.models.map(m => m.name + ' solved ' + m.successes + ' of ' + m.sessions + ' attempts (' + m.percent + '%).').join(' ')}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
   <article class="bay report"><div class="wide sheet">
@@ -36,7 +36,7 @@ const cost = { budget: 5200, perBrain: 197, pinOne: 731, pinAll: 5848 };
     </div>
 
     <div class="meta">
-      <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · updated December 13</p>
+      <p class="byline">Draco (Yunlong) Xu · <time datetime={entry.date}>November 17, 2026</time> · updated December 14</p>
       <nav class="actions" aria-label="Benchmark resources">
         <a class="primary" href={repo}>Run Virtual Brain ↗</a>
         <a href={researchers + '#verify'}>Verify the results</a>
