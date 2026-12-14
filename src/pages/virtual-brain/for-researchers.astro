@@ -51,19 +51,19 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
       <h1>For researchers</h1>
       <p class="standfirst">An AI has to keep 20 outputs of an artificial brain fixed while 720 input neurons change at random. It can run experiments, but every recording leaves less money to build the circuit that will control the brain. What should it look for in those recordings?</p>
       <nav class="toc" aria-label="On this page">
-        <a href="#results">Results</a><a href="#task">The task</a><a href="#experiment">Replay</a><a href="#parts">Circuit parts</a><a href="#circuit">Astra’s interface</a><a href="#inside">Inside a brain</a><a href="#prompts">Three prompts</a><a href="#solution">Lab records</a><a href="#wiring">Why it works</a><a href="#measure">Research question</a><a href="#verify">Verification</a><a href="#brains">Public brains</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
+        <a href="#results">Results</a><a href="#task">Task overview</a><a href="#parts">Wires and gates</a><a href="#circuit">Example interface</a><a href="#inside">Inside the brain</a><a href="#prompts">Three prompts</a><a href="#solution">Model strategies</a><a href="#wiring">Why it works</a><a href="#measure">Research question</a><a href="#verify">Verification</a><a href="#brains">Public brains</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
       </nav>
     </header>
 
     <section class="prose" aria-labelledby="results">
       <h2 id="results">Results</h2>
-      <p>The AI builds a circuit for each of eight copies of the same brain. Each copy has its own target pattern, and all eight circuits must work. In the main test (M), we tell the AI that the brain multiplies four neuron values at a time. We leave out which groups of four matter and how they fit together.</p>
+      <p>The AI gets eight copies of the same brain. Each has its own target, a pattern of 20 output bits. We count a success only when all eight copies match their targets on every test input.</p>
       <table class="headline-results">
         <caption>Main test (M) · {board.through}</caption>
         <thead><tr><th scope="col">Model</th><th scope="col">Successes</th><th scope="col">Rate</th></tr></thead>
         <tbody>{board.models.map(m => <tr><th scope="row">{m.name}</th><td>{m.successes} / {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
       </table>
-      <p>Each model had 25 scheduled attempts across 19 brains. <strong>Both successes came on the same brain.</strong> After Astra first solved it, we gave each model six more attempts on that brain. The circuit below comes from Astra’s second success.</p>
+      <p>Each model had 25 scheduled attempts across 19 brains. <strong>Both successes came on the same brain.</strong> After Astra first solved it, we gave each model six more attempts on that brain.</p>
     </section>
     <details class="accounting">
       <summary>Breakdown by test, budgets and interruptions</summary>
@@ -107,49 +107,44 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="prose" aria-labelledby="task">
       <h2 id="task">What does the AI have to build?</h2>
-      <p>Each input neuron is either on or off. The brain responds to the incoming pattern with 20 bits. The target specifies which of those bits must be on and which must be off.</p>
-      <p>The AI builds a circuit called an <strong>interface</strong>. It reads the incoming bits and the target, then changes some of the inputs before they reach the brain. Try another input below, then bypass the interface to see what it was doing.</p>
+      <p>The AI knows from the start that all 20 outputs must stay on target as the inputs change. To study the brain’s hidden wiring, it can set the 720 input neurons and 20 control bits, record the outputs and try again with one neuron flipped.</p>
+      <p>The AI chooses when to ask for the eight targets. For each copy it builds an <strong>interface</strong>, a circuit of wires and logic gates. The circuit reads the target and each new input pattern, then sets the controls and changes selected bits before they reach the brain.</p>
     </section>
     <span id="experiment-intro"></span>
-    <Experiment frames={replayFrames} exampleWire={replayWire} replayUrl={release + '/docs/method.md#the-replay'}/>
-    <section class="prose" aria-label="Research and deployment">
-      <p>Each output has a control bit that nudges it toward the target. The 720 inputs can outweigh that nudge. On the first example, the controls alone get 7 of the 20 bits right. With Astra’s interface, all 20 match.</p>
-      <p><strong>What counts as success?</strong> The replay shows six inputs. In the scored test, each of the eight circuits had to match its target on 100,000 new inputs without a single error.</p>
-      <h2 id="parts">How can the AI change the inputs?</h2>
-      <p>A wire from neuron A to neuron B copies A’s bit and leaves A alone. Add a second wire from B to A and the bits trade places. Both wires read the original values before either neuron changes.</p>
+    <Experiment frames={replayFrames} exampleWire={replayWire}/>
+    <section class="prose" aria-labelledby="parts">
+      <h2 id="parts">How can the AI wire the inputs?</h2>
+      <p>A wire from A to B copies A’s bit and leaves A alone. Add a wire from B to A and the bits trade places. The AI can also put a NOT gate on either wire to flip the bit on its way across.</p>
     </section>
     <Gates/>
-    <section class="prose" aria-labelledby="astra-wiring">
-      <h2 id="astra-wiring">How did Astra wire the interface?</h2>
-      <p>Astra let 540 inputs pass through unchanged. It used 180 of those inputs a second time to set the remaining neurons. In 129 cases a wire carried a direct copy. In the other 51, a NOT gate reversed the bit.</p>
-    </section>
     <figure id="circuit" aria-labelledby="circuit-title" class="skyfig">
-      <header class="fghead"><h3 id="circuit-title">The complete interface</h3><span>Astra 6.0 · All eight copies use this wiring</span></header>
+      <header class="fghead" id="astra-wiring"><h3 id="circuit-title">One working interface</h3><span>Astra 6.0 · Same wiring for all eight targets</span></header>
       <CircuitMap/>
-      <figcaption>Both panels show the same 720 neurons in the same order. Dark dots mean 1. The bottom nine rows contain the 180 neurons the circuit sets. We’ve bundled parallel wires and grouped the connections by the <a href="#inside">30 modules inside the brain</a>.</figcaption>
+      <figcaption>The dots on both sides show the same neurons in the same order. Dark dots are on. The circuit leaves 540 inputs alone and uses 180 of them a second time to set the bottom nine rows, either directly or through a NOT gate.</figcaption>
     </figure>
     <section class="prose" aria-label="The cost of experiments and hardware">
-      <p>Why leave so many neurons alone? Setting a neuron costs one credit. Holding all 720 fixed would cost 5,848 credits across the eight copies, including gates and installation. The AI has <strong>5,200 credits</strong> for both the experiments and the circuits.</p>
-      <p>The AI knows the task from the start. During research it can set all 720 inputs and 20 controls and pay one credit to record the outputs. It chooses when to move on to construction. Only then does it learn the eight target patterns. From that point on, a recording costs four credits and the AI can’t go back.</p>
-      <details class="more"><summary>What a circuit can compute and what it costs</summary>
+      <p>Why leave so many inputs alone? The AI has <strong>5,200 credits</strong> for experiments and construction. Holding all 720 inputs fixed on all eight copies would cost 5,848 credits before a single experiment.</p>
+      <details class="more"><summary>Circuit rules, costs and example data</summary>
+       <p>A recording costs one credit until the AI asks for the targets. From then on it costs four credits. The AI can’t go back to the cheaper rate.</p>
        <p>Write <i>x</i> for the 720 incoming bits and <i>t</i> for the 20 target bits. The circuit computes a new activity pattern <i>x′</i> and 20 controls <i>h</i>. Every gate reads the original bits or outputs of earlier gates. All replacements happen together. Any neuron the circuit leaves alone keeps its original bit.</p>
        <p class="displaymath">C(x, t) = (x′, h) &nbsp; &nbsp; B(x′, h) = t</p>
        <p>The second equality has to hold for every test input. Direct wires are free. A circuit costs 10 credits to install, one for each neuron it sets and one for every eight gates, rounded up. Its 20 controls default to the target bits. <a href={release+'/benchmark/prompts/neural-B-M.txt'}>Circuit specification</a></p>
+       <p>The figures use the circuit from Astra’s second success. The six inputs in the overview come from one copy in the <a href={release + '/docs/method.md#the-replay'}>public replay</a>, which uses new targets and renumbered neurons.</p>
       </details>
     </section>
     <section class="prose" aria-labelledby="inside">
       <h2 id="inside">Inside the brain</h2>
-      <p>Why did Astra use neuron 481 to set 378? The simulator assigns the numbers at random. To see what connects those two neurons, we can rearrange all 720 according to the calculations they take part in.</p>
+      <p>Why does the circuit use neuron 481 to set 378? The simulator assigns the numbers at random. Group the neurons by the calculations they perform together and those two land in the same column.</p>
     </section>
     <Brain/>
     <section class="prose" aria-label="From a module to an output">
       <p>Each module sends its sum to four outputs. Each output combines the sums from six modules, multiplying each by a fixed weight, then adds its own control signal, +1 or −1. A positive total turns the output on.</p>
-      <p>The sum is all an output sees of a module. If the AI can keep that one number at zero, the neurons in the module can keep changing without disturbing the outputs. The difficulty is that the AI never gets to observe the sum directly.</p>
+      <p>If a module’s sum stays at zero, its neurons can change without disturbing any output. The AI can record the outputs, but it never sees the sum directly.</p>
     </section>
     <Prompts release={release}/>
     <section class="prose" aria-labelledby="solution">
-      <h2 id="solution">How did the models look for groups of four?</h2>
-      <p>On the public brain, activating neuron 481 when everything is off turns output 4 on. Repeat the experiment with 572 already active, and activating 481 turns that same output off.</p>
+      <h2 id="solution">How did the three models look for groups of four?</h2>
+      <p>Start with everything off. Turning on neuron 481 turns output 4 on. Start with neuron 572 already active, and the same change to 481 turns output 4 off.</p>
     </section>
     <details class="expand-fig">
       <summary>Work through one output with neurons 481 and 572</summary>
@@ -157,11 +152,11 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
       <Walkthrough/>
     </details>
     <section class="prose" aria-label="Choosing useful measurements">
-      <p>When the input bits vary independently and each is equally likely to be on or off, these effects balance out. With the controls fixed, knowing the state of one neuron tells you nothing about the probability that an output is on. The states of four neurons together can help, if you pick the right four. There are more than 11 billion combinations.</p>
+      <p>With the controls fixed and every input chosen by an independent coin flip, these effects balance out. Knowing whether one neuron is on tells you nothing about the probability that an output is on. The right four together can help predict it, but there are over 11 billion groups to try.</p>
       <details class="more"><summary>Why does the effect of one neuron average to zero?</summary>
        <p>Take any input pattern and reverse an entire row of a module. Every square touches either two neurons in that row or none, so all the products stay the same. This pairs each pattern in which a given neuron is on with an equally likely pattern in which it is off and all 20 outputs are identical. This argument holds with the controls fixed.</p>
       </details>
-      <p>We followed one attempt by each model on the same brain with the M prompt. Each model wrote Python to run its experiments and used the responses to decide what to try next. The examples below use the original neuron numbers from the logs. We renumbered the neurons for the public replay.</p>
+      <p>We followed one attempt per model on the same brain with the M prompt. Opus grouped neurons by which outputs changed when it flipped them. DeepSeek ranked individual neurons before testing groups of four. Astra tested whether overlapping groups fit on a grid.</p>
     </section>
     <Strategy release={release}/>
     <section class="prose" aria-labelledby="insight">
@@ -174,12 +169,12 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
       <p>By comparing predicted changes with its recordings, Astra had also estimated whether to add or subtract each square’s product. That was enough to calculate a sum for the whole module without knowing the polarity of every neuron.</p>
       <p>On turn 40, Astra returned to its recordings and added a new column, the module sum for each input pattern. It used that column to predict each affected output with a linear fit, then searched the prediction errors for evidence of other modules.</p>
       <h2 id="wiring">How eight wires keep a module’s sum at zero</h2>
-      <p>In the public replay’s numbering, this is the module with the wire from 481 to 378. They sit two rows apart in the same column, just like 572 and 233 in the next column. Astra reversed one bit and copied the other. Here are the resulting signs inside the brain.</p>
+      <p>In the example interface, 481 and 378 sit two rows apart in one column. So do 572 and 233 in the next. Astra sent the opposite of 481’s bit to 378 and copied 572’s bit to 233. Here is what that does to two adjacent squares.</p>
     </section>
     <CancelPair/>
     <section class="prose" aria-label="From two squares to a complete circuit">
       <p>Try flipping 258. Both products reverse, so they still cancel. Replace the NOT gate with a copy and the two products now have the same sign.</p>
-      <p>Astra wired the first row to the third. In <a href="#circuit" data-return-map>Group 1 of the complete interface</a>, six wires copy bits and two invert them. A copied bit can still reverse a sign. For instance, 468 and 613 have opposite polarities, so the same bit gives them opposite signs. Across all eight columns, the <em>signs</em> alternate between a copy and a reversal.</p>
+      <p>Astra wired the first row to the third. In <a href="#circuit" data-return-map>Group 1 of the example interface</a>, six wires copy bits and two invert them. A copied bit can still reverse a sign. For instance, 468 and 613 have opposite polarities, so the same bit gives them opposite signs. Across all eight columns, the <em>signs</em> alternate between a copy and a reversal.</p>
       <p>Every pair of adjacent columns has one reversal, even columns 8 and 1. So the squares sharing row 2 cancel in pairs. The same argument works for the squares sharing row 4. All 32 products cancel, whatever the other 24 neurons do.</p>
       <p>By turn 118, Astra had mapped all 30 modules. Setting 180 neurons kept every module sum at zero. That left each output with just one contribution, its control bit. The circuit could now hold any target by copying its 20 bits to the controls.</p>
     </section>
@@ -194,10 +189,10 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
       <p>Imagine giving the AI a table with one column for each module’s sum. It could start by fitting a relationship between those 30 numbers and the outputs. In the main test, the recordings contain only the inputs the AI chose and the outputs it observed. Astra had to work out which columns were worth adding. With the sum it added on turn 40, Astra could track the effect of 32 neurons in a single column and control it with eight wires.</p>
       <p>We can trace that decision into the finished circuit. Before Astra saw the targets, it recorded the eight connections for this module. <a href={release+'/evidence/discovery.json'}>All eight circuits it installed use those connections.</a> We can replay the circuits on new inputs and measure what the discovery let Astra do, without asking an expert to rate the idea.</p>
     </section>
-    <div class="prose"><p class="return"><a href="#experiment">Replay the finished circuit ↑</a></p></div>
+    <div class="prose"><p class="return"><a href="#experiment">Back to the task overview ↑</a></p></div>
     <section class="prose" aria-labelledby="verify">
       <h2 id="verify">How a result is checked</h2>
-      <p>The simulator scores only whether the eight circuits work within budget. Any method, including direct search, can earn full credit.</p>
+      <p>The simulator tests each circuit on 100,000 new random inputs. All 20 outputs must match the target every time, on all eight copies, within budget. Any method, including direct search, can earn full credit.</p>
       <p>With Python 3.11 or later, you can run three checks without calling a model. The first tests the simulator, the nine prompts (three for each family of brains, described below) and our reference interfaces on three public brains. The second recounts the published results from the session records. The third reruns Astra’s eight interfaces from the attempt described above on the public version of its brain, with public targets and new random inputs.</p>
     </section>
     <div class="code">

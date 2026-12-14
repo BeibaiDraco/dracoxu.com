@@ -13,7 +13,7 @@ const initial=(value:string)=>bits[value.endsWith('A')?0:1]^Number(value.startsW
 ---
 <div class="routes">
  <header class="fghead">
-  <h3 id="routes-title">Six ways to wire two neurons</h3>
+  <h3 id="routes-title">Wiring examples with two neurons</h3>
   <div class="incoming" role="group" aria-label="Set the incoming bits for all six examples">
    <span>Change an input</span>
    {['A','B'].map((letter,i)=><button type="button" data-toggle-bit={i} aria-label={'Input '+letter} aria-pressed={String(Boolean(bits[i]))}>{letter}<b>{bits[i]}</b></button>)}

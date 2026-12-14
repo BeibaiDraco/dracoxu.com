@@ -12,8 +12,8 @@ const gates=[
 ---
 <figure id="operations" class="skyfig" aria-labelledby="routes-title">
  <Wiring bits={initialBits}/>
- <div class="key">Try changing B. A copy ignores B’s original bit, while a swap sends it to A. The triangle and circle mark a NOT gate. You can put one on either wire in a swap, or on both.</div>
- <div class="gatehead"><h4>The six available gates</h4><span>Select a gate to try it with the same inputs.</span></div>
+ <div class="key">These examples use wires and just one type of gate, NOT (the triangle with a circle). Both wires in a swap read the original bits before either value changes.</div>
+ <div class="gatehead"><h4>The six logic gates</h4><span>Select a gate to see how it works.</span></div>
  <div class="choices" role="group" aria-label="Try a logic gate">
   {gates.map(([gate,name,path],i)=><button type="button" aria-pressed="false" aria-controls="gate-lab" data-gate={i}>
    <svg viewBox="0 0 58 40" aria-hidden="true"><path d={path}/>{i===0&&<text x="28" y="25" text-anchor="middle">1</text>}</svg>
@@ -47,7 +47,7 @@ const gates=[
    </div>
   </div>
  </details>
- <figcaption>The AI can use any incoming bit, any target bit or the result of an earlier gate. For example, it can combine two inputs with AND and then reverse the result with NOT.</figcaption>
+ <figcaption>The AI can connect any input or target bit to a gate, then feed the result into another gate. For example, it can follow AND with NOT.</figcaption>
 </figure>
 <script>
 const root=document.querySelector<HTMLElement>('#operations')!

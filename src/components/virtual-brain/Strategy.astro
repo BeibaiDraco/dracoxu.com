@@ -6,13 +6,13 @@ const percent=(a:number,b:number)=>100*a/b
 const rows=[['off',205,514],['on',249,486]] as const
 ---
 <figure class="skyfig" id="strategies" aria-label="Examples from three experiment logs">
+  <p class="numbering">The lab records below use the original neuron numbers. We renumbered the neurons for the public example.</p>
   <section class="case">
    <div class="question">
     <div class="byline">Claude Opus 5.5 <span>Turns 5–8</span></div>
     <h3>Which neurons change the same outputs?</h3>
-    <p>Opus flipped neuron 42, checked all 20 outputs, then put 42 back. It did the same with neuron 43. Neither flip changed an output.</p>
-    <p>With a different starting pattern, either flip changed outputs 15 and 16. In all, 24 neurons behaved this way.</p>
-    <p>Opus then tested whether two flips would cancel, checking several pairs at once. When it flipped 42 and 43 together with six other neurons, output 16 still changed. Opus put 42 and 43 in separate groups, though it hadn’t tested that pair alone.</p>
+    <p>Opus flipped neurons 42 and 43 one at a time. Neither flip changed any outputs. With a different starting pattern, either flip changed outputs 15 and 16. Opus found 24 neurons with this pattern.</p>
+    <p>Would flipping 42 and 43 together cancel the effect? Output 16 still changed, so Opus separated them. It had flipped six other neurons in the same test, leaving the pair’s effect uncertain.</p>
    </div>
    <div class="diagram">
     <h4>What changed after one flip?</h4>
@@ -30,9 +30,8 @@ const rows=[['off',205,514],['on',249,486]] as const
    <div class="question">
     <div class="byline">DeepSeek V4 Pro <span>Turns 9 and 19</span></div>
     <h3>Which neurons help predict output 1?</h3>
-    <p>DeepSeek tested 1,000 input patterns twice, once with the controls off and once with them on. With the controls off, output 1 was on in 40% of the patterns where neuron 256 was off and 51% where it was on.</p>
-    <p>With 720 neurons to choose from, some will look predictive by chance. DeepSeek used both readings for each pattern to rank all 720 neurons, then picked 50 to investigate for output 1.</p>
-    <p>DeepSeek checked every group of four among the 50 against the same 1,000 pairs of readings. That still left 15,447 groups whose products tracked output 1 closely enough to pass its cutoff.</p>
+    <p>DeepSeek tried 1,000 patterns with the controls off and again with them on. With controls off, output 1 lit up more often when neuron 256 was on.</p>
+    <p>Some neurons will look predictive by chance. DeepSeek used both sets of readings to rank the neurons, then tested every group of four among its top 50 against those same readings. For output 1 alone, 15,447 groups passed its cutoff.</p>
    </div>
    <div class="diagram">
     <h4>How often was output 1 on?</h4>
@@ -51,7 +50,7 @@ const rows=[['off',205,514],['on',249,486]] as const
    <div class="question">
     <div class="byline">Astra 6.0 <span>Turn 18</span></div>
     <h3>Which other neurons matter when 4 flips?</h3>
-    <p>Astra took 256 patterns it had already measured and tried each again with just neuron 4 flipped. Only products containing 4 could have changed. Which three other neurons, together with 4, best explained the changes?</p>
+    <p>Astra repeated 256 measurements with just neuron 4 flipped. Only products containing 4 could change. Which three other neurons belonged with it?</p>
     <p>Consider one candidate group, neurons 4, 571, 585 and 677. Output 5 changed in 36 of the 256 tests. In <strong>33 of those 36</strong>, it moved in the same direction as the group’s product.</p>
     <p>A different set of three partners also matched 33 changes. Astra compared candidates across all 20 outputs and ran more tests to tell them apart.</p>
    </div>
@@ -70,7 +69,7 @@ const rows=[['off',205,514],['on',249,486]] as const
    <div class="question">
     <div class="byline">Astra 6.0 <span>Turns 23–24</span></div>
     <h3>Could these groups be neighbors?</h3>
-    <p>By turn 23, Astra had found four groups that all included neuron 4. Together they involved only nine neurons.</p>
+    <p>By turn 23, Astra had found four groups containing neuron 4. They shared so many neurons that only nine were involved.</p>
     <p>The first two groups in the list share 677 and 4. Put those neurons along one edge and the groups fit together as neighboring squares. The other two groups fit directly below them.</p>
     <p>On turn 24, Astra started using this arrangement to predict what would happen if it flipped several neurons together.</p>
    </div>
@@ -86,14 +85,14 @@ const rows=[['off',205,514],['on',249,486]] as const
     <div class="legend"><button type="button" data-both>Show both</button><span data-row-note aria-live="polite">Select any row to see its square.</span></div>
    </div>
   </section>
-  <figcaption>Opus stopped without installing a circuit. DeepSeek ran out of budget before it could install one. Astra built eight that passed. Each example follows a single attempt on this brain.</figcaption>
+  <figcaption>Opus stopped before installing a circuit. DeepSeek ran out of budget before it could install one. All eight of Astra’s circuits passed.</figcaption>
   <details>
    <summary>How we chose these examples and checked the counts</summary>
    <p>We chose this brain after Astra first solved it. For each model we read the code and results from its third repeat with the neural wording of M. All three had 5,200 credits. We phrased each question to describe a test in the log. These examples cannot tell us which strategy usually works.</p>
    <p>Opus recorded 81 distinct patterns of output changes among the 420 neurons that affected at least one output. It tested several pairs at once when their measured effects allowed it to track different outputs. The test pairing 42 with 43 also flipped six other neurons. Opus used this reading to separate the pair. It did not isolate their joint effect.</p>
    <p>The DeepSeek chart shows the measurements with all controls off. DeepSeek also measured each pattern with all controls on. It ranked neurons by how much the distribution of these paired readings differed when a neuron was on versus off. For the four-way search it scored the two readings together as −1 if both were off, +1 if both were on and 0 if they differed. Among the 230,300 combinations of four from its top 50 for output 1, 15,447 cleared its absolute score cutoff of 0.055. A high score alone does not establish that the four neurons form a square.</p>
    <p>For Astra, we matched 256 readings from its earlier experiments to the same patterns with neuron 4 flipped on turn 18. The table shows one output and one candidate among 61,690,919. We counted the directions to illustrate the signal. Astra ranked candidates across all 20 outputs using these paired differences and separate recordings. The group with 571, 585 and 677 ranked first. The group with 121, 141 and 510 tied on the illustrated test but ranked second overall. On turn 23, another 80 readings helped narrow the remaining candidates.</p>
-   <p>The grid shows the nine neurons in the orientation of Astra’s final map. The lab records use the original neuron numbers. In the public replay the same brain has been renumbered. The public files document the outcomes and Astra’s recovered grid. The examples above also draw on archived experiment logs.</p>
+   <p>The grid shows the nine neurons in the orientation of Astra’s final map. The public files document the outcomes and Astra’s recovered grid. The examples above also draw on archived experiment logs.</p>
    <p><a href={release+'/evidence/opus-m-repeats.json'}>Opus results</a> · <a href={release+'/evidence/deepseek-m.json'}>DeepSeek results</a> · <a href={release+'/evidence/discovery.json'}>Astra’s grid</a></p>
   </details>
 </figure>
@@ -122,6 +121,7 @@ rows.forEach((row,j)=>row.onclick=()=>{
 })
 </script>
 <style>
+  #strategies .numbering{font:15px/1.48 var(--serif);color:var(--sea);margin:0 0 16px}
 #strategies{padding-top:0}
 .case{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:6.3%;padding:27px 0 29px;border-bottom:1px solid var(--kei)}
 .case>*{min-width:0}

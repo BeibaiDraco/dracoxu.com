@@ -9,7 +9,7 @@ const signed=(v:number)=>v>0?'+'+v:v<0?'−'+(-v):'0'
 const square=(i:number)=>signs.slice(i,i+4).reduce((p,n)=>p*n,1)
 ---
 <figure class="skyfig" id="pair-cancel" aria-labelledby="pair-title" data-signs={JSON.stringify(signs)}>
- <header class="fghead"><h3 id="pair-title">Two squares that share a row</h3><span>Public replay · Input 5 · Columns 2 and 3</span></header>
+ <header class="fghead"><h3 id="pair-title">Two squares that share a row</h3><span>Example interface · Input 5 · Columns 2 and 3</span></header>
  <div class="comparison">
   {[0,2].map((start,index)=><section>
    <h4>{index?'Lower square':'Upper square'}</h4>

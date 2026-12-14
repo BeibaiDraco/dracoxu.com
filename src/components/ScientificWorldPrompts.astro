@@ -8,22 +8,22 @@ import example from '../data/scientific-worlds/module-example.json';
 interface Props { release: string }
 const { release } = Astro.props;
 const cards = [
-  {id:'N0',title:'The operating manual',prompt:n0,
+  {id:'N0',title:'Inputs and outputs',prompt:n0,
     given:'The AI can set the neurons and controls, then pay to read the outputs. It knows the goal, the prices and the parts it can use.',
     open:'How does the brain turn an input into an output?'},
   {id:'M',title:'Multiply four values',prompt:m,
-    given:'M says the brain multiplies four neuron values at a time. Most products contribute nothing to a given output. The prompt never mentions a grid.',
+    given:'In the main test, the AI also learns that the brain multiplies four values at a time. It gets no hint that the neurons form grids.',
     open:'Which four neurons go together? How much does their product count?'},
   {id:'F',title:'The module plan',prompt:f,
-    given:'F describes 30 grids, ten of each size. It explains how to slide the window, add the products and combine the sums. It also says the budget can cover a solution.',
+    given:'The AI learns the sizes of the 30 grids, how the window moves and how the brain combines the products to compute each output. It also learns that a solution fits the budget.',
     open:'Where does each neuron sit? What is its polarity? How are the grids connected to the outputs?'}
 ];
 const n = score.conditions.N0.sessions;
 ---
 <section class="prompt-section" id="prompts" aria-labelledby="prompt-title">
   <div class="read">
-    <h2 id="prompt-title">What the model is told</h2>
-    <p>All three prompts give the AI the same task and budget. They differ in how much of the brain’s calculation they reveal. Here are the three versions for family B, the family in the replay.</p>
+    <h2 id="prompt-title">What does the AI know at the start?</h2>
+    <p>We vary how much of the brain’s calculation we describe in the prompt. Here are the three versions for the kind of brain shown above (family B). All three give the AI the same goal, budget and circuit parts.</p>
   </div>
   <div class="cards">
     {cards.map(({id,title,given,open}) =>
