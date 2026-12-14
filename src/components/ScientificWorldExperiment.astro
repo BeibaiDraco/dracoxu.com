@@ -1,10 +1,8 @@
 ---
 interface Props {
   frames: { input: string; controlled: string; target: number[]; before: number[]; after: number[] }[];
-  exampleWire: { source: number; destination: number };
 }
-const { frames, exampleWire } = Astro.props;
-const { source, destination } = exampleWire;
+const { frames } = Astro.props;
 
 // The public replay supplies the six random inputs. "controlled" is the first
 // 720 bits returned by the benchmark's circuits.evaluate for device zero.
@@ -17,7 +15,7 @@ function litSwitches(bits: string) {
     : '').join('');
 }
 const samples = frames.map(({ input, controlled, target, before, after }) => ({
-  target, before, after, read:input[source], write:controlled[destination], original:input[destination],
+  target, before, after,
   changes: Array.from(controlled).filter((bit, index) => bit !== input[index]).length
 }));
 const first = samples[0];
@@ -62,13 +60,14 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <li>
       <div class="label"><span class="model-role">AI builds</span><h4>The interface</h4></div>
       <div class="visual controller">
-        <svg class="mini-net" viewBox="0 0 178 109" role="img" aria-label="A wire can pass a bit through, copy it or send it through a NOT gate.">
+        <svg class="mini-net" viewBox="0 0 178 109" role="img" aria-label="Examples include passing a bit through, copying it and inverting it.">
          <g class="installed">
-          <path d="M1 26H177 M1 30H177 M1 34H177 M28 30C47 30 41 61 62 61H177 M28 34C48 34 38 94 62 94H177" stroke="#87a4b7" stroke-width="1" fill="none"/>
-          <path d="M1 30H177 M26 30C47 30 39 65 61 65H177M26 30C48 30 35 92 61 92H84M103 92H177" fill="none" stroke="currentColor" stroke-width="1.6"/>
-          <circle cx="26" cy="30" r="3" fill="currentColor"/>
-          <path d="M84 84L99 92L84 100Z" stroke="currentColor" stroke-width="1.5" fill="var(--shoal)"/><circle cx="102" cy="92" r="3" fill="var(--shoal)" stroke="currentColor" stroke-width="1.5"/>
-          <text x="89" y="18">Pass through</text><text x="107" y="54">Copy</text><text x="108" y="81">Invert</text>
+          <path d="M1 20H177 M1 24H177 M1 28H177 M28 24C47 24 41 50 62 50H177 M28 28C48 28 38 84 62 84H177" stroke="#87a4b7" stroke-width="1" fill="none"/>
+          <path d="M1 24H177 M26 24C47 24 39 54 61 54H177M26 24C48 24 35 82 61 82H84M103 82H177" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="26" cy="24" r="3" fill="currentColor"/>
+          <path d="M84 74L99 82L84 90Z" stroke="currentColor" stroke-width="1.5" fill="var(--shoal)"/><circle cx="102" cy="82" r="3" fill="var(--shoal)" stroke="currentColor" stroke-width="1.5"/>
+          <text x="89" y="14">Pass through</text><text x="107" y="43">Copy</text><text x="108" y="72">Invert</text>
+          <text class="more-options" x="108" y="102">…</text>
          </g>
          <g class="bypass-flow">
           <text x="89" y="43">Pass through</text>
@@ -76,8 +75,8 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
          </g>
         </svg>
       </div>
-      <p class="signal"><span data-origin>{first.read}</span><span data-gate-icon>→ NOT →</span><span data-writing>{first.write}</span></p>
-      <p class="example-source" data-wire-detail>A NOT gate flips a bit.</p>
+      <p class="installed">The AI can route bits directly or combine them with logic gates.</p>
+      <p class="bypass-flow">The inputs skip the circuit.</p>
     </li>
     <li>
       <div class="label"><span>To the brain</span><h4>Neuron activity</h4></div>
@@ -137,13 +136,15 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     target: number[];
     before: number[];
     after: number[];
-    changes: number; read: string; write: string; original: string;
+    changes: number;
   }
   const bench = document.querySelector<HTMLElement>('[data-bench]');
   if (bench) {
     const samples: Sample[] = JSON.parse(bench.dataset.samples!);
     const next = bench.querySelector<HTMLButtonElement>('[data-next-input]')!;
     const bypass = bench.querySelector<HTMLButtonElement>('[data-bypass]')!;
+    const diagram = bench.querySelector<SVGElement>('.mini-net')!;
+    const examples = diagram.getAttribute('aria-label')!;
     let index = 0;
     let bypassed = false;
 
@@ -156,11 +157,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
       bench.querySelector('[data-incoming]')!.setAttribute('href', `#sw-input-${index}`);
       bench.querySelector('[data-effective]')!.setAttribute('href', `#sw-${bypassed ? 'input' : 'controlled'}-${index}`);
       bench.querySelector('[data-changes]')!.textContent = bypassed ? 'All 720 bits pass through unchanged.' : `The circuit changes ${sample.changes} of the 720 bits.`;
-      bench.querySelector('[data-origin]')!.textContent = bypassed ? sample.original : sample.read;
-      bench.querySelector('[data-gate-icon]')!.textContent = bypassed ? '→' : '→ NOT →';
-      bench.querySelector('.mini-net')!.setAttribute('aria-label',bypassed?'All 720 inputs pass through.':'A wire can pass a bit through, copy it or send it through a NOT gate.');
-      bench.querySelector('[data-writing]')!.textContent = bypassed ? sample.original : sample.write;
-      bench.querySelector('[data-wire-detail]')!.textContent = bypassed ? 'The bit passes through unchanged.' : 'A NOT gate flips a bit.';
+      diagram.setAttribute('aria-label', bypassed ? 'All 720 inputs pass through.' : examples);
       const summary = [label, state];
       for (const key of ['after', 'before', 'target'] as const) {
         const displayKey = bypassed && key !== 'target' ? (key === 'after' ? 'before' : 'after') : key;
@@ -231,9 +228,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
   .bypass-flow,[data-bypassed] .installed{display:none}
   [data-bypassed] .controller{background:transparent;border-style:dashed}
   [data-bypassed] .bypass-flow{display:block}
-  .flow p.signal{display:flex;gap:6px;align-items:center;font:12px/1.4 var(--mono);color:var(--wave)}
-  .signal [data-origin],.signal [data-writing]{font-size:14px}
-  .example-source{margin-top:2px}
+  .mini-net .more-options{font-size:21px}
   .hidden-box {color:var(--contour);border:1px dashed currentColor;background:transparent}
   .hidden-box svg {width:78%;height:56px;max-width:125px}.hidden-box text {font:25px var(--serif)}
   .readings {flex-direction:column;gap:7px}

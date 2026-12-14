@@ -22,8 +22,6 @@ const tag = `${repo}/blob/v${board.version}`;
 const release = tag;
 const citationVersion = board.version;
 const citationUrl = `${repo}/releases/tag/v${citationVersion}`;
-// Device zero in the released teaching replay uses relabelled neuron addresses.
-const replayWire = { source: 481, destination: 378 };
 const { F, N0 } = score.conditions;
 const astra = board.models.find(m => m.id === 'gpt-6-astra')!;
 const deepseek = board.models.find(m => m.id === 'deepseek-v4-pro:0813')!;
@@ -108,10 +106,10 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     <section class="prose" aria-labelledby="task">
       <h2 id="task">What does the AI have to build?</h2>
       <p>The AI knows from the start that all 20 outputs must stay on target as the inputs change. To study the brain’s hidden wiring, it can set the 720 input neurons and 20 control bits, record the outputs and try again with one neuron flipped.</p>
-      <p>The AI chooses when to ask for the eight targets. For each copy it builds an <strong>interface</strong>, a circuit of wires and logic gates. The circuit reads the target and each new input pattern, then sets the controls and changes selected bits before they reach the brain.</p>
+      <p>The AI chooses when to ask for the eight targets. For each copy it builds a circuit called an <strong>interface</strong>. The circuit reads the target and each new input pattern, then sets the controls and changes selected bits before they reach the brain.</p>
     </section>
     <span id="experiment-intro"></span>
-    <Experiment frames={replayFrames} exampleWire={replayWire}/>
+    <Experiment frames={replayFrames}/>
     <section class="prose" aria-labelledby="parts">
       <h2 id="parts">How can the AI wire the inputs?</h2>
       <p>A wire from A to B copies A’s bit and leaves A alone. Add a wire from B to A and the bits trade places. The AI can also put a NOT gate on either wire to flip the bit on its way across.</p>
