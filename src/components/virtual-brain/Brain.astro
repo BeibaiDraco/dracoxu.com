@@ -1,0 +1,156 @@
+---
+import Plate from './Plate.astro'
+import module from '../../data/scientific-worlds/astra-module.json'
+import frames from '../../data/scientific-worlds/teaching-figure.json'
+const ids=module.ports.flat(),p=module.polarities.flat()
+const signs=ids.map((id,i)=>p[i]*(2*(+frames[4].controlled[id])-1))
+---
+<figure id="brain-figure" class="skyfig">
+ <header class="fghead"><h3>How 720 neurons form 30 modules</h3><span>Family B · Public replay</span></header>
+ <div class="panes">
+  <section><div class="slab" data-left><Plate/></div>
+   <h4>What the AI knows</h4>
+   <p>The AI can turn any of 720 numbered neurons on or off. In the main test it knows that the brain multiplies four values at a time. It has no map of the neurons.</p>
+  </section>
+  <section><div class="slab" data-right><Plate grouped/></div>
+   <h4>The hidden layout</h4>
+   <p>Each neuron belongs to one grid, called a module. Ten grids are 4 × 4, ten are 4 × 6 and ten are 4 × 8. The highlighted module contains 32 neurons.</p>
+  </section>
+  <section>
+   <div class="calculation">
+    <div class="signhead"><span>4 × 8 module</span><span>32 neurons</span></div>
+    <div class="signs" data-initial={JSON.stringify(signs)} data-ports={JSON.stringify(ids)}>
+     {signs.map((s,i)=><button type="button" class="neuron" data-index={i} aria-label={'Flip neuron '+ids[i]}><span>{s>0?'+':'−'}</span></button>)}
+     <div class="outline"></div>
+    </div>
+    <div class="formula">
+     <span>One 2 × 2 window</span>
+     <output data-prod>−1 × −1 × −1 × +1 = −1</output>
+     <div class="modsum"><span>Module sum</span><output data-modsum>16 − 16 = 0</output></div>
+    </div>
+   </div>
+   <h4>A sliding 2 × 2 window</h4>
+   <p>The module multiplies the four values inside the blue outline. It repeats this at every cell, wrapping around the edges, then adds all 32 products.</p>
+  </section>
+ </div>
+ <div class="bar">
+  <button type="button" data-arrange>Rearrange neurons</button>
+  <button type="button" data-next>Next window</button>
+  <button type="button" data-reset>Reset values</button>
+  <span role="status" data-window-info>Click a sign to flip one neuron.</span>
+ </div>
+ <figcaption>Each neuron has a fixed polarity that determines whether “on” means +1 or −1. Switching its state reverses its sign and changes all four products that include it.</figcaption>
+</figure>
+<script>
+const fig=document.querySelector<HTMLElement>('#brain-figure')!
+const get=(s:string)=>fig.querySelector<HTMLElement>(s)!
+const board=get('.signs'), seed:number[]=JSON.parse(board.dataset.initial!),ids:number[]=JSON.parse(board.dataset.ports!)
+let values=seed.slice(),origin=1
+const symbols=Array.from(fig.querySelectorAll<HTMLButtonElement>('[data-index]'))
+const square=(k:number)=>{
+ const r=Math.floor(k/8),c=k%8,b=(r+1)%4,h=(c+1)%8
+ return [k,r*8+h,b*8+c,b*8+h]
+}
+const calc=(k:number)=>square(k).reduce((p,i)=>p*values[i],1)
+const fmt=(v:number)=>v<0?'−'+Math.abs(v):'+'+v
+function show(message=''){
+ const r=Math.floor(origin/8),c=origin%8
+ const marks=square(origin),pos=values.filter((_,i)=>calc(i)>0).length
+ symbols.forEach((el,i)=>{
+  el.classList.toggle('selected',marks.includes(i))
+  el.dataset.slot=String(marks.indexOf(i))
+  el.firstElementChild!.textContent=values[i]===1?'+':'−'
+  el.title='Neuron '+ids[i]+' · '+fmt(values[i])
+  el.setAttribute('aria-label',el.title+' · Flip sign')
+ })
+ const outline=get('.outline')
+ outline.replaceChildren()
+ for (const [x,w] of (c===7?[[7,1],[0,1]]:[[c,2]]))for(const [y,h] of (r===3?[[3,1],[0,1]]:[[r,2]])){
+  const ring=document.createElement('i')
+  ring.style.cssText='left:'+x*12.5+'%;width:'+w*12.5+'%;top:'+y*25+'%;height:'+h*25+'%'
+  outline.append(ring)
+ }
+ get('[data-prod]').textContent=marks.map(k=>fmt(values[k])).join(' × ')+' = '+fmt(calc(origin))
+ get('[data-modsum]').textContent=pos+' − '+(32-pos)+' = '+String(pos*2-32).replace('-','−')
+ document.dispatchEvent(new Event('window-updated'))
+ get('[data-window-info]').textContent=message||'Neurons '+marks.map(i=>ids[i]).join(', ')+(r===3||c===7?' · wraps at the edge':'')
+}
+symbols.forEach((el,i)=>el.addEventListener('click',()=>{
+ values[i]*=-1
+ if(!square(origin).includes(i)) origin=i
+ show('Neuron '+ids[i]+' now reads '+fmt(values[i])+'. Four products changed.')
+}))
+get('[data-next]').onclick=()=>{origin=(origin+1)%32;show()}
+get('[data-reset]').onclick=()=>{values=seed.slice();origin=1;show('Original values restored.')}
+show('Click a sign to flip one neuron.')
+const source=Array.from(fig.querySelectorAll<SVGCircleElement>('[data-left] [data-id]'))
+const dest=Array.from(fig.querySelectorAll<SVGCircleElement>('[data-right] [data-id]'))
+const btn=get('[data-arrange]')
+let motion=0
+function end(){
+ cancelAnimationFrame(motion);motion=0
+ dest.forEach(t=>{t.removeAttribute('transform');t.style.opacity=''})
+ get('[data-left]').style.opacity=''
+ btn.textContent='Rearrange neurons'
+}
+btn.onclick=()=>{
+ if(motion){end();return}
+ const start=performance.now(),target=get('[data-right] svg').getBoundingClientRect(),from=get('[data-left] svg').getBoundingClientRect()
+ const dx=(from.left-target.left)*415/target.width,dy=(from.top-target.top)*437/target.height
+ const data=dest.map((t,i)=>({t,x:dx+source[i].cx.baseVal.value-t.cx.baseVal.value,y:dy+source[i].cy.baseVal.value-t.cy.baseVal.value,
+  delay:ids.includes(+t.dataset.id!)?.26:.14*(i%19)/18}))
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ btn.textContent='Finish rearranging'
+ function draw(now:number){
+  const v=(now-start)/(reduced?640:2600)
+  if(v>=1.12){end();return}
+  get('[data-left]').style.opacity=String(.12+.88*Math.max(0,(v-.88)/.24))
+  for(const {t,x,y,delay} of data){
+   const p=Math.max(0,Math.min(1,(v-delay)/.65))
+   const a=reduced?0:1-p*p*(3-2*p)
+   t.setAttribute('transform','translate('+a*x+' '+a*y+')')
+   if(reduced)t.style.opacity=String(.25+.75*p)
+  }
+  motion=requestAnimationFrame(draw)
+ }
+ motion=requestAnimationFrame(draw)
+}
+window.addEventListener('resize',()=>{if(motion)end()})
+</script>
+<style>
+.panes{display:grid;grid-template-columns:1fr 1fr .94fr;gap:5%;align-items:start}
+.panes section{min-width:0;position:relative}
+.slab{padding:1.5% 0 5%;aspect-ratio:1/1.15;position:relative}
+.slab::after{content:'→';position:absolute;left:101%;width:14%;top:44%;font:normal 3.1cqi var(--serif);text-align:center;color:var(--wave)}
+.slab[data-right]::after{color:#3585ad;top:49%}
+[data-right]{z-index:2}
+.calculation{aspect-ratio:1/1.223;display:flex;flex-direction:column;justify-content:space-between;container-type:inline-size;padding:0 1% 6%;position:relative}
+.signhead,.modsum{display:flex;align-items:baseline;justify-content:space-between}
+.signhead,.formula{font:clamp(12px,4.4cqi,15px)/1.4 var(--mono);color:var(--sea)}
+.signs{position:relative;display:grid;grid-template-columns:repeat(8,1fr);width:98%;margin:1% 0 23% auto;aspect-ratio:2;transform-origin:top left;transform:skewY(12deg);outline:1px solid #98afbc;background:#adc3cf;box-shadow:-4px 3px #9db6c4}
+.neuron{width:100%;height:100%;min-width:0;display:grid;place-items:center;border:0;background:#f8fafb;cursor:pointer;padding:0;box-shadow:inset 0 0 0 .45px #afc6d3}
+.neuron span{transform:skewY(-12deg);display:grid;place-items:center;background:#dfedf5;width:67%;aspect-ratio:1;border-radius:50%;font:5.7cqi/1 var(--mono);color:#305a73}
+.neuron.selected span{background:#8fcee8;box-shadow:0 0 0 1px #3889ae;color:#14394e}
+.neuron:is(:hover,:focus-visible) span{outline:2px solid #2d7ca5}
+.outline{position:absolute;inset:0;pointer-events:none}
+.outline :global(i){position:absolute;border:2px solid #3689ae;border-radius:14%;box-sizing:border-box}
+.formula output{display:block;font:5.95cqi/1.5 var(--mono);color:var(--contour)}
+.modsum{border-top:1px solid var(--kei);margin-top:3%;padding-top:3%}
+.panes h4{position:relative;border-top:1px solid #b9cbd4;padding:14px 0 6px;margin:0}
+.panes h4:after{content:"";position:absolute;left:0;top:-1.5px;width:46px;border-top:2.5px solid #509dbd}
+@container(max-width:56rem){
+ .panes{grid-template-columns:1fr 1fr;column-gap:9%;row-gap:24px}
+ .slab::after{width:17%;font-size:6cqi}
+ .panes section:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:9%;align-items:center}
+ .calculation{grid-row:1/3;padding-bottom:0}
+ .panes section:last-child h4{align-self:end}
+ .panes section:last-child p{align-self:start}
+ .slab[data-right]::after{display:none}
+}
+@container(max-width:36rem){
+ .panes{display:block}
+ .panes section,.panes section:last-child{display:block;max-width:390px;margin:0 auto 22px}
+ .slab::after{display:none}
+ .calculation{padding-bottom:6%}
+}
+</style>

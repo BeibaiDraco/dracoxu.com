@@ -81,7 +81,7 @@ const pairs = [0, 2].flatMap(band => Array.from({ length: width }, (_, col) => [
     <button type="button" data-randomize>New random activity</button>
     <button type="button" data-wire aria-pressed="false">Switch on Astra’s eight connections</button>
   </div>
-  <figcaption>The module enlarged in the figure above; each cell is a neuron, labeled by its number. Without the connections, the module’s total jumps with every new pattern of activity. With them, row 3 follows row 1, every square is canceled by its partner, and the total stays at zero while the other 24 neurons keep changing. Recent totals lists the totals of the last few patterns. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/evidence/discovery.json">Astra’s recovered module and wiring</a></figcaption>
+  <figcaption><slot>The module enlarged in the figure above; each cell is a neuron, labeled by its number. Without the connections, the module’s total jumps with every new pattern of activity. With them, row 3 follows row 1, every square is canceled by its partner, and the total stays at zero while the other 24 neurons keep changing. Recent totals lists the totals of the last few patterns. <a href="https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/main/evidence/discovery.json">Astra’s recovered module and wiring</a></slot></figcaption>
   <span class="assist" role="status" data-discovery-status></span>
 </figure>
 

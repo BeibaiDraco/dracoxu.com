@@ -1,0 +1,237 @@
+---
+import circuit from '../../data/scientific-worlds/teaching-circuit.json'
+import layout from '../../data/scientific-worlds/module-layout.json'
+import frames from '../../data/scientific-worlds/teaching-figure.json'
+const {gates,drives,handles}=circuit
+const replaced = new Map(drives.map(([dst,node]) => {
+  const src = node < 720 ? node : Number(gates[node-740][1])
+  return [dst, { dst, src, flip: node >= 740 }] as const
+}))
+const wirings=[...replaced.values()]
+const copies=wirings.filter(w=>!w.flip), flips=wirings.filter(w=>w.flip)
+const order=Array.from({length:720},(_,i)=>i).filter(i=>!replaced.has(i)).concat(copies.map(w=>w.dst),flips.map(w=>w.dst))
+const groups=[...layout].sort((a,b)=>a.index-b.index).map(m=>m.ids.filter(n=>replaced.has(n)).map(n=>replaced.get(n)!))
+groups.unshift(...groups.splice(groups.findIndex(g=>g.some(w=>w.dst===378)),1))
+if(gates.some(g=>g[0]!=='not') || copies.length!==129 || flips.length!==51 ||
+  handles.some((n,i)=>n!==720+i)||wirings.some(w=>replaced.has(w.src)) ||new Set(wirings.map(w=>w.src)).size!==180 ||
+  groups.flat().length!==180 || frames.some(f=>order.some(i=>{
+   const w=replaced.get(i);return w?(Number(f.input[w.src])^Number(w.flip))!==Number(f.controlled[i]):f.controlled[i]!==f.input[i]
+  }))) throw new Error('Circuit diagram does not match the released replay')
+const f=frames[0]
+// Draw the two layers in the same order. Parallel traces are bundled by function.
+const boardX=[14,878],boardY=8
+const position=(k:number)=>[9+k%20*9,8+Math.floor(k/20)*8]
+const ribbon=(a:number,b:number,y:number,h:number,rows:number,dy:number)=>{
+ return Array.from({length:rows},(_,i)=>{
+  const t=(i/(rows-1)-.5),v=y+h*t,from=a+t*dy,to=b+t*dy
+  return 'M201 '+from.toFixed(1)+' C298 '+from.toFixed(1)+' 298 '+v.toFixed(1)+' 389 '+v.toFixed(1)+' H691 C784 '+v.toFixed(1)+' 784 '+to.toFixed(1)+' 878 '+to.toFixed(1)
+ }).join('')
+}
+const bands=[
+ {label:'540 pass through',name:'pass',a:117,b:94,y:71,h:61,rows:24,dy:127},
+ {label:'129 copy another input',name:'copy',a:221,b:260,y:176,h:40,rows:14,dy:36},
+ {label:'51 invert another input',name:'neg',a:250,b:300,y:269,h:32,rows:10,dy:16}
+]
+const display=frames.map(({input,controlled})=>({input,controlled}))
+---
+<div class="network" data-map data-order={JSON.stringify(order)} data-groups={JSON.stringify(groups)} data-patterns={JSON.stringify(display)}>
+ <div class="headings">
+  <h4>What the circuit reads</h4>
+  <h4>What the AI builds</h4>
+  <h4>What the brain receives</h4>
+ </div>
+ <svg class="main-map" viewBox="0 0 1080 424" role="img" aria-label="The interface carries 540 inputs straight through. Some of those inputs also feed 129 copies and 51 NOT gates to set the other 180 neurons. A separate bundle connects 20 targets to 20 controls.">
+   <defs>
+    <marker id="net-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8L2 4Z" fill="#163e57"/></marker>
+   </defs>
+   {bands.map(({label,name,a,b,y,h,rows,dy})=><g class={name}>
+     <path d={ribbon(a,b,y,h,rows,dy)} fill="none" stroke={name==='pass'?'#9db4c4':'#7196af'} stroke-width={name==='pass'?.95:1.1}/>
+     <text class="band-title" x="540" y={y-h/2-12} text-anchor="middle">{label}</text>
+   </g>)}
+   {boardX.map((x,i)=><g transform={'matrix(1 .145 0 1 '+x+' '+boardY+')'}>
+     <path d="M-7 5L0 0V296H188L181 301H-7Z" fill="#a7bbc6" stroke="#8fa7b4"/>
+     <rect width="188" height="296" stroke="#7f9fb0" fill="#f7fafb"/>
+     <rect y="220" width="188" height="76" fill={i?'#d7e3ec':'#ecf0f3'}/>
+     <path d="M0 220H188" stroke="#7f9fb0"/>
+     {order.map((id,k)=>{const [u,v]=position(k);return <circle cx={u} cy={v} r="2.9" data-pin={id} data-side={i} fill={(i?f.controlled:f.input)[id]==='1'?'#406781':'#cbd8df'}/>})}
+   </g>)}
+   <g class="static-labels">
+    <text x="106" y="359">720 incoming bits</text><text x="972" y="359">720 neuron inputs</text>
+    <text x="106" y="419">20 target bits</text><text x="972" y="419">20 control bits</text>
+   </g>
+   <g data-trace-lines fill="none" stroke-linecap="round">
+    {[0,1].map(i=><g>
+     <path data-halo={i} stroke="#f5f8fa" stroke-width="6.5"/>
+     <path data-route={i} stroke="#163e57" stroke-width="2.65" marker-end="url(#net-arr)"/>
+    </g>)}
+    <g data-branch><circle cx="0" cy="0" r="5" fill="#163e57"/></g>
+    {[0,1,2].map(i=><g data-mark={i}><circle r="8.2" stroke="#f6fafc" stroke-width="4"/><circle r="7.1" stroke="#163e57" stroke-width="2.75"/><circle data-core r="4.2" fill="#163e57"/></g>)}
+    <g data-not-symbol transform="translate(540 269)" stroke="#163e57" fill="#f7f9fa" stroke-width="2.6">
+     <path d="M-18 -17V17L12 0Z"/><circle cx="16" cy="0" r="4.5"/>
+    </g>
+   </g>
+   <g class="wire-tag">{[0,1,2].map(i=><g data-tag={i}>
+    <rect x="-38" y="-13" width="76" height="26" fill="#f4f8fa" stroke="#68879e"/>
+    <text y="5" text-anchor="middle"></text>
+   </g>)}</g>
+   <path d={ribbon(384,384,384,12,5,12)} fill="none" stroke="#7792a5" stroke-width="1.1"/>
+   <path d="M204 384H870" fill="none" stroke="#254d67" stroke-width="1.8" marker-end="url(#net-arr)"/>
+   {boardX.map(x=>f.target.map((n,i)=><rect x={x+9.5*i} y="380" width="7.2" height="8" fill={n?'#365c75':'#c7d5df'} stroke="#718fa2" stroke-width=".6"/>))}
+   <text x="540" y="369" text-anchor="middle" class="band-title">20 targets → 20 controls</text>
+ </svg>
+ <div class="mobile-key"><div>720 incoming bits</div><span>→</span><div>720 neuron inputs</div></div>
+ <div class="readback">
+  <div class="trace">
+   <h4 data-example>Follow input 481</h4>
+   <p data-explanation aria-live="polite">The circuit passes 481 through and sends a second copy through a NOT gate to 378.</p>
+   <div class="tools">
+    <button type="button" data-another>Try another input</button>
+    <span data-frame>Input 1 of 6</span>
+   </div>
+  </div>
+  <div class="zoom">
+   <div class="zoom-head">
+    <label for="wiring-group">Explore the 180 connections</label>
+    <select id="wiring-group" aria-label="Choose a group of connections">
+     {groups.map((group,j)=><option value={j}>Group {j+1} of 30</option>)}
+    </select>
+   </div>
+   <div class="zoombody">
+    <div class="keys"><span>Read</span><span>Set</span></div>
+    <div data-links role="group" aria-label="Trace a connection on the circuit diagram"></div>
+   </div>
+   <div class="hint">Select a wire to follow it through the circuit.</div>
+  </div>
+ </div>
+</div>
+<script>
+type Link={src:number,dst:number,flip:boolean}
+const map=document.querySelector<HTMLElement>('[data-map]')!
+const query=<T extends Element=HTMLElement>(selector:string)=>map.querySelector<T>(selector)!
+const groups:Link[][]=JSON.parse(map.dataset.groups!)
+const patterns:{input:string,controlled:string}[]=JSON.parse(map.dataset.patterns!)
+const order:number[]=JSON.parse(map.dataset.order!)
+const places=new Map(order.map((id,k)=>[id,k]))
+const links=query('[data-links]')
+const pins=Array.from(map.querySelectorAll<SVGCircleElement>('[data-pin]'))
+const position=(id:number,side:number)=>{
+ const k=places.get(id)!,x=9+k%20*9
+ return [(side?878:14)+x,16+Math.floor(k/20)*8+.145*x]
+}
+const move=(sel:string,x:number,y:number)=>query(sel).setAttribute('transform','translate('+x+' '+y+')')
+let group=0,selected=1,num=0
+function draw(){
+ const f=patterns[num]
+ const {src,dst,flip}=groups[group][selected]
+ const on=f.input[src],next=f.controlled[dst],was=f.input[dst]
+ const [x,y]=position(src,0),[rx,ry]=position(src,1),[ex,ey]=position(dst,1)
+ const y2=flip?269:176
+ const branchX=253,branchY=166
+ const join='M'+x+' '+y+' C'+(x+(204-x)*.7)+' '+y+' 216 '+branchY+' '+branchX+' '+branchY
+ const tracks=[
+  join+' C310 166 320 71 394 71 H690 C815 71 819 '+ry+' '+(rx-9)+' '+ry,
+  'M253 166 C338 166 306 '+y2+' 397 '+y2+' H690 C797 '+y2+' 790 '+ey+' '+(ex-9)+' '+ey]
+ tracks.forEach((d,i)=>{for(const key of ['route','halo'])query('[data-'+key+'="'+i+'"]').setAttribute('d',d)})
+ move('[data-branch]',branchX,branchY)
+ query<SVGElement>('[data-not-symbol]').style.opacity=flip?'1':'.57'
+ ;[[x,y],[rx,ry],[ex,ey]].forEach(([x,y],i)=>{
+  const mark='[data-mark="'+i+'"]'
+  move(mark,x,y)
+  query(mark+' [data-core]').setAttribute('fill',(i===2?next:on)==='1'?'#163e57':'#f7fafb')
+ })
+ ;[[253,143,src,on],[696,71,src,on],[696,y2,dst,next]].forEach(([x,y,n,v],i)=>{
+  move('[data-tag="'+i+'"]',Number(x),Number(y))
+  query('[data-tag="'+i+'"] text').textContent=n+' = '+v
+ })
+ query('[data-example]').textContent='Follow input '+src
+ query('[data-explanation]').textContent='One branch carries '+on+' straight to neuron '+src+'. '+(flip?'The other runs through a NOT gate, sending ':'The other copies the same ')+next+' to neuron '+dst+'. '+(was===next?'Neuron '+dst+' already had that value.':'This changes '+dst+' from '+was+' to '+next+'.')
+ query('[data-frame]').textContent='Input '+(num+1)+' of '+patterns.length
+ links.querySelectorAll('button').forEach((b,i)=>{
+  const w=groups[group][i]
+  b.setAttribute('aria-pressed',String(i===selected))
+  b.setAttribute('aria-label','Read '+w.src+' ('+f.input[w.src]+'), '+(w.flip?'invert':'copy')+' to '+w.dst+' ('+f.controlled[w.dst]+')')
+ })
+}
+function connect(){
+ links.replaceChildren()
+ groups[group].forEach(({src,dst,flip},i)=>{
+  const btn=document.createElement('button')
+  btn.type='button'
+  btn.innerHTML='<span>'+src+'</span><svg viewBox="0 0 36 44" aria-hidden="true">'+(flip?'<path d="M18 0V10M7 10H29L18 27Z M18 33V44"/><circle cx="18" cy="30" r="3"/>':'<path d="M18 0V44M13 20L18 25L23 20"/>')+'</svg><small>'+(flip?'NOT':'Copy')+'</small><span>'+dst+'</span>'
+  btn.onclick=()=>{selected=i;draw()}
+  links.appendChild(btn)
+ })
+ draw()
+}
+function setFrame(i:number){
+ num=i
+ const f=patterns[i]
+ for(const p of pins){
+  const value=(p.dataset.side==='1'?f.controlled:f.input)[Number(p.dataset.pin)]
+  p.setAttribute('fill',value==='1'?'#406781':'#cbd8df')
+ }
+ draw()
+}
+query<HTMLSelectElement>('#wiring-group').onchange=e=>{group=Number((e.target as HTMLSelectElement).value);selected=0;connect()}
+query('[data-another]').onclick=()=>{
+ const bypass=document.querySelector<HTMLButtonElement>('[data-bypass]')!
+ if(bypass.getAttribute('aria-pressed')==='true')bypass.click()
+ document.querySelector<HTMLButtonElement>('[data-next-input]')!.click()
+}
+document.querySelector('[data-return-map]')?.addEventListener('click',()=>{
+ query<HTMLSelectElement>('#wiring-group').value='0'
+ group=0
+ selected=1
+ connect()
+})
+document.addEventListener('brain:frame',e=>setFrame((e as CustomEvent<number>).detail))
+connect()
+</script>
+<style>
+.headings{display:grid;grid-template-columns:1fr 1.65fr 1fr;align-items:baseline;margin:0 0 13px}
+.headings h4:nth-child(2){text-align:center}
+.headings h4:last-child{text-align:right}
+.main-map{width:100%;display:block;overflow:visible}
+.band-title{font:20px var(--serif);fill:var(--sumi)}
+.static-labels{font:15px var(--mono);fill:var(--contour);text-anchor:middle}
+.wire-tag{font:14px var(--mono);fill:var(--sumi)}
+.mobile-key{display:none}
+.readback{display:grid;grid-template-columns:.8fr 1.25fr;gap:5.5%;align-items:center;border-top:1px solid var(--kei);margin-top:16px;padding-top:15px}
+.trace p{margin:10px 0}
+.tools,.zoom-head,.keys,.hint{display:flex;align-items:center;gap:12px;font:13px/1.4 var(--mono);color:var(--sea)}
+.tools button,select{background:transparent;cursor:pointer;font:13px/1.3 var(--mono);color:var(--wave);border:1px solid #839eaf;padding:8px}
+.tools button:hover,select:hover{background:#dae5ec}
+.zoom-head{justify-content:space-between}
+.zoombody{display:flex;align-items:stretch;margin:9px 0 6px;gap:7px}
+.keys{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:6px 0;gap:0}
+
+[data-links]{display:flex;align-items:stretch;flex:1;gap:2px}
+[data-links] :global(button){display:flex;flex-direction:column;align-items:center;gap:2px;font:14px/1.3 var(--mono);padding:5px 1px;flex:1;min-width:0;border:1px solid transparent;background:transparent;color:var(--contour);cursor:pointer}
+[data-links] :global(svg){display:block;stroke:currentColor;stroke-width:1.5;fill:none;width:32px;height:38px}
+[data-links] :global(small){font:11px/1.25 var(--mono);color:var(--wave)}
+[data-links] :global(button:hover),[data-links] :global(button[aria-pressed=true]){background:#dce6ed;border-color:#6c94ad}
+.hint{font-size:12px}
+@container(max-width:810px){
+ .readback{grid-template-columns:1fr;gap:18px}
+ .trace p{max-width:550px}
+ .headings h4{font-size:18px}
+ .headings{grid-template-columns:1fr 1fr 1fr;gap:6px}
+ .band-title{font-size:23px}
+ .static-labels{font-size:18px}
+}
+@container(max-width:590px){
+ .headings{display:none}
+ .wire-tag,.static-labels{display:none}
+ .band-title{font:38px var(--serif)}
+ .main-map{margin:12px 0 0}
+ .mobile-key{display:flex;justify-content:space-between;color:var(--sea);font:11px var(--mono);margin-top:3px}
+ .tools,.zoom-head,.keys,.hint{font-size:11px}
+ .tools button,select{font-size:11px;padding:8px 4px}
+ .zoombody{gap:3px}
+ [data-links]{gap:0}
+ [data-links] :global(button){font-size:12px;padding:4px 0}
+ [data-links] :global(svg){height:30px;width:22px}
+ [data-links] :global(small){font-size:10px}
+ .keys{font-size:10px}
+}
+</style>

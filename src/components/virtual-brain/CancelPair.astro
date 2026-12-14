@@ -1,0 +1,87 @@
+---
+import module from '../../data/scientific-worlds/astra-module.json'
+import frames from '../../data/scientific-worlds/teaching-figure.json'
+// Two vertically adjacent windows in columns 2–3 of the published 4 × 8 module.
+const addresses=[1,2,9,10,17,18]
+const ids=addresses.map(i=>module.ports.flat()[i])
+const signs=addresses.map((i,j)=>module.polarities.flat()[i]*(2*Number(frames[4].controlled[ids[j]])-1))
+const signed=(v:number)=>v>0?'+'+v:v<0?'−'+(-v):'0'
+const square=(i:number)=>signs.slice(i,i+4).reduce((p,n)=>p*n,1)
+---
+<figure class="skyfig" id="pair-cancel" aria-labelledby="pair-title" data-signs={JSON.stringify(signs)}>
+ <header class="fghead"><h3 id="pair-title">Two squares that share a row</h3><span>Public replay · Input 5 · Columns 2 and 3</span></header>
+ <div class="comparison">
+  {[0,2].map((start,index)=><section>
+   <h4>{index?'Lower square':'Upper square'}</h4>
+   <div class="window">
+    {[start,start+2].map(r=><div class:list={['pair-row',r===2&&'both']}>
+     <span>Row {1+r/2}</span>
+     {[r,r+1].map(j=><div class="cell"><span>{ids[j]}</span><b data-spot={j}>{signed(signs[j])}</b></div>)}
+    </div>)}
+   </div>
+   <div class="result">Product <b data-pair-product={index}>{signed(square(start))}</b></div>
+  </section>)}
+  <section class="calculation">
+   <h4>Sum of the two products</h4>
+   <output data-pair-sum aria-live="polite">−1 + 1 = 0</output>
+   <p data-pair-why>Both squares use the shaded row. Compare 481 with 378 and 572 with 233. Only the first pair has opposite signs.</p>
+  </section>
+ </div>
+ <div class="bar">
+  <button type="button" data-pair-flip="2">Flip 258 in both squares</button>
+  <button type="button" data-pair-flip="0">Flip 481</button>
+  <button type="button" data-pair-gate>Replace NOT with a copy</button>
+  <button type="button" data-pair-reset>Reset</button>
+ </div>
+</figure>
+<script>
+ const pair=document.querySelector<HTMLElement>('#pair-cancel')!
+ const initial=JSON.parse(pair.dataset.signs!) as number[]
+ let values=initial.slice(),invert=true
+ const print=(v:number)=>v>0?'+'+v:v<0?'−'+(-v):'0'
+ const gate=pair.querySelector<HTMLButtonElement>('[data-pair-gate]')!
+ function paintPair(){
+  values[4]=invert?-values[0]:values[0]
+  pair.querySelectorAll<HTMLElement>('[data-spot]').forEach(e=>e.textContent=print(values[Number(e.dataset.spot)]))
+  const [a,b]=[0,2].map(i=>values.slice(i,i+4).reduce((p,n)=>p*n,1))
+  pair.querySelectorAll<HTMLElement>('[data-pair-product]').forEach((e,k)=>e.textContent=print([a,b][k]))
+  pair.querySelector('[data-pair-sum]')!.textContent=print(a)+(b>0?' + 1':' − 1')+' = '+print(a+b)
+  pair.querySelector('[data-pair-why]')!.textContent=invert?
+   'Both squares use the shaded row. Compare 481 with 378 and 572 with 233. Only the first pair has opposite signs.':
+   'Now 378 copies 481. Both squares contain the same four signs, so the products add instead of canceling.'
+  gate.textContent=invert?'Replace NOT with a copy':'Restore the NOT gate'
+ }
+ pair.querySelectorAll<HTMLButtonElement>('[data-pair-flip]').forEach(btn=>btn.onclick=()=>{
+  values[Number(btn.dataset.pairFlip)]*=-1
+  paintPair()
+ })
+ gate.onclick=()=>{invert=!invert;paintPair()}
+ pair.querySelector<HTMLButtonElement>('[data-pair-reset]')!.onclick=()=>{values=initial.slice();invert=true;paintPair()}
+</script>
+<style>
+ #pair-cancel{max-width:920px}
+ .comparison{display:grid;grid-template-columns:1fr 1fr 1.15fr;align-items:center;gap:16px;padding-block:5px 12px}
+ .comparison section{text-align:center;min-width:0}
+ .window{width:min(100%,235px);margin:14px auto 10px}
+ .pair-row{display:grid;grid-template-columns:1.1fr 2fr 2fr;align-items:center;gap:2px;margin-top:2px;font:12px/1.35 var(--mono);color:var(--sea)}
+ .pair-row>span{text-align:left}
+ .cell{display:flex;align-items:center;justify-content:space-evenly;border:1px solid var(--kei);min-height:54px;gap:2px}
+ .both .cell{background:color-mix(in srgb,var(--wave) 13%,var(--paper));border-color:color-mix(in srgb,var(--wave) 29%,var(--paper))}
+ .cell b,.result b{font:500 21px/1.2 var(--mono);color:var(--sumi)}
+ .result{font:14px/1.4 var(--mono);color:var(--sea);display:flex;align-items:center;gap:14px;justify-content:center}
+ .comparison .calculation{text-align:left;border-left:1px solid var(--kei);padding-left:26px}
+ .calculation output{display:block;font:400 clamp(25px,3.65cqi,34px)/1.4 var(--mono);margin:13px 0;color:var(--sumi)}
+ @container(max-width:760px){
+  .comparison{grid-template-columns:1fr 1fr;gap:12px}
+  .comparison .calculation{grid-column:1/-1;border-left:none;border-top:1px solid var(--kei);padding:12px 0 0}
+  .calculation output{margin:6px 0}
+ }
+ @container(max-width:480px){
+  .comparison{gap:10px}
+  .cell{flex-direction:column;gap:0}
+  .pair-row{font-size:11px;grid-template-columns:1fr 1fr}
+  .pair-row>span{display:none}
+  .cell b,.result b{font-size:18px}
+  .result{gap:6px;font-size:13px}
+ }
+</style>

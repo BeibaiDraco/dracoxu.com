@@ -1,0 +1,20 @@
+---
+import layout from '../../data/scientific-worlds/module-layout.json';
+const {grouped=false,mini=false} = Astro.props
+const colors=['#a5c4d3','#688aa3','#c7d8e2','#87a7ba','#408fb5']
+const dots=layout.flatMap(({ids,width,x,y,color})=>ids.map((id,i)=>{
+ const u=grouped?8+x*12.7+1.9+(i%width+.5)*(width*12.7-3.8)/width:8+12.7*(id%30+.5)
+ const v=grouped?8+y*13.5+1.9+(Math.floor(i/width)+.5)*(54-3.8)/4:8+13.5*(Math.floor(id/30)+.5)
+ return {u,v:v+u*.213,id,color}
+}))
+---
+<svg viewBox="-11 -4 415 437" class="brainmap" role="img" aria-label={grouped?'Thirty modules containing the same 720 neurons, arranged in grids of 16, 24 or 32.':'All 720 neurons in numerical order. Shading indicates hidden membership to the reader.'}>
+ <path d="M-8 5L0 0V340L-8 345Z" fill="#9cb6c6" stroke="#829bae"/>
+ <path d="M-8 345L0 340 397 424.56 389 429.56Z" fill="#adc4d2" stroke="#829bae"/>
+ <g transform="matrix(1 .213 0 1 0 0)">
+ <rect width="397" height="340" fill="#f6f9fa" stroke="#88a4b6" stroke-width="1.2"/>
+ {grouped&&layout.map(m=><rect x={9.9+m.x*12.7} y={9.9+m.y*13.5} width={12.7*m.width-3.8} height="50.2" fill={m.color===4?'#dff1f7':'#f2f7fa'} stroke={m.color===4?'#3498c0':'#b5cedb'} stroke-width={m.color===4?2.2:1}/>)}
+ </g>
+ {dots.map(({u,v,id,color})=><circle cx={u.toFixed(2)} cy={v.toFixed(2)} r={grouped?4.35:4.72} fill={colors[color]} data-id={mini?undefined:id}/>)}
+</svg>
+<style>.brainmap{display:block;width:100%;height:auto;overflow:visible}</style>

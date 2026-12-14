@@ -1,0 +1,98 @@
+---
+/* Each pair lists where the new A and B come from. An incoming bit may feed both. */
+const patterns=[
+  {name:'Pass through',lines:['A','B'],caption:'Both keep their bits.'},
+  {name:'Invert A',lines:['!A','B'],caption:'Only A flips.'},
+  {name:'Copy A to B',lines:['A','A'],caption:'Both get A’s bit.'},
+  {name:'Copy and invert',lines:['A','!A'],caption:'B gets the opposite of A’s bit.'},
+  {name:'Swap',lines:['B','A'],caption:'A and B trade bits.'},
+  {name:'Swap and invert',lines:['B','!A'],caption:'A gets B’s bit. B gets the opposite of A’s.'}
+]
+const {bits}=Astro.props as {bits:number[]}
+const initial=(value:string)=>bits[value.endsWith('A')?0:1]^Number(value.startsWith('!'))
+---
+<div class="routes">
+ <header class="fghead">
+  <h3 id="routes-title">Six ways to wire two neurons</h3>
+  <div class="incoming" role="group" aria-label="Set the incoming bits for all six examples">
+   <span>Change an input</span>
+   {['A','B'].map((letter,i)=><button type="button" data-toggle-bit={i} aria-label={'Input '+letter} aria-pressed={String(Boolean(bits[i]))}>{letter}<b>{bits[i]}</b></button>)}
+  </div>
+ </header>
+ <div class="examples">
+  {patterns.map(({name,lines,caption})=>{
+    const cross=lines[0]==='B'
+    const fork=!cross&&lines[1].endsWith('A')
+    const invert=lines.findIndex(line=>line.startsWith('!'))
+    const top=cross?'M37 62H50C72 62 72 18 96 18H127':'M37 18H127'
+    const bottom=cross?'M37 18H50C72 18 72 62 96 62H127':fork?'M50 18C64 18 62 62 89 62H127':'M37 62H127'
+    return <section class="example" data-example-routes={lines.join(',')}>
+     <h4>{name}</h4>
+     <svg viewBox="0 0 168 80" role="img" aria-label={name}>
+      <g class="lines">
+       <path d={top} class:list={[!cross&&invert!==0&&'direct']}/>
+       {cross&&<path d={bottom} class="break"/>}
+       <path d={bottom} class:list={[!fork&&!cross&&'direct']}/>
+       {fork&&<circle cx="50" cy="18" r="3.3" fill="currentColor" stroke="none"/>}
+       {invert>=0&&<g transform={'translate('+(invert===0?'72 18':'91 62')+')'}>
+        <path d="M0 -10V10L17 0Z"/><circle cx="20" cy="0" r="3"/>
+       </g>}
+       {[18,62].map((y,i)=><path d={'M121 '+(y-4)+'l6 4 -6 4'} class:list={[(i===0?!cross&&invert!==0:!cross&&!fork)&&'direct']}/>)}
+      </g>
+      {[0,1].map(side=>[0,1].map(i=>{
+       const bit=side?initial(lines[i]):bits[i]
+       return <g transform={'translate('+(side?141:26)+' '+(i?62:18)+')'} data-terminal={side*2+i} class:list={['terminal',!side&&i===1&&fork&&'unused']} data-value={bit}>
+        <text x={side?21:-21} y="4.5" class="port">{i?'B':'A'}</text>
+        <rect x="-11.5" y="-12" width="23" height="24" rx="1.5"/>
+        <text y="5" class="value">{bit}</text>
+       </g>
+      }))}
+     </svg>
+     <p>{caption}</p>
+    </section>
+  })}
+ </div>
+ <div class="spoken" role="status" data-wiring-announce></div>
+</div>
+<style>
+ .routes .fghead{align-items:center;margin-bottom:18px}
+ .incoming{display:flex;align-items:center;gap:8px}
+ .incoming span{margin-right:4px}
+ .incoming button{font:14px var(--mono);cursor:pointer;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid #8da7b9;color:var(--sumi);padding:5px 7px 5px 10px}
+ .incoming button:hover{border-color:var(--wave)}
+ .incoming b{display:grid;place-items:center;width:24px;height:24px;font:15px var(--mono);box-sizing:border-box;border:1px solid #6e8c9f;color:var(--contour);background:#f9fbfc}
+ .incoming button[aria-pressed=true] b{background:#315c78;color:white;border-color:#315c78}
+ .examples{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0}
+ .example{padding:4px 10px 6px;text-align:center;min-width:0}
+ .example:not(:first-child){border-left:1px solid var(--kei)}
+ .examples .example h4{font:500 clamp(17px,1.89cqi,21px)/1.15 var(--serif);letter-spacing:-.025em}
+ .example svg{display:block;width:100%;max-width:189px;overflow:visible;margin:12px auto}
+ .examples .example p{font:16px/1.25 var(--serif);color:var(--contour);text-wrap:balance}
+ .lines{fill:none;stroke:currentColor;color:#215980;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+ .lines .direct{stroke:#69879c;stroke-width:1.6}
+ .lines .break{stroke:var(--paper);stroke-width:8}
+ .lines g{fill:var(--paper);stroke-width:1.8}
+ .terminal text{font:14px var(--mono);text-anchor:middle;fill:var(--sumi)}
+ .terminal rect{fill:#f9fbfc;stroke:#61839b}
+ .terminal .value{font-size:16px}
+ .terminal[data-value="1"] rect{fill:#315c78;stroke:#315c78}
+ .terminal[data-value="1"] .value{fill:white}
+ .unused{opacity:.68}
+ .spoken{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ @container(max-width:61rem){
+  .examples{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+  .examples .example:nth-child(4){border-left:0}
+  .examples .example h4{font-size:20px}
+ }
+ @container(max-width:36rem){
+  .examples{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .examples .example:nth-child(4){border-left:1px solid var(--kei)}
+  .examples .example:nth-child(odd){border-left:0}
+  .examples .example h4{font-size:clamp(16px,5.2cqi,19px)}
+  .examples .example p{font-size:15px}
+  .example{padding-inline:5px}
+  .example svg{margin:9px auto}
+  .routes .fghead{gap:12px}
+  .incoming button{min-height:40px}
+ }
+</style>

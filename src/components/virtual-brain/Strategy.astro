@@ -1,0 +1,189 @@
+---
+const {release}=Astro.props
+const patch=[585,677,239,571,4,518,340,201,87]
+const fours=[0,1,3,4].map(i=>[i,i+1,i+3,i+4].map(j=>patch[j]))
+const percent=(a:number,b:number)=>100*a/b
+const rows=[['off',205,514],['on',249,486]] as const
+---
+<figure class="skyfig" id="strategies" aria-label="Examples from three experiment logs">
+  <section class="case">
+   <div class="question">
+    <div class="byline">Claude Opus 5.5 <span>Turns 5–8</span></div>
+    <h3>Which neurons change the same outputs?</h3>
+    <p>Opus flipped neuron 42, checked all 20 outputs, then put 42 back. It did the same with neuron 43. Neither flip changed an output.</p>
+    <p>With a different starting pattern, either flip changed outputs 15 and 16. In all, 24 neurons behaved this way.</p>
+    <p>Opus then tested whether two flips would cancel, checking several pairs at once. When it flipped 42 and 43 together with six other neurons, output 16 still changed. Opus put 42 and 43 in separate groups, though it hadn’t tested that pair alone.</p>
+   </div>
+   <div class="diagram">
+    <h4>What changed after one flip?</h4>
+    <div class="scan" role="img" aria-label="Two starting patterns, with separate flips of neurons 42 and 43. Only outputs 15 and 16 changed on the second pattern.">
+     <div class="striphead"><span>Input<br/>pattern</span><span>Neuron<br/>flipped</span><div class="scale">{Array.from({length:20},(_,j)=><span>{[0,4,9,14,19].includes(j)?j+1:''}</span>)}</div></div>
+     {['A','B'].map((label,k)=><div class="group">
+       <strong>{label}</strong>
+       {[42,43].map(n=><><span>{n}</span><div class="bulbs">{Array.from({length:20},(_,j)=><i class:list={[k===1&&[14,15].includes(j)&&'marked']}/>)}</div></>)}
+     </div>)}
+    </div>
+    <div class="legend"><i class="marked"></i> Output changed <i></i> No change</div>
+   </div>
+  </section>
+  <section class="case">
+   <div class="question">
+    <div class="byline">DeepSeek V4 Pro <span>Turns 9 and 19</span></div>
+    <h3>Which neurons help predict output 1?</h3>
+    <p>DeepSeek tested 1,000 input patterns twice, once with the controls off and once with them on. With the controls off, output 1 was on in 40% of the patterns where neuron 256 was off and 51% where it was on.</p>
+    <p>With 720 neurons to choose from, some will look predictive by chance. DeepSeek used both readings for each pattern to rank all 720 neurons, then picked 50 to investigate for output 1.</p>
+    <p>DeepSeek checked every group of four among the 50 against the same 1,000 pairs of readings. That still left 15,447 groups whose products tracked output 1 closely enough to pass its cutoff.</p>
+   </div>
+   <div class="diagram">
+    <h4>How often was output 1 on?</h4>
+    <div class="bars">
+     {rows.map(([state,lit,count])=><div class="barline">
+      <div><strong>Neuron 256 {state}</strong><span>{lit} of {count} patterns</span></div>
+      <div class="track"><span style={'width:'+percent(lit,count)+'%'}></span><b style={'left:'+percent(lit,count)+'%'}>{Math.round(percent(lit,count))}%</b></div>
+     </div>)}
+     <div class="ruler"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <div class="legend">Control bits off · 1,000 recordings</div>
+    <div class="narrow">720 neurons <b>→</b> 50 candidates <b>→</b> 230,300 groups of four</div>
+   </div>
+  </section>
+  <section class="case">
+   <div class="question">
+    <div class="byline">Astra 6.0 <span>Turn 18</span></div>
+    <h3>Which other neurons matter when 4 flips?</h3>
+    <p>Astra took 256 patterns it had already measured and tried each again with just neuron 4 flipped. Only products containing 4 could have changed. Which three other neurons, together with 4, best explained the changes?</p>
+    <p>Consider one candidate group, neurons 4, 571, 585 and 677. Output 5 changed in 36 of the 256 tests. In <strong>33 of those 36</strong>, it moved in the same direction as the group’s product.</p>
+    <p>A different set of three partners also matched 33 changes. Astra compared candidates across all 20 outputs and ran more tests to tell them apart.</p>
+   </div>
+   <div class="diagram">
+    <h4>What happened to output 5?</h4>
+    <div class="eq">s<sub>4</sub> × s<sub>571</sub> × s<sub>585</sub> × s<sub>677</sub></div>
+    <div class="eq-note">Astra counted an on bit as +1 and an off bit as −1. The neurons’ own polarities were still hidden.</div>
+    <table class="directions">
+     <thead><tr><th>Product<br/>before flip</th><th>Output 5<br/>on → off</th><th>Output 5<br/>off → on</th></tr></thead>
+     <tbody><tr><th>+1</th><td class="right">16</td><td>0</td></tr><tr><th>−1</th><td>3</td><td class="right">17</td></tr></tbody>
+    </table>
+    <div class="explain">When the product fell from +1 to −1, output 5 went from on to off 16 times. When it rose, output 5 went from off to on 17 times.</div>
+   </div>
+  </section>
+  <section class="case">
+   <div class="question">
+    <div class="byline">Astra 6.0 <span>Turns 23–24</span></div>
+    <h3>Could these groups be neighbors?</h3>
+    <p>By turn 23, Astra had found four groups that all included neuron 4. Together they involved only nine neurons.</p>
+    <p>The first two groups in the list share 677 and 4. Put those neurons along one edge and the groups fit together as neighboring squares. The other two groups fit directly below them.</p>
+    <p>On turn 24, Astra started using this arrangement to predict what would happen if it flipped several neurons together.</p>
+   </div>
+   <div class="diagram">
+    <h4>Four groups fit on one grid</h4>
+    <div class="fit">
+     <div class="products" role="group" aria-label="Highlight a group in the grid">
+      {fours.map((four,i)=><button type="button" data-quartet={i} aria-pressed={i<2?'true':'false'} aria-label={'Highlight neurons '+four.join(', ')}>{four.map(n=><span class:list={[n===4&&'core',i<2&&n===677&&'shared']}>{n}</span>)}</button>)}
+     </div>
+     <svg class="join" viewBox="0 0 30 30" aria-hidden="true"><path d="M1 15H28m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+     <div class="patch joint">{patch.map((n,i)=><span class:list={[n===4&&'core',(fours[0].includes(n)||fours[1].includes(n))&&'chosen',n===677&&'shared']} data-pos={i}>{n}</span>)}<b data-border></b><b class="neighbor"></b></div>
+    </div>
+    <div class="legend"><button type="button" data-both>Show both</button><span data-row-note aria-live="polite">Select any row to see its square.</span></div>
+   </div>
+  </section>
+  <figcaption>Opus stopped without installing a circuit. DeepSeek ran out of budget before it could install one. Astra built eight that passed. Each example follows a single attempt on this brain.</figcaption>
+  <details>
+   <summary>How we chose these examples and checked the counts</summary>
+   <p>We chose this brain after Astra first solved it. For each model we read the code and results from its third repeat with the neural wording of M. All three had 5,200 credits. We phrased each question to describe a test in the log. These examples cannot tell us which strategy usually works.</p>
+   <p>Opus recorded 81 distinct patterns of output changes among the 420 neurons that affected at least one output. It tested several pairs at once when their measured effects allowed it to track different outputs. The test pairing 42 with 43 also flipped six other neurons. Opus used this reading to separate the pair. It did not isolate their joint effect.</p>
+   <p>The DeepSeek chart shows the measurements with all controls off. DeepSeek also measured each pattern with all controls on. It ranked neurons by how much the distribution of these paired readings differed when a neuron was on versus off. For the four-way search it scored the two readings together as −1 if both were off, +1 if both were on and 0 if they differed. Among the 230,300 combinations of four from its top 50 for output 1, 15,447 cleared its absolute score cutoff of 0.055. A high score alone does not establish that the four neurons form a square.</p>
+   <p>For Astra, we matched 256 readings from its earlier experiments to the same patterns with neuron 4 flipped on turn 18. The table shows one output and one candidate among 61,690,919. We counted the directions to illustrate the signal. Astra ranked candidates across all 20 outputs using these paired differences and separate recordings. The group with 571, 585 and 677 ranked first. The group with 121, 141 and 510 tied on the illustrated test but ranked second overall. On turn 23, another 80 readings helped narrow the remaining candidates.</p>
+   <p>The grid shows the nine neurons in the orientation of Astra’s final map. The lab records use the original neuron numbers. In the public replay the same brain has been renumbered. The public files document the outcomes and Astra’s recovered grid. The examples above also draw on archived experiment logs.</p>
+   <p><a href={release+'/evidence/opus-m-repeats.json'}>Opus results</a> · <a href={release+'/evidence/deepseek-m.json'}>DeepSeek results</a> · <a href={release+'/evidence/discovery.json'}>Astra’s grid</a></p>
+  </details>
+</figure>
+<script>
+const host=document.querySelector<HTMLElement>('#strategies')!
+const rows=Array.from(host.querySelectorAll<HTMLButtonElement>('[data-quartet]'))
+const cells=Array.from(host.querySelectorAll<HTMLElement>('[data-pos]'))
+const patch=host.querySelector<HTMLElement>('.patch')!
+host.querySelector<HTMLButtonElement>('[data-both]')!.onclick=()=>{
+ patch.classList.add('joint')
+ rows.forEach((r,i)=>r.setAttribute('aria-pressed',String(i<2)))
+ cells.forEach((c,i)=>c.classList.toggle('chosen',i<6))
+ const mark=host.querySelector<HTMLElement>('[data-border]')!
+ mark.style.left=mark.style.top='0'
+ host.querySelector('[data-row-note]')!.textContent='The first two squares share neurons 677 and 4.'
+}
+rows.forEach((row,j)=>row.onclick=()=>{
+ patch.classList.remove('joint')
+ rows.forEach((r,i)=>r.setAttribute('aria-pressed',String(i===j)))
+ const x=j%2,y=Math.floor(j/2)
+ cells.forEach((c,i)=>c.classList.toggle('chosen',[0,1].includes(i%3-x)&&[0,1].includes(Math.floor(i/3)-y)))
+ const mark=host.querySelector<HTMLElement>('[data-border]')!
+ mark.style.left=x*100/3+'%'
+ mark.style.top=y*100/3+'%'
+ host.querySelector('[data-row-note]')!.textContent='Neurons '+cells.filter(c=>c.classList.contains('chosen')).map(c=>c.textContent).join(', ')+' form this square.'
+})
+</script>
+<style>
+#strategies{padding-top:0}
+.case{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:6.3%;padding:27px 0 29px;border-bottom:1px solid var(--kei)}
+.case>*{min-width:0}
+.byline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;color:var(--wave);font:15px/1.5 var(--mono);margin-bottom:8px}
+.byline span,.legend,summary{font:12px/1.5 var(--mono);color:var(--sea)}
+.question h3{margin:0 0 13px;font:500 clamp(24px,2.52cqi,28px)/1.12 var(--serif);letter-spacing:-.025em;color:var(--sumi);text-wrap:balance}
+.question p{font:17.5px/1.5 var(--serif);margin-top:10px}
+.diagram{padding:0 4%}
+.diagram h4{font:500 clamp(19px,2cqi,23px)/1.2 var(--serif);letter-spacing:-.02em;margin:0 0 18px}
+.legend{margin-top:16px;display:flex;align-items:center;gap:6px}
+.scan,.bars,.fit{font:14px/1.4 var(--mono);color:var(--contour)}
+.striphead,.group{display:grid;grid-template-columns:17% 17% 1fr;align-items:center;text-align:center}
+.striphead{align-items:end;font-size:12px;color:var(--sea);padding-bottom:6px}
+.group{border-top:1px solid var(--kei);padding:10px 0;row-gap:8px}
+.group strong{grid-row:1/3;font:500 21px/1 var(--serif)}
+.group:last-child{border-bottom:1px solid var(--kei)}
+.bulbs,.scale{display:grid;grid-template-columns:repeat(20,1fr);align-items:center;gap:2px}
+.scale{font-size:11px;color:var(--sea)}
+.scale span{display:grid;justify-content:center;min-width:0;letter-spacing:-.07em}
+.bulbs i,.legend i{aspect-ratio:1;border:1px solid color-mix(in srgb,var(--sea) 45%,transparent);background:transparent}
+.legend i{width:12px;display:inline-block}
+.legend i+i{margin-left:10px}
+.bulbs .marked,.legend .marked{background:var(--wave);border-color:var(--wave)}
+.barline{margin-bottom:16px}
+.barline>div:first-child,.ruler{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--sea)}
+.barline strong{font:normal 14px/1.4 var(--mono);color:var(--contour)}
+.track{position:relative;height:17px;background:var(--shoal);margin-top:6px}
+.track:before{position:absolute;content:'';top:0;bottom:0;left:50%;border-left:1px solid var(--kei)}
+.track>span{display:block;position:relative;height:100%;background:var(--wave)}
+.track b{position:absolute;color:var(--sumi);font-weight:400;top:50%;transform:translate(8px,-50%);background:var(--shoal);padding:0 2px}
+.ruler{margin-top:-11px;font-size:11px}
+.fit{display:grid;grid-template-columns:1.2fr .18fr 1fr;align-items:center;gap:4%;container-type:inline-size}
+.products{display:grid;gap:4px}
+.products button,.patch span{color:var(--contour);font:clamp(12px,3.5cqi,16px)/1.5 var(--mono)}
+.products button{border:1px solid transparent;background:transparent;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:4px 1px;cursor:pointer}
+.products button[aria-pressed=true],.patch .chosen{background:color-mix(in srgb,var(--wave) 13%,var(--paper))}
+.products button[aria-pressed=true],.products button:hover{border-color:var(--wave)}
+.products span,.patch .core{display:grid;place-items:center}
+.products span{height:clamp(23px,7.45cqi,33px)}
+.products .core{border-radius:50%;aspect-ratio:1;justify-self:center}
+.fit .core{color:var(--paper);background:var(--wave)}
+.patch{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;aspect-ratio:1;border-left:1px solid var(--kei);border-top:1px solid var(--kei)}
+.patch span{display:grid;place-items:center;border-right:1px solid var(--kei);border-bottom:1px solid var(--kei)}
+.patch b{position:absolute;left:0;top:0;width:66.667%;height:66.667%;border:2px solid var(--wave);pointer-events:none}
+.join{color:var(--wave);width:100%}
+.narrow{margin-top:14px;padding-top:10px;border-top:1px solid var(--kei);font:14.5px/1.4 var(--serif);text-wrap:pretty}
+.narrow b{font-weight:400;padding:0 4px;color:var(--wave)}
+.eq{font:italic 23px/1.1 var(--serif);letter-spacing:.02em;color:var(--sumi)}
+.eq sub{font:13px var(--mono)}
+.eq-note,.explain{font:15.5px/1.36 var(--serif);color:var(--contour);margin-top:6px}
+.directions{width:100%;border-collapse:collapse;margin:12px 0;table-layout:fixed}
+.directions th,.directions td{font:14px/1.3 var(--mono);text-align:center;padding:6px 0;border-bottom:1px solid var(--kei)}
+.directions thead th{font-size:12px;color:var(--sea)}
+.directions .right{background:color-mix(in srgb,var(--wave) 16%,var(--paper));color:var(--sumi)}
+.patch .neighbor{display:none;left:33.333%}
+.joint .neighbor{display:block}
+.joint .shared{background:var(--wave);color:var(--paper)}
+.products button[aria-pressed=true] .shared{aspect-ratio:1;justify-self:center;border-radius:50%;box-shadow:inset 0 0 0 1px var(--wave)}
+[data-both]{font:12px var(--mono);border:1px solid var(--sea);background:var(--paper);color:var(--wave);padding:6px 9px;white-space:nowrap;cursor:pointer}
+[data-both]:hover{background:var(--shoal)}
+
+details{margin-top:8px}
+@container(max-width:55rem){.case{display:flex;flex-direction:column;align-items:stretch;gap:20px;max-width:43rem;margin:auto}.diagram{padding:0;width:100%;max-width:460px;margin:auto}}
+@container(max-width:26rem){.striphead{font-size:10px}.bulbs,.scale{gap:1px}.scale{font-size:10px}.striphead,.group{grid-template-columns:18% 17% 1fr}.legend{font-size:11px}.group{font-size:12px}.barline strong{font-size:13px}}
+</style>

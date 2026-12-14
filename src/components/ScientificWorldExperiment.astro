@@ -1,11 +1,11 @@
 ---
 interface Props {
   frames: { input: string; controlled: string; target: number[]; before: number[]; after: number[] }[];
-  exampleWire: { source: number; destination: number; inverted: boolean };
+  exampleWire: { source: number; destination: number };
   replayUrl: string;
 }
 const { frames, exampleWire, replayUrl } = Astro.props;
-const { source, destination, inverted } = exampleWire;
+const { source, destination } = exampleWire;
 
 // The public replay supplies the six random inputs. "controlled" is the first
 // 720 bits returned by the benchmark's circuits.evaluate for device zero.
@@ -18,7 +18,7 @@ function litSwitches(bits: string) {
     : '').join('');
 }
 const samples = frames.map(({ input, controlled, target, before, after }) => ({
-  target, before, after,
+  target, before, after, read:input[source], write:controlled[destination], original:input[destination],
   changes: Array.from(controlled).filter((bit, index) => bit !== input[index]).length
 }));
 const first = samples[0];
@@ -45,7 +45,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     </defs>
   </svg>
   <header class="bench-head">
-    <h3 id="bench-title">Six random inputs</h3>
+    <h3 id="bench-title">Replay one of the eight circuits</h3>
     <span class="sample" data-sample>Input 1 of {frames.length}</span>
   </header>
 
@@ -63,14 +63,22 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <li>
       <div class="label"><span class="model-role">AI builds</span><h4>Interface</h4></div>
       <div class="visual controller">
-        <span class="gate-label" data-control-label>One of its 180 connections</span>
-        <div class="wire-example" aria-label={`Read neuron ${source} and drive neuron ${destination} with ${inverted ? 'its opposite' : 'the same'} value`}>
-          <span class="pin">Read<b>{source}</b></span>
-          <span class="logic">{inverted ? 'NOT' : 'WIRE'}</span>
-          <span class="pin">Set<b>{destination}</b></span>
-        </div>
+        <svg class="mini-net" viewBox="0 0 178 109" role="img" aria-label="The interface passes through 540 inputs, copies 129 and inverts 51.">
+         <g class="installed">
+          <path d="M1 26H177 M1 30H177 M1 34H177 M28 30C47 30 41 61 62 61H177 M28 34C48 34 38 94 62 94H177" stroke="#87a4b7" stroke-width="1" fill="none"/>
+          <path d="M1 30H177 M26 30C47 30 39 65 61 65H177M26 30C48 30 35 92 61 92H84M103 92H177" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="26" cy="30" r="3" fill="currentColor"/>
+          <path d="M84 84L99 92L84 100Z" stroke="currentColor" stroke-width="1.5" fill="var(--shoal)"/><circle cx="102" cy="92" r="3" fill="var(--shoal)" stroke="currentColor" stroke-width="1.5"/>
+          <text x="89" y="18">540 pass through</text><text x="107" y="54">129 copies</text><text x="108" y="81">51 NOT gates</text>
+         </g>
+         <g class="bypass-flow">
+          <text x="89" y="43">720 pass through</text>
+          {[0,1,2,3].map(i=><path d={'M1 '+(56+i*5)+'H177'} stroke="currentColor" stroke-width="1.2" fill="none"/>)}
+         </g>
+        </svg>
       </div>
-      <p>An interface is built from wires, constants (0 or 1) and NOT, AND, OR, XOR or MUX gates. This connection makes neuron {destination} active when neuron {source} is silent, and silent when it is active.</p>
+      <p class="signal"><span data-origin>{first.read}</span><span data-gate-icon>→ NOT →</span><span data-writing>{first.write}</span></p>
+      <p class="example-source"><span data-wire-detail>Neuron {destination} gets the opposite of {source}.</span></p>
     </li>
     <li>
       <div class="label"><span>Into the brain</span><h4>What the brain receives</h4></div>
@@ -80,7 +88,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           <use data-effective href="#sw-controlled-0"/>
         </svg>
       </div>
-      <p><strong data-changes>Of the 180 neurons the interface overrides, {first.changes} differ from the incoming activity on this input.</strong></p>
+      <p><strong data-changes>The circuit sets 180 neurons. On this input, {first.changes} change value.</strong></p>
     </li>
     <li>
       <div class="label"><span class="model-role">Hidden from the AI</span><h4>The brain</h4></div>
@@ -94,7 +102,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           </g>
         </svg>
       </div>
-      <p>Each output also has its own control input, which the interface sets to the target. With every module held at zero, nothing pushes against the control input, and the output follows it.</p>
+      <p>The brain combines these bits with 20 controls. It returns 20 outputs.</p>
     </li>
     <li>
       <div class="label"><span class="model-role">AI’s goal</span><h4>Match the fixed target</h4></div>
@@ -103,7 +111,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           {index === 0 && <span class="relation" data-relation role="img" aria-label={firstMatches ? 'Output with the interface equals the target' : 'Output with the interface differs from the target'}>{firstMatches ? '=' : '≠'}</span>}
           {group.map(({key,label,bits}) =>
           <div class="bitrow" data-row={key}>
-            <div class="row-title"><span>{label}</span>
+            <div class="row-title"><span data-row-label>{label}</span>
               {key !== 'target' && <span data-count>{bits.filter((bit, i) => bit === first.target[i]).length}/20</span>}
             </div>
             <span class="cells" data-lights={key} role="img" aria-label={bits.join('')}>
@@ -113,7 +121,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
           )}
         </div>)}
       </div>
-      <p>All 20 outputs must match the target on every input. Underlines mark misses.</p>
+      <p>All 20 bits must match on every input. Underlines mark errors.</p>
     </li>
   </ol>
 
@@ -121,7 +129,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     <button type="button" data-next-input>Try another input</button>
     <button type="button" data-bypass aria-pressed="false">Bypass the interface</button>
   </div>
-  <figcaption>Filled cells mark active neurons and outputs that are on. <a href={replayUrl}>Replay this interface</a></figcaption>
+  <figcaption>Filled cells mean on. Bypassing the interface leaves all 720 inputs untouched and keeps the controls set to the target. The six examples come from one copy in the public replay, which uses new targets and renumbered neurons. <a href={replayUrl}>Replay this interface</a></figcaption>
   <span class="assist" aria-live="polite" data-feedback></span>
 </figure>
 
@@ -130,7 +138,7 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     target: number[];
     before: number[];
     after: number[];
-    changes: number;
+    changes: number; read: string; write: string; original: string;
   }
   const bench = document.querySelector<HTMLElement>('[data-bench]');
   if (bench) {
@@ -142,17 +150,24 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
 
     const render = () => {
       const sample = samples[index];
+      document.dispatchEvent(new CustomEvent("brain:frame",{detail:index}));
       const label = `Input ${index + 1} of ${samples.length}`;
       const state = bypassed ? 'Interface bypassed' : 'Interface connected';
       bench.querySelector('[data-sample]')!.textContent = label;
       bench.querySelector('[data-incoming]')!.setAttribute('href', `#sw-input-${index}`);
       bench.querySelector('[data-effective]')!.setAttribute('href', `#sw-${bypassed ? 'input' : 'controlled'}-${index}`);
-      bench.querySelector('[data-changes]')!.textContent = bypassed ? 'Bypassed, the interface changes none of the neurons.' : `Of the 180 neurons the interface overrides, ${sample.changes} differ from the incoming activity on this input.`;
-      bench.querySelector('[data-control-label]')!.textContent = bypassed ? 'Interface bypassed' : 'One of its 180 connections';
+      bench.querySelector('[data-changes]')!.textContent = bypassed ? 'All 720 bits pass through unchanged.' : `The circuit sets 180 neurons. On this input, ${sample.changes} change value.`;
+      bench.querySelector('[data-origin]')!.textContent = bypassed ? sample.original : sample.read;
+      bench.querySelector('[data-gate-icon]')!.textContent = bypassed ? '→' : '→ NOT →';
+      bench.querySelector('.mini-net')!.setAttribute('aria-label',bypassed?'All 720 inputs pass through.':'The interface passes through 540 inputs, copies 129 and inverts 51.');
+      bench.querySelector('[data-writing]')!.textContent = bypassed ? sample.original : sample.write;
+      bench.querySelector('[data-wire-detail]')!.textContent = bypassed ? 'Neuron 378 keeps its own incoming bit.' : 'Neuron 378 gets the opposite of 481.';
       const summary = [label, state];
       for (const key of ['after', 'before', 'target'] as const) {
-        const bits = sample[key];
+        const displayKey = bypassed && key !== 'target' ? (key === 'after' ? 'before' : 'after') : key;
+        const bits = sample[displayKey];
         const row = bench.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
+        row.querySelector('[data-row-label]')!.textContent = displayKey === 'target' ? 'Fixed target' : displayKey === 'after' ? 'With interface' : 'Without interface';
         const strip = row.querySelector('[data-lights]')!;
         strip.setAttribute('aria-label', bits.join(''));
         Array.from(strip.children).forEach((cell, i) => {
@@ -166,12 +181,13 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
             const equal = matches === sample.target.length;
             const relation = bench.querySelector('[data-relation]')!;
             relation.textContent = equal ? '=' : '≠';
-            relation.setAttribute('aria-label', equal ? 'Output with the interface equals the target' : 'Output with the interface differs from the target');
+            relation.setAttribute('aria-label', equal ? 'Output equals the target' : 'Output differs from the target');
           }
-          summary.push(`${key === 'after' ? 'With' : 'Without'} the interface, ${matches} of 20 match`);
+          summary.push(`${displayKey === 'after' ? 'With' : 'Without'} the interface, ${matches} of 20 match`);
         }
       }
       bypass.setAttribute('aria-pressed', String(bypassed));
+      bypass.textContent = bypassed ? 'Reconnect the interface' : 'Bypass the interface';
       bench.toggleAttribute('data-bypassed', bypassed);
       bench.querySelector('[data-feedback]')!.textContent = summary.join('. ');
     };
@@ -199,36 +215,36 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
   .bench-head {justify-content:space-between}
   h3,h4,p,figcaption {margin:0}
   h3 {font:500 clamp(22px,2.4vw,28px)/1.15 var(--serif);letter-spacing:-.022em;color:var(--sumi)}
-  .sample,.gate-label,.wire-example,.row-title,button {font:12px/1.4 var(--mono)}
-  .sample,.gate-label,figcaption {color:var(--contour)}
+  .sample,.row-title,button {font:12px/1.4 var(--mono)}
+  .sample,figcaption {color:var(--contour)}
   .flow {--gap:clamp(16px,2vw,32px);display:grid;grid-template-columns:1fr 1.02fr 1fr 1fr 1.45fr;gap:var(--gap);margin:22px 0 16px;padding:0}
   .flow li {min-width:0;position:relative}
-  .flow li+li::before {content:'→';position:absolute;left:calc(-1 * var(--gap));width:var(--gap);text-align:center;top:113px;font:20px/1 var(--serif);color:var(--contour)}
-  .label span {display:inline-block;padding-block:3px;color:var(--contour);font:600 13px/1.35 var(--mono)}
+  .flow li+li::before {content:'→';position:absolute;left:calc(-1 * var(--gap));width:var(--gap);text-align:center;top:151px;font:20px/1 var(--serif);color:var(--contour)}
+  .label {min-height:86px}.label span {display:inline-block;padding-block:3px;color:var(--contour);font:600 13px/1.35 var(--mono)}
   .label .model-role {padding-inline:7px;background:var(--sumi);color:var(--paper)}
   h4 {font:500 clamp(19px,2vw,23px)/1.18 var(--serif);letter-spacing:-.02em;color:var(--sumi);margin-top:3px}
   .visual {height:124px;margin:12px 0;display:flex;justify-content:center;box-sizing:border-box}
   .matrix svg {display:block;width:100%;height:100%;fill:var(--wave)}
   .controller,.hidden-box {border:1px solid var(--wave);align-items:center;background:var(--shoal)}
-  .controller {flex-direction:column;text-align:center;gap:10px;border:2px solid var(--sumi)}
-  .gate-label {font-size:12px}
-  .wire-example {display:flex;align-items:center;justify-content:center;color:var(--sumi)}
-  .pin {display:grid;line-height:1.2}.pin b {font-size:15px}
-  .logic {position:relative;margin:0 12px;padding:2px 5px;border:1px solid currentColor;font-weight:600}
-  .logic::before,.logic::after {content:'';position:absolute;width:12px;top:50%;border-top:1px solid currentColor}
-  .logic::before {right:100%}.logic::after {left:100%}
-  [data-bypassed] .controller {border-style:dashed;background:transparent}
-  [data-bypassed] .wire-example {color:var(--sea);text-decoration:line-through}
+  .controller{border:2px solid var(--sumi);color:var(--contour)}
+  .mini-net{display:block;width:100%;height:100%}
+  .mini-net text{font:12px var(--mono);fill:var(--sumi);text-anchor:middle}
+  .bypass-flow,[data-bypassed] .installed{display:none}
+  [data-bypassed] .controller{background:transparent;border-style:dashed}
+  [data-bypassed] .bypass-flow{display:block}
+  .flow p.signal{display:flex;gap:6px;align-items:center;font:12px/1.4 var(--mono);color:var(--wave)}
+  .signal [data-origin],.signal [data-writing]{font-size:14px}
+  .example-source{margin-top:2px}
   .hidden-box {color:var(--contour);border:1px dashed currentColor;background:transparent}
   .hidden-box svg {width:78%;height:56px;max-width:125px}.hidden-box text {font:25px var(--serif)}
   .readings {flex-direction:column;gap:7px}
-  .tracks {display:grid;gap:4px;position:relative;border:1px solid transparent}
+  .tracks {display:grid;gap:7px;position:relative;border:1px solid transparent}
   .goal-pair {border-color:var(--wave);background:var(--shoal);padding-block:4px}
   .relation {position:absolute;left:5px;top:50%;transform:translateY(-50%);font:600 18px/1 var(--mono);color:var(--sumi)}
   .bitrow {display:grid;gap:2px;padding-inline:20px 4px}
   .row-title {display:flex;justify-content:space-between;gap:5px;color:var(--sumi);font-size:13px;line-height:1.3}
   [data-count] {font-weight:600;font-variant-numeric:tabular-nums}
-  [data-bypassed] .tracks:has([data-row="before"]) {border-style:dashed;border-color:var(--wave)}
+  [data-bypassed] .goal-pair {border-style:dashed;border-color:var(--sumi)}
   .cells {display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
   .cells i {aspect-ratio:1;border:1px solid var(--sea);background:var(--paper);position:relative}
   .cells .on {background:var(--wave);border-color:var(--wave)}
@@ -245,13 +261,13 @@ const firstMatches = first.after.every((bit, i) => bit === first.target[i]);
     .flow li {display:grid;grid-template-columns:minmax(94px,.85fr) minmax(0,1.65fr);column-gap:14px;row-gap:4px;align-items:center;padding:10px 0 15px}
     .flow li+li {border-top:1px solid var(--kei)}
     .flow li+li::before {content:'↓';background:var(--paper);width:18px;left:0;top:-10px;font-size:17px}
-    .label {align-self:center}
+    .label {align-self:center;min-height:0}
     .flow h4 {font-size:20px}
     .visual {margin:0;width:100%;max-width:220px;height:63px}
     .matrix svg {width:auto;margin-right:auto;max-width:100%}
-    .controller,.hidden-box {max-width:170px}.controller {height:82px}
+    .controller,.hidden-box {max-width:170px}.controller {height:104px}
     .flow p {grid-column:2;font-size:15px}
-    .readings {height:auto;gap:7px}.cells {max-width:210px}
+    .readings {height:auto;gap:9px;margin-bottom:6px}.row-title{font-size:12px}.cells {max-width:210px}
   }
   @container(max-width:20rem) {
     .flow li {grid-template-columns:1fr;row-gap:7px;padding:14px 0 18px}

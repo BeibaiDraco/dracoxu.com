@@ -2,98 +2,170 @@
 import n0 from '../data/scientific-worlds/prompts/neural-B-N0.txt?raw';
 import m from '../data/scientific-worlds/prompts/neural-B-M.txt?raw';
 import f from '../data/scientific-worlds/prompts/neural-B-F.txt?raw';
-import score from '../data/scientific-worlds/scorecard.json';
 import board from '../data/scientific-worlds/leaderboard.json';
-
-const opus = board.models.find(m => m.id === 'claude-opus-5-5')!;
-
-const deepseek = board.models.find(m => m.id === 'deepseek-v4-pro:0813')!;
-const control = board.controls.deepseek.F;
-
+import score from '../data/scientific-worlds/scorecard.json';
+import example from '../data/scientific-worlds/module-example.json';
 interface Props { release: string }
 const { release } = Astro.props;
 const cards = [
-  {
-    id: 'N0', title: 'The manual', prompt: n0,
-    told: 'How to stimulate the brain, record its outputs and build an interface. The prices of recordings and parts. The goal.',
-    left: 'Everything about how the brain works.'
-  },
-  {
-    id: 'M', title: 'Plus the four-neuron rule', prompt: m,
-    told: 'Each output adds up contributions from groups of four neurons, plus its control input, and turns on if the sum is positive. Most possible groups contribute nothing.',
-    left: 'Which groups matter, and whether they form larger units such as modules.'
-  },
-  {
-    id: 'F', title: 'The module plan instead', prompt: f,
-    told: 'How many modules there are and their sizes (for the brain on the main page, ten each of 4×4, 4×6 and 4×8 neurons); how a module combines its neurons and feeds the outputs; that an affordable interface exists.',
-    left: 'Which neurons sit in each module, their polarities, and which outputs each module feeds and how strongly.'
-  }
-] as const;
+  {id:'N0',title:'The operating manual',prompt:n0,
+    given:'The AI can set the neurons and controls, then pay to read the outputs. It knows the goal, the prices and the parts it can use.',
+    open:'How does the brain turn an input into an output?'},
+  {id:'M',title:'Multiply four values',prompt:m,
+    given:'M says the brain multiplies four neuron values at a time. Most products contribute nothing to a given output. The prompt never mentions a grid.',
+    open:'Which four neurons go together? How much does their product count?'},
+  {id:'F',title:'The module plan',prompt:f,
+    given:'F describes 30 grids, ten of each size. It explains how to slide the window, add the products and combine the sums. It also says the budget can cover a solution.',
+    open:'Where does each neuron sit? What is its polarity? How are the grids connected to the outputs?'}
+];
+const n = score.conditions.N0.sessions;
 ---
 <section class="prompt-section" id="prompts" aria-labelledby="prompt-title">
-  <header class="intro">
+  <div class="read">
     <h2 id="prompt-title">What the model is told</h2>
-    <p>Every attempt has the same job, the same 5,200 credits and the same final test. The prompts differ in how much they say about how the brain works. N0 gives only the operating instructions; M, the main test, adds the four-neuron rule; F, an easier control, gives the module plan in place of that rule. Each family of brains has its own version of each prompt, nine in all; the cards show family B, the family of the brain on the main page.</p>
-    <p class="glossary">The prompts use their own terms. Neurons are “units” at “shared ports”, control inputs are “private handles”, interfaces are “controllers”, recordings are “observations” and credits are “capital”. Moving on to building is the “transfer” from site A to site B, and the final test is “commission”; an attempt succeeds when its campaign survives commission. In the prompts, “interface” means the programming interface.</p>
-  </header>
+    <p>All three prompts give the AI the same task and budget. They differ in how much of the brain’s calculation they reveal. Here are the three versions for family B, the family in the replay.</p>
+  </div>
   <div class="cards">
-    {cards.map(({id,title,told,left,prompt}) =>
-      <section class="card" data-condition={id} aria-labelledby={`prompt-${id}`}>
-        <h3 id={`prompt-${id}`}><b>{id}</b><span>{title}</span></h3>
-        <dl>
-          <dt>{id === 'N0' ? 'Told' : id === 'M' ? 'Also told' : 'Told instead of the rule'}</dt><dd>{told}</dd>
-          <dt>Left to discover</dt><dd>{left}</dd>
-        </dl>
-        <div class="score">
-          <span class="who">Astra 6.0</span><span><strong>{score.conditions[id].successes} of {score.conditions[id].sessions}</strong></span>
-          <span class="who">Claude Opus 5.5</span><span>{id === 'M' ? <strong>{opus.successes} of {opus.sessions}</strong> : 'not yet run'}</span>
-          <span class="who">{deepseek.name}</span><span>{id === 'M' ? <strong>{deepseek.successes} of {deepseek.sessions}</strong> : id === 'F' ? <strong>{control.successes} of {control.sessions}</strong> : 'not yet run'}</span>
-          <span class="what">successful tests</span>
-          {id === 'M' && <span class="what">On the {score.conditions.N0.sessions} brains also run under N0 and F, Astra’s first attempts succeeded once.</span>}
+    {cards.map(({id,title,given,open}) =>
+      <section class="condition" data-condition={id} aria-labelledby={'prompt-'+id}>
+        <h3 id={'prompt-'+id}><b>{id}</b> {title}</h3>
+        <div class="drawing">
+          {id==='N0' && <svg viewBox="0 0 270 92" role="img" aria-label="The AI sets 740 inputs and reads 20 outputs. How the brain connects them is unknown.">
+            {Array.from({length:12},(_,k)=><circle cx={14+k%4*11} cy={24+Math.floor(k/4)*12} r="3.6" class:list={['dot', [0,2,4,5,8,11].includes(k)&&'lit']}/>)}
+            <path d="M58 36H98m-6 -5 6 5 -6 5M172 36H211m-6 -5 6 5 -6 5" class="line"/>
+            <rect x="105" y="10" width="59" height="52" class="line" stroke-dasharray="4 3"/>
+            <text x="135" y="46" style="font:34px var(--serif)">?</text>
+            {Array.from(example.allOffReading,(bit,k)=><rect x={219+k%5*9} y={19+Math.floor(k/5)*9} width="6" height="6" class:list={['dot',bit==='1'&&'lit']}/>)}
+            <text x="55" y="83">720 + 20 in</text><text x="226" y="83">20 outputs</text>
+          </svg>}
+          {id==='M' && <div class="sync">
+            <a href="#brain-figure">Four values from the blue window ↑</a>
+            <div class="arithmetic">{[0,1,2,3].map(i=><><button type="button" data-factor={i} aria-label={'Flip value '+(i+1)}>{i===3?'+1':'−1'}</button>{i<3&&<span>×</span>}</>)}<span>=</span><b data-answer>−1</b></div>
+            <span>Click any value to flip it.</span>
+          </div>}
+          {id==='F' && <svg viewBox="0 0 286 104" role="img" aria-label="Ten 4 by 4 grids, ten 4 by 6 grids, and ten 4 by 8 grids. The positions are blank.">
+            {[4,6,8].map((width,k)=><g transform={'translate('+([4,74,168][k])+' 6)'}>
+              <g transform="skewY(10)">
+              <path d={'M-3 2L0 0V52H'+width*13+'l-3 3H-3Z'} stroke="#9ebacb" fill="#c0d4e0"/>
+              {Array.from({length:4*width},(_,i)=><rect x={i%width*13} y={Math.floor(i/width)*13} width="13" height="13" fill={k===2&&[10,11,18,19].includes(i)?'#8dc9e4':'#f6fafc'} stroke="#8fadc0" stroke-width=".8"/>)}
+              {k===2&&<rect x="26" y="13" width="26" height="26" fill="none" stroke="#327ca5" stroke-width="1.7"/>}
+              </g>
+              <text x={width*6.5} y="89">{'4 × '+width}</text>
+            </g>)}
+          </svg>}
         </div>
-        <details>
-          <summary aria-label={`Read the full ${id} prompt`}>Read the full prompt</summary>
-          <pre tabindex="0" aria-label={`Original ${id} prompt`}><code>{prompt}</code></pre>
-          <a href={`${release}/benchmark/prompts/neural-B-${id}.txt`} aria-label={`Open the original ${id} prompt on GitHub`}>View on GitHub ↗</a>
-        </details>
+        <p>{given}</p>
+        <p class="ask"><span>Still unknown</span>{open}</p>
       </section>
     )}
   </div>
-  <p class="scope">Even under F, the module plan is generic: each brain’s wiring is drawn at random, so which neurons form which module must still be worked out from recordings. F also hands over several facts at once, so the gap between M and F is not the value of any single hint. <a href={`https://github.com/BeibaiDraco/scientific-worlds-benchmark/blob/v${board.version}/docs/method.md#publication-score`}>Full counts and method</a></p>
+  <div class="read">
+    <h3 class="specific">What happens if one of the four changes?</h3>
+    <p>Try flipping a sign in the M panel. All four products that include that neuron reverse. Their changes can cancel each other out. Even when the total changes, the output stays on as long as the total remains positive.</p>
+
+    <details class="math-prior">
+      <summary>How the multiplication appears in the M prompt</summary>
+      <p>For every neuron, M calls its input bit <i>xᵢ</i> and writes its value as <i>sᵢ</i> = 2<i>xᵢ</i> − 1. A bit of 0 becomes −1 and a bit of 1 becomes +1. For four neurons labeled <i>a</i>, <i>b</i>, <i>c</i> and <i>d</i>, one term has the form</p>
+      <p class="term">weight × s<sub>a</sub> × s<sub>b</sub> × s<sub>c</sub> × s<sub>d</sub></p>
+      <p>Each output adds these terms and its own control signal. It turns on when the total is positive. A weight can be −2, −1, 0, +1 or +2. Most weights are zero, so most combinations have no effect.</p>
+      <p>The grid drawing uses each neuron’s internal sign. M treats the neuron’s hidden polarity as part of the weight instead. Both descriptions give the same output.</p>
+      <blockquote>“The nonzero terms and their coefficients are unknown.” <a href={release+'/benchmark/prompts/neural-B-M.txt'}>M prompt ↗</a></blockquote>
+    </details>
+    <h3 class="specific">How often did Astra succeed with each prompt?</h3>
+    <div class="outcomes" aria-label="Astra's first attempt on each of eleven shared brains">
+     {cards.map(({id,title},i)=>{const k=[score.conditions.N0.successes,1,score.conditions.F.successes][i]
+      return <div><span>{id}</span><strong>{title}</strong><span class="dots" aria-hidden="true">{Array.from({length:n},(_,j)=><i class:list={[j<k&&'won']}/>)}</span><span>{k} / {n}</span></div>})}
+    </div>
+    <p class="quiet">These are Astra’s first attempts on the same 11 brains. F gives several clues at once, so the comparison cannot isolate the effect of the grid alone. A fault in extracting the model’s code affected three early failures in each of N0 and M.</p>
+    <details class="originals">
+      <summary>Read the three prompts in full</summary>
+      <p>The prompts call neurons “units”, control inputs “private handles”, interfaces “controllers” and credits “capital”. The move to construction is “transfer” and the final test is “commission”. These are the family B texts from the public release. Each <a href="#brains">family</a> has its own set.</p>
+      {cards.map(({id,title,prompt})=><details><summary>{id} · {title}</summary>
+        <pre tabindex="0" aria-label={'Original '+id+' prompt'}><code>{prompt}</code></pre>
+        <a href={release+'/benchmark/prompts/neural-B-'+id+'.txt'}>View {id} on GitHub ↗</a>
+      </details>)}
+      <a href={'https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v'+board.version+'/benchmark/prompts'}>All nine prompts ↗</a>
+    </details>
+  </div>
 </section>
 <style>
-  .prompt-section {container-type:inline-size;margin:38px auto 24px;scroll-margin-top:20px}
-  .intro {max-width:var(--reading-width);margin-inline:auto;color:var(--contour)}
-  .intro h2 {margin:0 0 8px;font:450 clamp(24px,2.4vw,30px)/1.12 var(--serif);letter-spacing:-.022em;color:var(--sumi)}
-  .intro p {margin:0;font:17.5px/1.5 var(--serif)}
-  .intro .glossary {margin-top:10px;font:15px/1.45 var(--serif);color:var(--sea)}
-  .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
-  .card {display:flex;flex-direction:column;min-width:0;border-block:1px solid var(--kei);background:var(--shoal);padding:17px 18px 12px}
-  .cards:has(details[open]) {align-items:start}
-  h3 {display:flex;align-items:baseline;gap:10px;margin:0;color:var(--sumi)}
-  h3 b {color:var(--wave);font:600 17px/1.2 var(--mono)}
-  h3 span {font:500 21px/1.15 var(--serif);letter-spacing:-.02em}
-  dl {margin:10px 0 12px}
-  dt {font:600 12px/1.4 var(--mono);color:var(--sumi);text-transform:uppercase;letter-spacing:.04em}
-  dd {margin:2px 0 10px;color:var(--contour);font:16px/1.38 var(--serif)}
-  dd:last-child {margin-bottom:0}
-  .score {display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline;margin-top:auto;padding-bottom:9px;color:var(--contour);font:14px/1.4 var(--mono)}
-  .score .who {font:15px/1.3 var(--serif);color:var(--contour)}
-  .score strong {font:600 16px/1.2 var(--mono);color:var(--sumi)}
-  .score span:not(.who):not(.what) {color:var(--sea);font-size:13px}
-  .score .what {grid-column:1 / -1;font:14px/1.4 var(--serif);color:var(--sea)}
-  .card[data-condition="M"] {border-top:3px solid var(--wave);padding-top:15px}
-  .scope {max-width:var(--reading-width);margin:12px auto 0;color:var(--contour);font:15px/1.45 var(--serif)}
-  details {border-top:1px solid var(--kei);padding-top:3px}
-  summary,.card a {color:var(--wave);font:12px/1.5 var(--mono)}
-  summary {width:fit-content;max-width:100%;padding-block:6px;cursor:pointer}
-  summary:hover {text-decoration:underline;text-underline-offset:3px}
-  pre {max-height:21rem;margin:7px 0;padding:10px;background:var(--paper);color:var(--contour);overflow:auto;scrollbar-gutter:stable;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 var(--mono)}
-  code {font:inherit}
-  summary:focus-visible,pre:focus-visible {outline:2px solid var(--wave);outline-offset:2px}
-  @container(max-width:48rem) {
-    .cards {grid-template-columns:1fr;gap:10px}
-    .card {padding:14px 15px 9px}
-    pre {max-height:16rem}
+  .prompt-section {container-type:inline-size;margin:36px auto 24px;scroll-margin-top:18px}
+  .read {max-width:var(--reading-width);margin-inline:auto;font:17.5px/1.55 var(--serif)}
+  h2 {margin:0 0 11px;font:450 clamp(24px,2.4vw,30px)/1.12 var(--serif);color:var(--sumi);letter-spacing:-.022em}
+  p {text-wrap:pretty}strong {font-weight:600;color:var(--sumi)}
+  .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:21px 0 20px;border-bottom:1px solid var(--kei)}
+  .condition {padding:16px clamp(14px,2cqi,28px) 14px;display:flex;flex-direction:column;border-top:1px solid var(--berlin)}
+  .condition+.condition {border-left:1px solid var(--kei)}
+  .condition[data-condition=M] {border-top:3px solid #4a9cbe;padding-top:14px;background:color-mix(in srgb,var(--paper) 78%,#94cce4)}
+  h3 {font:500 clamp(19px,2.1cqi,22px)/1.21 var(--serif);color:var(--sumi);letter-spacing:-.02em}
+  h3 b {font:600 16px/1.2 var(--mono);color:var(--wave);margin-right:7px}
+  .drawing {margin:14px auto;width:100%;max-width:285px;display:grid;align-items:center;min-height:109px}
+  svg {width:100%;color:var(--wave)}
+  .dot,.line {fill:none;stroke:currentColor;stroke-width:1.3}
+  .dot.lit {fill:#5ba9c9;stroke:#5196b5}
+  text {text-anchor:middle;fill:var(--sumi);font:13px var(--mono)}
+  .sign {font:18px var(--mono)}
+  .reverse {fill:var(--paper)}
+  .condition p {font:17px/1.4 var(--serif);margin:0 0 14px}
+  .condition .ask {margin:auto 0 0;padding-top:12px;border-top:1px solid var(--kei);min-height:6.9em}
+  .ask span {display:block;font:12px/1.45 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--sea);margin-bottom:4px}
+  details {font:13px/1.5 var(--mono);color:var(--wave)}
+  details p {font:16px/1.42 var(--serif);margin:7px 0;color:var(--contour)}
+  summary {width:fit-content;padding:5px 0;cursor:pointer}
+  details details {border-block-start:1px solid var(--kei);padding:5px 0}
+  pre {background:var(--shoal);padding:16px;max-height:28rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--sumi);font:13px/1.55 var(--mono)}
+  code{font:inherit}
+  @container(max-width:52rem) {
+    .read {font-size:17px}
+    .cards {grid-template-columns:1fr}
+    .condition+.condition {border-left:none}
+    .condition {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 18px}
+    .drawing {grid-row:2 / 4;margin:auto}
+    h3 {grid-column:1 / -1;font-size:21px}
+    .condition p {margin:0}
+    .condition .ask {min-height:0;padding-top:7px}
   }
+  @container(max-width:36rem) {
+    .condition {display:block;padding-inline:12px}
+    .drawing {margin:12px auto;min-height:0}
+    .condition .ask {margin-top:10px}
+  }
+  .sync{display:grid;gap:10px;text-align:center;font:12px/1.5 var(--mono);color:var(--sea);width:100%}
+  .sync a{color:var(--wave)}
+  .arithmetic{display:flex;align-items:center;justify-content:space-between;font:16px var(--mono);color:var(--berlin)}
+  .arithmetic button{display:grid;place-items:center;border-radius:50%;border:1px solid #508dab;background:#b0ddf0;color:#103649;font:15px var(--mono);cursor:pointer;width:clamp(34px,3.6cqi,39px);aspect-ratio:1;padding:0}
+  .arithmetic button:hover,.arithmetic button:focus-visible{outline:2px solid #5198bc;outline-offset:1px}
+  .specific{font-size:21px;margin:23px 0 8px}
+  .math-prior .term{text-align:center;font:italic 22px var(--serif);color:var(--berlin);margin:18px 0}
+  .math-prior blockquote{font:16px/1.4 var(--serif);margin:13px 0 13px 8px;padding-left:14px;border-left:2px solid #89bbd3;color:var(--contour)}
+  .outcomes{border-top:1px solid var(--kei);margin:12px 0}
+  .outcomes>div{display:grid;grid-template-columns:3ch 1fr 40% 8ch;align-items:center;gap:12px;border-bottom:1px solid var(--kei);padding:8px 0;font:14px/1.4 var(--mono);color:var(--wave)}
+  .outcomes strong{color:var(--contour);font:500 17px/1.2 var(--serif)}
+  .outcomes>div>span:last-child{text-align:right}
+  .dots{display:flex;justify-content:space-between}
+  .dots i{display:block;width:min(16px,6%);aspect-ratio:1;background:var(--shoal);border-radius:50%;border:1px solid #a3bac8}
+  .dots .won{background:#5eafd2;border-color:#498daa}
+  .quiet{font-size:16px}
+  @container(max-width:37rem){.outcomes>div{grid-template-columns:2.6ch 1fr 7ch;font-size:13px;gap:4px}.outcomes strong{font-size:16px}.dots{grid-column:2;grid-row:2;justify-content:start;gap:5px}.dots i{width:min(14px,6%)}}
+.arithmetic{color:var(--contour)}
 </style>
+<script>
+ const sync=document.querySelectorAll<HTMLButtonElement>('[data-factor]')
+ const mirror=()=>{
+   const active=document.querySelectorAll<HTMLElement>('.signs .selected')
+   const order=Array.from(active).sort((a,b)=>Number(a.dataset.slot)-Number(b.dataset.slot))
+   let product=1
+   sync.forEach((btn,i)=>{
+    const unit=order[i]
+    if(!unit)return
+    const v=unit.textContent!.trim()==='+'?1:-1
+    product*=v
+    btn.textContent=v>0?'+1':'−1'
+    btn.setAttribute('aria-label',unit.title+' · Flip sign')
+    btn.onclick=()=>unit.click()
+   })
+   document.querySelector('[data-answer]')!.textContent=product===1?'+1':'−1'
+ }
+ document.addEventListener('window-updated',mirror)
+ mirror()
+</script>

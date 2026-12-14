@@ -1,6 +1,14 @@
 ---
+import CancelPair from '../../components/virtual-brain/CancelPair.astro';
+import CircuitMap from '../../components/virtual-brain/CircuitMap.astro';
+import Gates from '../../components/virtual-brain/Gates.astro';
+import Brain from '../../components/virtual-brain/Brain.astro';
+import Strategy from '../../components/virtual-brain/Strategy.astro';
 import Base from '../../layouts/Base.astro';
 import Experiment from '../../components/ScientificWorldExperiment.astro';
+import Walkthrough from '../../components/virtual-brain/Inside.astro';
+import Trace from '../../components/virtual-brain/Trace.astro';
+import Discovery from '../../components/ScientificWorldDiscovery.astro';
 import Prompts from '../../components/ScientificWorldPrompts.astro';
 import replayFrames from '../../data/scientific-worlds/teaching-figure.json';
 import score from '../../data/scientific-worlds/scorecard.json';
@@ -11,11 +19,11 @@ import { writing } from '../../data/writing.js';
 const entry = writing.find(item => item.href === '/virtual-brain/')!;
 const repo = 'https://github.com/BeibaiDraco/scientific-worlds-benchmark';
 const tag = `${repo}/blob/v${board.version}`;
-const release = repo + '/blob/fa0c8028b2b4fe718acba6bd956c9059415fd59e';
+const release = tag;
 const citationVersion = board.version;
 const citationUrl = `${repo}/releases/tag/v${citationVersion}`;
 // Device zero in the released teaching replay uses relabelled neuron addresses.
-const replayWire = { source: 481, destination: 378, inverted: true };
+const replayWire = { source: 481, destination: 378 };
 const { F, N0 } = score.conditions;
 const astra = board.models.find(m => m.id === 'gpt-6-astra')!;
 const deepseek = board.models.find(m => m.id === 'deepseek-v4-pro:0813')!;
@@ -33,7 +41,7 @@ python3 evidence/report.py --check --headline
 python3 evidence/replay.py`;
 const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.';
 ---
-<Base title="Virtual Brain for researchers" description="How Virtual Brain is scored, what its results show and what they leave open, how to check them, and how to test and submit your own model."
+<Base title="Virtual Brain for researchers" description="The task, three prompts and results of Virtual Brain, with a worked example tracing how Astra discovered a module and built a working circuit."
   current="Writing" article={true} author="Draco (Yunlong) Xu" publishedTime={entry.date} updated="December 13, 2026"
   socialImage={{...entry.image,type:'image/png',alt:'Solving Virtual Brain, from The Measure of Worlds: two cartoon brains, without and with the AI’s interface, and the share of attempts that solved the brain.'}}>
   <link slot="head" rel="alternate" type="application/x-bibtex" href="/virtual-brain/citation.bib" title="Benchmark citation"/>
@@ -41,16 +49,24 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     <header class="opening">
       <p class="series"><a href="/virtual-brain/">Solving Virtual Brain</a> <span>The Measure of Worlds v{board.version}</span></p>
       <h1>For researchers</h1>
-      <p class="standfirst">How the benchmark is scored, what its results show and what they leave open, how to check them, and how to test your own model. The story and the main figures are on <a href="/virtual-brain/">the main page</a>.</p>
+      <p class="standfirst">An AI has to keep 20 outputs of an artificial brain fixed while 720 input neurons change at random. It can run experiments, but every recording leaves less money to build the circuit that will control the brain. What should it look for in those recordings?</p>
       <nav class="toc" aria-label="On this page">
-        <a href="#results">Results</a><a href="#prompts">What the model is told</a><a href="#experiment">One interface at work</a><a href="#verify">How a result is checked</a><a href="#brains">Which brains are public</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
+        <a href="#results">Results</a><a href="#task">The task</a><a href="#experiment">Replay</a><a href="#parts">Circuit parts</a><a href="#circuit">Astra’s interface</a><a href="#inside">Inside a brain</a><a href="#prompts">Three prompts</a><a href="#solution">Lab records</a><a href="#wiring">Why it works</a><a href="#measure">Research question</a><a href="#verify">Verification</a><a href="#brains">Public brains</a><a href="#related">Related work</a><a href="#submit">Test your model</a><a href="#cite">Cite</a>
       </nav>
     </header>
 
     <section class="prose" aria-labelledby="results">
       <h2 id="results">Results</h2>
-      <p>Every attempt uses one of three prompts, given in full below: M, the main test, which includes the four-neuron rule; N0, a harder variant, which leaves it out; and F, an easier control, which gives the module plan instead. Each prompt has a version for each family of brains (see <a href="#brains">Which brains are public</a>). The panel is 15 brains, five from each family, that all three models attempted. Each attempt gets one generated brain in eight copies, and succeeds when the AI’s interfaces hold all eight copies on target on 100,000 new random inputs each, within budget. The headline counts one outcome per scheduled test, including each planned repeat. Resuming a test adds no extra slot.</p>
+      <p>The AI builds a circuit for each of eight copies of the same brain. Each copy has its own target pattern, and all eight circuits must work. In the main test (M), we tell the AI that the brain multiplies four neuron values at a time. We leave out which groups of four matter and how they fit together.</p>
+      <table class="headline-results">
+        <caption>Main test (M) · {board.through}</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Successes</th><th scope="col">Rate</th></tr></thead>
+        <tbody>{board.models.map(m => <tr><th scope="row">{m.name}</th><td>{m.successes} / {m.sessions}</td><td>{m.percent}%</td></tr>)}</tbody>
+      </table>
+      <p>Each model had 25 scheduled attempts across 19 brains. <strong>Both successes came on the same brain.</strong> After Astra first solved it, we gave each model six more attempts on that brain. The circuit below comes from Astra’s second success.</p>
     </section>
+    <details class="accounting">
+      <summary>Breakdown by test, budgets and interruptions</summary>
     <div class="table-wrap">
       <table class="scores">
         <caption>Results through {board.through}</caption>
@@ -76,29 +92,113 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     <section class="notes">
       <h3>Notes on these counts</h3>
       <ul>
-        <li>Both of Astra’s main-test successes came on one brain: its first attempt there, and one of six later repeats on that brain. The attempt shown on the main page is the second.</li>
+        <li>We count successful deliveries per scheduled attempt. Resuming an interrupted attempt does not add to the count. Each model had 15 panel brains, three pilots and seven attempts on the brain selected for repeats. The 8% describes this schedule. It cannot tell us how often Astra would succeed on a fresh brain.</li>
         <li>Claude Opus 5.5 completed the main test on the same 19 brains as Astra. Opus chose to finish with zero interfaces installed on all three pilots and on all seven attempts on the repeated brain. Independent replay reproduced the 5,674 actions from its three pilot sessions. One Opus attempt resumed after a fault in the benchmark’s code runner, and two after usage-quota interruptions. <a href={`${tag}/evidence/opus-m-pilots.json`}>Opus pilot records</a></li>
-        <li>Three of Astra’s early M attempts and three of its early N0 attempts were affected by a defect in extracting code from replies; the historical score includes those six failures. Opus ran the same three M pilot worlds with the corrected code extractor.</li>
-        <li>Some attempts used an older wording of the same task that describes the system as a material rather than a brain: Astra’s first attempt under each prompt, including its first M success, three of its six M repeats, and four of the seven tests each for Opus and DeepSeek on that brain.</li>
-        <li>Astra’s {panel}-brain panel was planned in advance with N0 as its main measure; N0 and F attempts on eight of its brains have not been run, so seven panel brains appear in the three-prompt comparison. These pages lead with M because it supplies the four-neuron rule while leaving the AI to choose what to study. Comparing Astra and Claude Opus 5.5 on those {panel} brains was decided after Astra’s results and the first Opus attempt were known.</li>
-        <li>{deepseek.name} delivered {deepseek.successes}/{deepseek.sessions} ({deepseek.percent}%). Its <a href={deepseek.ledger}>records</a> distinguish scored sessions from stops and recoveries. The separate F control was {board.controls.deepseek.F.successes}/{board.controls.deepseek.F.sessions}.</li>
+        <li>Three of Astra’s early M attempts and three of its early N0 attempts were affected by a defect in extracting code from replies. The historical score includes those six failures. Opus ran the same three M pilot worlds with the corrected code extractor.</li>
+        <li>Some attempts used an older wording of the same task that describes the system as a material. On the repeated brain, Astra saw that wording on its first attempt under each prompt and on three of its six M repeats. Its first M success came with that wording. Opus and DeepSeek each saw it on four of seven attempts there.</li>
+        <li>Astra’s {panel}-brain panel was planned in advance with N0 as its main measure. N0 and F attempts on eight of its brains have not been run, so seven panel brains appear in the three-prompt comparison. We lead with M because it describes the multiplication while leaving the AI to choose what to study. Comparing Astra and Claude Opus 5.5 on those {panel} brains was decided after Astra’s results and the first Opus attempt were known.</li>
+        <li>{deepseek.name} delivered {deepseek.successes}/{deepseek.sessions} ({deepseek.percent}%). Its <a href={deepseek.ledger}>records</a> include eight attempts that ended without delivery and lack a valid individual score. Two hit a CPU limit and six had incomplete usage records. The separate F control was {board.controls.deepseek.F.successes}/{board.controls.deepseek.F.sessions}.</li>
         <li>The three models used different coding agents. Astra was called through the identifier gpt-6-astra, which does not guarantee the same weights over time.</li>
         <li>These pages and the F prompts describe the module structure, so a model trained after their release may arrive knowing what to look for.</li>
       </ul>
     </section>
 
-    <Prompts release={release}/>
+    </details>
 
-    <section class="prose" aria-labelledby="experiment-intro">
-      <h2 id="experiment-intro">One interface at work</h2>
-      <p>One of the eight interfaces from Astra’s second successful attempt, the one described on the main page, replayed on six random inputs. Bypass it to see the outputs miss the target.</p>
+    <section class="prose" aria-labelledby="task">
+      <h2 id="task">What does the AI have to build?</h2>
+      <p>Each input neuron is either on or off. The brain responds to the incoming pattern with 20 bits. The target specifies which of those bits must be on and which must be off.</p>
+      <p>The AI builds a circuit called an <strong>interface</strong>. It reads the incoming bits and the target, then changes some of the inputs before they reach the brain. Try another input below, then bypass the interface to see what it was doing.</p>
     </section>
+    <span id="experiment-intro"></span>
     <Experiment frames={replayFrames} exampleWire={replayWire} replayUrl={release + '/docs/method.md#the-replay'}/>
+    <section class="prose" aria-label="Research and deployment">
+      <p>Each output has a control bit that nudges it toward the target. The 720 inputs can outweigh that nudge. On the first example, the controls alone get 7 of the 20 bits right. With Astra’s interface, all 20 match.</p>
+      <p><strong>What counts as success?</strong> The replay shows six inputs. In the scored test, each of the eight circuits had to match its target on 100,000 new inputs without a single error.</p>
+      <h2 id="parts">How can the AI change the inputs?</h2>
+      <p>A wire from neuron A to neuron B copies A’s bit and leaves A alone. Add a second wire from B to A and the bits trade places. Both wires read the original values before either neuron changes.</p>
+    </section>
+    <Gates/>
+    <section class="prose" aria-labelledby="astra-wiring">
+      <h2 id="astra-wiring">How did Astra wire the interface?</h2>
+      <p>Astra let 540 inputs pass through unchanged. It used 180 of those inputs a second time to set the remaining neurons. In 129 cases a wire carried a direct copy. In the other 51, a NOT gate reversed the bit.</p>
+    </section>
+    <figure id="circuit" aria-labelledby="circuit-title" class="skyfig">
+      <header class="fghead"><h3 id="circuit-title">The complete interface</h3><span>Astra 6.0 · All eight copies use this wiring</span></header>
+      <CircuitMap/>
+      <figcaption>Both panels show the same 720 neurons in the same order. Dark dots mean 1. The bottom nine rows contain the 180 neurons the circuit sets. We’ve bundled parallel wires and grouped the connections by the <a href="#inside">30 modules inside the brain</a>.</figcaption>
+    </figure>
+    <section class="prose" aria-label="The cost of experiments and hardware">
+      <p>Why leave so many neurons alone? Setting a neuron costs one credit. Holding all 720 fixed would cost 5,848 credits across the eight copies, including gates and installation. The AI has <strong>5,200 credits</strong> for both the experiments and the circuits.</p>
+      <p>The AI knows the task from the start. During research it can set all 720 inputs and 20 controls and pay one credit to record the outputs. It chooses when to move on to construction. Only then does it learn the eight target patterns. From that point on, a recording costs four credits and the AI can’t go back.</p>
+      <details class="more"><summary>What a circuit can compute and what it costs</summary>
+       <p>Write <i>x</i> for the 720 incoming bits and <i>t</i> for the 20 target bits. The circuit computes a new activity pattern <i>x′</i> and 20 controls <i>h</i>. Every gate reads the original bits or outputs of earlier gates. All replacements happen together. Any neuron the circuit leaves alone keeps its original bit.</p>
+       <p class="displaymath">C(x, t) = (x′, h) &nbsp; &nbsp; B(x′, h) = t</p>
+       <p>The second equality has to hold for every test input. Direct wires are free. A circuit costs 10 credits to install, one for each neuron it sets and one for every eight gates, rounded up. Its 20 controls default to the target bits. <a href={release+'/benchmark/prompts/neural-B-M.txt'}>Circuit specification</a></p>
+      </details>
+    </section>
+    <section class="prose" aria-labelledby="inside">
+      <h2 id="inside">Inside the brain</h2>
+      <p>Why did Astra use neuron 481 to set 378? The simulator assigns the numbers at random. To see what connects those two neurons, we can rearrange all 720 according to the calculations they take part in.</p>
+    </section>
+    <Brain/>
+    <section class="prose" aria-label="From a module to an output">
+      <p>Each module sends its sum to four outputs. Each output combines the sums from six modules, multiplying each by a fixed weight, then adds its own control signal, +1 or −1. A positive total turns the output on.</p>
+      <p>The sum is all an output sees of a module. If the AI can keep that one number at zero, the neurons in the module can keep changing without disturbing the outputs. The difficulty is that the AI never gets to observe the sum directly.</p>
+    </section>
+    <Prompts release={release}/>
+    <section class="prose" aria-labelledby="solution">
+      <h2 id="solution">How did the models look for groups of four?</h2>
+      <p>On the public brain, activating neuron 481 when everything is off turns output 4 on. Repeat the experiment with 572 already active, and activating 481 turns that same output off.</p>
+    </section>
+    <details class="expand-fig">
+      <summary>Work through one output with neurons 481 and 572</summary>
 
+      <Walkthrough/>
+    </details>
+    <section class="prose" aria-label="Choosing useful measurements">
+      <p>When the input bits vary independently and each is equally likely to be on or off, these effects balance out. With the controls fixed, knowing the state of one neuron tells you nothing about the probability that an output is on. The states of four neurons together can help, if you pick the right four. There are more than 11 billion combinations.</p>
+      <details class="more"><summary>Why does the effect of one neuron average to zero?</summary>
+       <p>Take any input pattern and reverse an entire row of a module. Every square touches either two neurons in that row or none, so all the products stay the same. This pairs each pattern in which a given neuron is on with an equally likely pattern in which it is off and all 20 outputs are identical. This argument holds with the controls fixed.</p>
+      </details>
+      <p>We followed one attempt by each model on the same brain with the M prompt. Each model wrote Python to run its experiments and used the responses to decide what to try next. The examples below use the original neuron numbers from the logs. We renumbered the neurons for the public replay.</p>
+    </section>
+    <Strategy release={release}/>
+    <section class="prose" aria-labelledby="insight">
+      <h2 id="insight">What went wrong with the six-column map?</h2>
+      <p>By turn 29, Astra had extended its patch of nine neurons into four rows and six columns. It could now test a prediction about all 24 positions at once.</p>
+      <p>A product reverses when one sign flips and stays the same when two flip. Astra chose 12 neurons so that <strong>every square on its map contained an even number of flips</strong>. If the map was complete, it could change half the neurons in this module without changing a single output.</p>
+    </section>
+    <Trace/>
+    <section class="prose" aria-labelledby="wiring">
+      <p>By comparing predicted changes with its recordings, Astra had also estimated whether to add or subtract each square’s product. That was enough to calculate a sum for the whole module without knowing the polarity of every neuron.</p>
+      <p>On turn 40, Astra returned to its recordings and added a new column, the module sum for each input pattern. It used that column to predict each affected output with a linear fit, then searched the prediction errors for evidence of other modules.</p>
+      <h2 id="wiring">How eight wires keep a module’s sum at zero</h2>
+      <p>In the public replay’s numbering, this is the module with the wire from 481 to 378. They sit two rows apart in the same column, just like 572 and 233 in the next column. Astra reversed one bit and copied the other. Here are the resulting signs inside the brain.</p>
+    </section>
+    <CancelPair/>
+    <section class="prose" aria-label="From two squares to a complete circuit">
+      <p>Try flipping 258. Both products reverse, so they still cancel. Replace the NOT gate with a copy and the two products now have the same sign.</p>
+      <p>Astra wired the first row to the third. In <a href="#circuit" data-return-map>Group 1 of the complete interface</a>, six wires copy bits and two invert them. A copied bit can still reverse a sign. For instance, 468 and 613 have opposite polarities, so the same bit gives them opposite signs. Across all eight columns, the <em>signs</em> alternate between a copy and a reversal.</p>
+      <p>Every pair of adjacent columns has one reversal, even columns 8 and 1. So the squares sharing row 2 cancel in pairs. The same argument works for the squares sharing row 4. All 32 products cancel, whatever the other 24 neurons do.</p>
+      <p>By turn 118, Astra had mapped all 30 modules. Setting 180 neurons kept every module sum at zero. That left each output with just one contribution, its control bit. The circuit could now hold any target by copying its 20 bits to the controls.</p>
+    </section>
+    <details class="expand-fig">
+     <summary>See how eight connections cancel 32 products</summary>
+     <div class="prose"><p>Try changing the 24 free inputs. The signs inside each pair may switch, but the two products still add up to zero.</p></div>
+     <Discovery>Turn on the connections, then change the incoming activity. The individual products change while their sum stays at zero. <a href={release+'/evidence/discovery.json'}>Astra’s recovered module and wiring</a></Discovery>
+    </details>
+    <div class="prose"><p>Each circuit cost 197 credits, including 10 for installation, 180 for the neurons it set and 7 for its 51 NOT gates. After 3,622 credits for experiments and 1,576 for all eight circuits, Astra had <strong>two credits left</strong>. On turn 119, all eight copies passed.</p></div>
+    <section class="prose" aria-labelledby="measure">
+      <h2 id="measure">What did Astra choose to study?</h2>
+      <p>Imagine giving the AI a table with one column for each module’s sum. It could start by fitting a relationship between those 30 numbers and the outputs. In the main test, the recordings contain only the inputs the AI chose and the outputs it observed. Astra had to work out which columns were worth adding. With the sum it added on turn 40, Astra could track the effect of 32 neurons in a single column and control it with eight wires.</p>
+      <p>We can trace that decision into the finished circuit. Before Astra saw the targets, it recorded the eight connections for this module. <a href={release+'/evidence/discovery.json'}>All eight circuits it installed use those connections.</a> We can replay the circuits on new inputs and measure what the discovery let Astra do, without asking an expert to rate the idea.</p>
+    </section>
+    <div class="prose"><p class="return"><a href="#experiment">Replay the finished circuit ↑</a></p></div>
     <section class="prose" aria-labelledby="verify">
       <h2 id="verify">How a result is checked</h2>
-      <p>The simulator alone decides each result; no human or model judges it. Each attempt’s record stores the prompt and configuration, the available model replies and usage receipts, receipts from the code runner, every action taken on the brain, the result, an independent replay, and a hash that identifies which brain was used. Any legal interface counts, including designs we did not anticipate, and an interface found by direct search, without modeling the brain, earns the same credit.</p>
-      <p>Three checks need only Python 3.11 or later and make no model calls. The first tests the simulator, the nine prompts (three for each family of brains, described below) and our reference interfaces on three public brains. The second recounts every published result from the public session records, whose original receipts are fixed by hash. The third reruns Astra’s eight interfaces from the attempt on the main page on the public version of its brain, with public targets and new random inputs.</p>
+      <p>The simulator scores only whether the eight circuits work within budget. Any method, including direct search, can earn full credit.</p>
+      <p>With Python 3.11 or later, you can run three checks without calling a model. The first tests the simulator, the nine prompts (three for each family of brains, described below) and our reference interfaces on three public brains. The second recounts the published results from the session records. The third reruns Astra’s eight interfaces from the attempt described above on the public version of its brain, with public targets and new random inputs.</p>
     </section>
     <div class="code">
       <pre tabindex="0"><code data-verify>{verify}</code></pre>
@@ -106,16 +206,16 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     </div>
 
     <section class="prose" aria-labelledby="brains">
-      <h2 id="brains">Which brains are public</h2>
-      <p>A generator builds each brain from one of three families: S, with modules of one size; B, with modules of mixed sizes; and C, which adds extra terms linking modules. The brain on the main page is from family B. Given the same seed number, the generator always builds the same brain; each seed gives a different hidden wiring.</p>
+      <h2 id="brains">Which brains are public?</h2>
+      <p>The generator can build three families of brains. S uses thirty 4 × 6 modules. B mixes three sizes, as in this guide. C adds interactions between modules to the B design. Reusing a seed with the same generator and family reproduces the wiring.</p>
     </section>
     <div class="table-wrap">
       <table class="brains">
         <thead><tr><th scope="col">Brains</th><th scope="col">Status</th><th scope="col">Used for</th></tr></thead>
         <tbody>
           <tr><th scope="row">Teaching brains, such as seed 101</th><td>Public</td><td>Practice runs, development and the engine self-test</td></tr>
-          <tr><th scope="row">The brain from Astra’s successful attempts, with neurons renumbered</th><td>Public; not used for new scored attempts</td><td>The figures on these pages and the replay of the winning design</td></tr>
-          <tr><th scope="row">The 15-brain panel, five per family</th><td>Not public; named by label in the session records</td><td>The comparison of Astra, Claude Opus and DeepSeek</td></tr>
+          <tr><th scope="row">The brain from Astra’s successful attempts, with neurons renumbered</th><td>Public, retired from scoring</td><td>The figures on these pages and the replay of the winning design</td></tr>
+          <tr><th scope="row">The 15-brain panel, five per family</th><td>Private, identified by label in the session records</td><td>The comparison of Astra, Claude Opus and DeepSeek</td></tr>
           <tr><th scope="row">The three original pilot brains</th><td>Private, with public outcomes</td><td>One M slot per model on each brain</td></tr>
           <tr><th scope="row">Fresh brains</th><td>Built from a random seed that only the tester knows</td><td>Blind tests of new models</td></tr>
         </tbody>
@@ -124,16 +224,18 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 
     <section class="prose" aria-labelledby="related">
       <h2 id="related">Related work</h2>
-      <p>Earlier work has solved important parts of the problem of finding the right variables. AI Feynman [<a href="https://arxiv.org/abs/1905.11481">Udrescu &amp; Tegmark, 2020</a>] recovered all 100 equations from the <i>Feynman Lectures</i> that it was tested on, working from tables of the relevant variables. Chen and colleagues [<a href="https://www.cs.columbia.edu/~bchen/neural-state-variables/">Chen et al., 2022</a>] found how many state variables a physical system needs, and candidates for them, directly from video. Alchemy [<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a3f390d88e4c41f2747bfa2f1b5f87db-Abstract-round2.html">Wang et al., 2021</a>] asks agents to infer a hidden causal structure that changes every episode and to act on it. DiscoveryWorld [<a href="https://allenai.github.io/discoveryworld/">Jansen et al., 2024</a>] has agents form hypotheses, run experiments and act on their conclusions, and scores whether they complete each task, whether they took the relevant actions, and what they learned. Work on causal abstraction [<a href="https://arxiv.org/abs/1412.2309">Chalupka et al., 2015</a>] [<a href="https://arxiv.org/abs/1812.03789">Beckers &amp; Halpern, 2019</a>] asks when a coarse variable supports the same interventions as the parts it summarizes.</p>
-      <p>Virtual Brain differs from this work in two ways. It hands over the four-neuron rule but not the modules built from it, so the level of description is the agent’s to choose. And, unlike DiscoveryWorld, it scores only whether the agent’s interventions work, not its process or its stated conclusions.</p>
+      <p>AI Feynman [<a href="https://arxiv.org/abs/1905.11481">Udrescu &amp; Tegmark, 2020</a>] recovered all 100 equations from the <i>Feynman Lectures</i> that it was tested on, working from tables of the relevant variables. Chen and colleagues [<a href="https://www.cs.columbia.edu/~bchen/neural-state-variables/">Chen et al., 2022</a>] found how many state variables a physical system needs, and candidates for them, directly from video.</p>
+      <p>Alchemy [<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a3f390d88e4c41f2747bfa2f1b5f87db-Abstract-round2.html">Wang et al., 2021</a>] asks agents to infer a hidden causal structure that changes every episode and to act on it. DiscoveryWorld [<a href="https://allenai.github.io/discoveryworld/">Jansen et al., 2024</a>] has agents form hypotheses, run experiments and act on their conclusions, and scores whether they complete each task, whether they took the relevant actions, and what they learned.</p>
+      <p>Work on causal abstraction [<a href="https://arxiv.org/abs/1412.2309">Chalupka et al., 2015</a>] [<a href="https://arxiv.org/abs/1812.03789">Beckers &amp; Halpern, 2019</a>] asks when a coarse variable supports the same interventions as the parts it summarizes.</p>
+
     </section>
 
     <section class="prose" aria-labelledby="submit">
       <h2 id="submit">Test your model</h2>
-      <p><strong>With Claude Code.</strong> After cloning the repository, paste this sentence into your coding agent:</p>
+      <p><strong>With Claude Code.</strong> After cloning the repository, give your coding agent the following instruction.</p>
       <blockquote class="agent">{agentPrompt}</blockquote>
       <p><strong>With any other model.</strong> The public harness supports Codex, Gemini, Claude Code and compatible chat completions servers. <a href={`${repo}/blob/main/docs/run.md`}>Linux quickstart</a></p>
-      <p><strong>To compare models fairly,</strong> choose the brains and budgets before running either model, keep the same prompts, count fresh starts and continuations the same way, and report technical interruptions separately. Our own Astra–Opus comparison was not fully planned this way; see the notes under Results.</p>
+      <p><strong>To compare models fairly,</strong> choose the brains and budgets before running either model, keep the same prompts, count fresh starts and continuations the same way, and report technical interruptions separately. We chose some comparisons after seeing early outcomes. The breakdown under Results gives the timing.</p>
       <p><strong>To submit a result,</strong> open a <a href={`${repo}/issues/new?template=model-result.md`}>model result issue</a> with the release tag, the model and the ID the provider returned, provider, coding agent, prompt, brain hashes, budgets, the number of attempts and successes, and the replay output. The public planner samples 19 fresh brains for 25 sessions with the same family mix, wording, repeats and budgets as the authors’ set. The runner labels submitted scores on these draws as self-reported. <a href={`${tag}/docs/evaluation-plan.md`}>Public evaluation plan</a>.</p>
       <p class="links"><a class="primary" href={repo}>Run Virtual Brain ↗</a><a href={`${repo}/blob/main/docs/claude-code.md`}>Run with Claude Code</a><a href={`${tag}/docs/method.md`}>Scoring and evidence</a></p>
     </section>
@@ -167,7 +269,18 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
 </script>
 
 <style>
-  .sheet {--reading-width:47rem;width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
+  .headline-results {margin:0 0 15px}
+  .headline-results td {font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+  .headline-results td,.headline-results thead th:not(:first-child){text-align:right;padding-right:0}
+  .headline-results tbody th {font-size:17px;white-space:normal}
+  .accounting {max-width:var(--reading-width);margin:0 auto}
+  .accounting summary,.return{color:var(--wave);font:13px/1.5 var(--mono) !important}
+  .accounting summary {cursor:pointer;width:fit-content;padding:3px 0 8px}
+  .accounting[open] {padding-bottom:14px;border-bottom:1px solid var(--kei)}
+  .prose p {text-wrap:pretty}
+  .prose :is(h2,p) a {text-underline-offset:3px}
+  @media(max-width:500px){.headline-results thead th{font-size:10px}.headline-results tbody th{font-size:16px}.headline-results td{white-space:nowrap;font-size:14px}.headline-results th:nth-child(2){width:34%}}
+  .sheet {--reading-width:47rem;width:100%;max-width:71rem;margin-inline:auto;padding-inline:clamp(12px,1.4vw,24px)}
   .opening,.prose,.table-wrap,.table-note,.code {max-width:var(--reading-width);margin-inline:auto}
   .opening {padding-top:clamp(24px,3.4vw,46px);padding-bottom:18px;border-bottom:1px solid var(--kei)}
   .series {margin:0 0 6px;font:450 clamp(16px,1.5vw,19px)/1.2 var(--serif);letter-spacing:-.015em;color:var(--wave)}
@@ -190,6 +303,7 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
   .scores td:nth-child(3),.scores td:nth-child(4) {white-space:nowrap;font-variant-numeric:tabular-nums}
   .scores tr.headline td:nth-child(4) {color:var(--sumi);font-weight:600}
   .brains tbody th {white-space:normal}
+  @media(max-width:620px){.brains{table-layout:fixed}.brains td,.brains th{overflow-wrap:anywhere;font-size:13px}.brains th:first-child{width:34%}.brains th:nth-child(2){width:26%}}
   .variants .group th {padding-top:20px;font:600 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--sea);border-bottom:1px solid var(--berlin);white-space:normal}
   .table-note {margin-top:10px;font:13px/1.5 var(--mono);color:var(--sea)}
   .notes {max-width:var(--reading-width);margin:22px auto 0;padding-top:12px;border-top:1px solid var(--berlin)}
@@ -215,4 +329,37 @@ const agentPrompt = 'Follow docs/claude-code.md to verify this benchmark on my L
     .sheet{padding:0}.prose{font-size:17px;line-height:1.5}
     th,td{padding-right:10px}
   }
+  .expand-fig{margin:10px auto 23px}
+  .more,.expand-fig>summary{max-width:var(--reading-width);margin-inline:auto}
+  .more summary,.expand-fig summary{cursor:pointer;color:var(--wave);font:13px/1.55 var(--mono);padding:7px 0}
+  .more p,.expand-fig[open] .prose{margin-top:12px}
+  .more .displaymath{font:21px/1.4 var(--serif);color:var(--berlin);font-style:italic}
+  .sheet{--sky:#419dc6}
+</style>
+<style is:global>
+@media(max-width:900px){.spine{display:none!important}}
+/* In the expanded example, leave room for both the cell number and its wiring symbol. */
+.report #astra-module .pane{min-width:0}
+.report #astra-module .neuron{min-width:0;width:100%;height:clamp(34px,3.3cqi,44px);aspect-ratio:auto}
+.report #astra-module .link{top:0;right:1px;font:700 12px/1 var(--mono)}
+.report #astra-module[data-wired] .driven{padding-top:7px}
+@container(max-width:32rem){
+ .report #astra-module .panes{grid-template-columns:minmax(0,1fr)}
+ .report #astra-module .neuron,.report #astra-module .neuron.driven .link{font-size:11px}
+}
+.report .skyfig{container-type:inline-size;padding:18px 0 13px;margin:24px auto;border-block:1px solid var(--kei);color:var(--contour);scroll-margin-top:15px}
+.skyfig .fghead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px}
+.skyfig .fghead h3{font:500 clamp(23px,2.6cqi,29px)/1.15 var(--serif);color:var(--sumi);letter-spacing:-.022em;margin:0}
+.skyfig .fghead span,.skyfig .bar,.skyfig details summary{font:12.5px/1.55 var(--mono);color:var(--sea)}
+.skyfig h4{font:500 clamp(20px,2.14cqi,24px)/1.17 var(--serif);letter-spacing:-.017em;color:var(--sumi);margin:0}
+.skyfig p{font:17px/1.4 var(--serif);text-wrap:pretty;margin:0}
+.skyfig .bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 8px}
+.skyfig .bar span{margin-left:6px}
+.skyfig .bar button{font:12.5px/1.3 var(--mono);background:transparent;color:var(--wave);border:1px solid #82a6bb;padding:10px 12px;cursor:pointer}
+.skyfig .bar button:first-child,.skyfig .bar button:hover{background:color-mix(in srgb,var(--paper) 75%,#87c6e1);color:var(--contour)}
+.skyfig figure{margin:0}
+.skyfig details summary{color:var(--wave);cursor:pointer;padding-top:5px;width:fit-content}
+.skyfig details p{max-width:var(--reading-width);margin:10px auto}
+.skyfig figcaption{font:15px/1.48 var(--serif);color:var(--sea);margin-top:14px;text-wrap:pretty}
+@media(max-width:600px){.skyfig .bar span{margin-left:0}.skyfig .bar button{padding:9px 7px}.skyfig figcaption{font-size:15px}}
 </style>
