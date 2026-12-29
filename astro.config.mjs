@@ -14,5 +14,9 @@ export default defineConfig({
   build: { format: 'directory' },
   devToolbar: { enabled: false },
   /* 404 is served by the Worker, not crawled as a page. */
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !hidden.some((href) => page.endsWith(href)) })],
+  integrations: [sitemap({
+    // The standalone simulation in public/ is outside Astro's page tree.
+    customPages: ['https://dracoxu.com/icarus/'],
+    filter: (page) => !page.endsWith('/404/') && !hidden.some((href) => page.endsWith(href)),
+  })],
 });
