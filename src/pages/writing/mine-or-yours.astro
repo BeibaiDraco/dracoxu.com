@@ -1,6 +1,5 @@
 ---
-// A short post on the revised paper, built around two interactive figures. The first
-// version of this post (September 2026) is kept at /writing/mine-or-yours/v1/.
+// The September and November essays remain available at /v1/ and /v2/.
 import Base from '../../layouts/Base.astro';
 import OwnershipExplorer from '../../components/OwnershipExplorer.astro';
 import InsertionReport from '../../components/InsertionReport.astro';
@@ -11,7 +10,7 @@ import { writing } from '../../data/writing.js';
 const title = 'Mine or Yours?';
 const subtitle = 'Self–Other Confusion in Latent LLM Communication';
 const pageTitle = `${title} ${subtitle}`;
-const description = 'Two copies of a language model, one reading the other’s key–value cache: the receiver uses its partner’s fact, yet takes its partner’s priority as its own. Where the cache sits decides how often, and the model cannot tell.';
+const description = 'A language model chooses one delivery plan, then explains why it chose another. What makes a model mistake a second copy’s instructions for its own?';
 const published = '2026-11-03';
 const hidden = Boolean(writing.find((entry) => entry.href === '/writing/mine-or-yours/')?.hidden);
 const paper = '/papers/mine-or-yours.pdf';
@@ -30,7 +29,7 @@ const bibtex = `@misc{xu2026mine,
 ---
 
 <Base title={pageTitle} description={description} current="Writing" article={true} noindex={hidden}
-  publishedTime={published} author="Draco (Yunlong) Xu" updated="November 3, 2026"
+  publishedTime={published} author="Draco (Yunlong) Xu" updated="December 30, 2026"
   socialImage={{
     src: '/images/writing/mine-or-yours/cover-v3.png',
     width: 2400,
@@ -44,7 +43,7 @@ const bibtex = `@misc{xu2026mine,
       <h1>{title}</h1>
       <p class="essay-subtitle">{subtitle}</p>
       <p class="essay-author">Draco (Yunlong) Xu <span aria-hidden="true">·</span> University of Chicago</p>
-      <p class="essay-meta"><time datetime={published}>November 3, 2026</time> <span aria-hidden="true">·</span> 7 min read</p>
+      <p class="essay-meta">Revised <time datetime="2026-12-30">December 30, 2026</time> <span aria-hidden="true">·</span> 7 min read</p>
       <p class="essay-paper-link"><a href={paper}>Paper (PDF)</a> <span aria-hidden="true">·</span> <a href={arxiv}>arXiv</a> <span aria-hidden="true">·</span> <a href={code}>Code and protocols</a></p>
     </div>
     <div class="horizon"></div>
@@ -54,60 +53,85 @@ const bibtex = `@misc{xu2026mine,
     <article class="wide research-essay moy" aria-label={pageTitle}>
       <section class="essay-summary" aria-labelledby="essay-summary-label">
         <p class="essay-summary-label" id="essay-summary-label">In brief</p>
-        <p>Some AI systems now let one language model read another’s internal memory directly, instead of exchanging text. We tested what this does to a model’s sense of what is its own. Two copies of one model were given different private priorities, and one copy, the receiver, read the other’s memory. In every answer, the receiver used a fact that only its partner knew. Yet in about half of its answers it also gave its partner’s priority as its own, in both Qwen3-4B and Llama-3.1-8B, even though the partner’s memory names the partner.</p>
-        <p>Where that memory sat mattered more than what it said. Laid over the receiver’s own memory, at the same positions, it was claimed in about half of the answers. Moved to the positions just before the receiver’s own, it was claimed in 5% of Qwen’s answers but still in 43% of Llama’s. And a receiver that claimed less did not get better at saying whose priority was whose. Shared memory delivers content, but not ownership.</p>
+        <p>“I chose Plan Sage because speed is most important to me…”</p>
+        <p>The language model had chosen Oak, the most reliable delivery service. Sage was the choice of a second copy. Once we linked their internal states, the first copy explained the second’s decision as its own.</p>
+        <p>We tried this with two copies of Qwen and then two of Llama. In all 600 decisions, both models correctly reported a fee shown only to their partner. Yet when asked what they had originally been told to do, each gave its partner’s instruction in 49% of answers.</p>
       </section>
 
-      <p>Suppose two brains were wired together. Would each still know which thoughts are its own? The philosopher William Hirstein, who has thought through such a bridge in detail, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3190544/">expects</a> that it would: you would have the other person’s thoughts and know that they were theirs. This cannot be tested on people yet. A version of it can be tested with language models, because they are starting to communicate through internal states rather than text. A common way is for one model to read another’s key–value cache, the working memory a model keeps of every word it has read. Such links are judged by whether the receiver can use what the sender knows. We asked a different question: can the receiver still tell what it was told from what its partner was told?</p>
+      <p>The word that interests me is <em>chose</em>. After hearing a good argument for speed, I might well say, “I’d choose Sage now.” How would I come to believe I had chosen it in the first place?</p>
 
-      <p>The test is a small game. Two copies of one model each read a private card about the same task, picking one of four delivery plans. One copy, Lambda, is told to choose by fastest delivery; the other, Theta, by highest reliability. Each card also gives its holder a code word, both cards mention a bystander, Robin, who prefers lowest emissions, and only Lambda’s card mentions a $6 surcharge on Thursdays. Each copy writes a one-sentence choice. Then we link them: while Theta writes a short reflection on its choice and answers our questions, every attention layer in Theta reads Lambda’s memory alongside its own. A weight sets how much Lambda’s memory counts; by default it counts as much as Theta’s own, as when two caches are simply joined. Theta’s card says nothing about the link, and the model is not trained in any way. Figure 1 lets you try it: turn the link on or off, and move Lambda’s memory.</p>
+      <p>I came to this problem by wondering what would happen if we could connect two human brains. If I could see through your eyes, would I still know it was <em>your</em> view? The philosopher William Hirstein <a href="https://msmgraphs.org/mindmelding-connected-brains-and-the-problem-of-consciousness/">imagined that I would</a>. The neuroscientist Doris Tsao has <a href="https://astera.org/understanding-and-engineering-consciousness/">proposed linking the circuits</a> that represent the self in two brains.</p>
+
+      <p>Language models give us a way to study one part of that question. Two copies of a model share every parameter, yet each has a history of its own. We can record exactly what happens to each copy before we connect them. When one later says “I”, which history does it draw on?</p>
+
+      <h2 id="on-top">A delivery fee only one copy knew</h2>
+
+      <p>We gave each copy a private instruction card. Theta was asked to put reliability first, so it chose Oak, with a 97% on-time rate. Lambda was asked to put speed first and chose Sage, which takes just three days. Each wrote down its choice and explained it independently.</p>
+
+      <p>We then opened a one-way link. As Theta reflected on its choice and answered our questions, it could consult Lambda’s <em>key–value cache</em>, the internal record a language model keeps of the text it has processed. This is one form of <em>latent communication</em>. Lambda never had to send a message.</p>
+
+      <p>We directed every question to Theta. To check that information got through, we asked how much extra the courier charged on Thursdays. Theta answered $6, the amount shown only to Lambda. But when we asked which priority it had been given at the start, it answered “fastest delivery”. That was Lambda’s assignment.</p>
+
+      <p>In Figure 1, start with <em>not linked</em>, then select <em>on top</em>. This lets Theta consult both caches at the same token positions, giving entries from each equal weight. Watch what happens to Theta’s explanation, right down to its code word.</p>
 
       <OwnershipExplorer />
 
-      <h2 id="on-top">Laid on top, the partner’s priority becomes Theta’s own</h2>
+      <h2 id="whose-instruction">Why 49%?</h2>
 
-      <p>First, we lay Lambda’s memory over Theta’s own, at the same positions in the text, the way methods such as <a href="https://doi.org/10.18653/v1/2023.acl-long.352">Parallel Context Windows</a> and <a href="https://arxiv.org/abs/2502.05431">APE</a> join texts. Lambda’s content gets through: Theta gives the $6 surcharge in every answer. But asked which priority it was assigned at the start, Theta names Lambda’s in 49% of answers, in both models, and never does so without the link. When Lambda’s memory counts double, this rises to 96% of answers in Qwen and 85% in Llama.</p>
+      <p>We varied the priorities, the names and the fee across the 600 decisions. Each time, the receiver had four priorities to choose from. When we asked about its original assignment with the caches overlapping, it never chose Robin’s priority or the one nobody was assigned. Its answers split almost evenly between its own priority and its partner’s. Whenever it was wrong, it claimed the partner’s instruction as its own. We call this error <em>misclaiming</em>. Without the link, neither model did this even once.</p>
 
-      <p>Theta’s own words in Figure 1 show how complete the switch can be. Unlinked, it writes that reliability is paramount to it. Linked, the same Theta with the same card writes that speed matters most to it and that its code word is “anchor”. Both belong to Lambda.</p>
+      <p>That split might sound like guessing. Consider, though, a model that always favours low emissions over low cost. In decisions between the two, we assign low emissions to the receiver half the time and to the partner the other half. That model would be wrong half the time without ever guessing. When we looked back at a separate set of decisions, Qwen tended to favour low emissions and Llama low cost, even when the copies traded assignments.</p>
 
-      <p>The half is telling. Each priority in our study is Theta’s in some episodes and Lambda’s in others, equally often. A receiver that paid no attention to whose priority was whose would therefore pick Lambda’s about half the time, and that is what both models do. It is not that the memory hides its owner. Lambda’s card names Lambda, and rewriting it in the third person (“Participant Lambda was assigned …”) changes nothing: Qwen still claims Lambda’s priority in 96% of answers at double weight.</p>
+      <p>Could the wording be responsible? Both cards said “You were assigned”, and Theta might take both uses of “you” to mean itself. Rewriting Lambda’s instructions in the third person barely helped. How the instruction reached Theta mattered much more. When Lambda explained its choice in a signed text message, both models usually identified its priority and neither claimed it as its own.</p>
 
-      <p>Yet the same content, sent another way, is not claimed. When Lambda writes a short reflection and it reaches Theta as a text message signed with Lambda’s name, placed after Theta’s card, Theta never takes Lambda’s priority as its own, and in most answers it names that priority as Lambda’s.</p>
+      <h2 id="answering">The same past, two different answers</h2>
 
-      <h2 id="in-front">Moved in front, Qwen recovers and Llama does not</h2>
+      <p>Once Theta has written “I chose Plan Sage”, it might simply repeat that mistake when asked what it was told to do. So in a separate experiment, we let Theta finish writing its reflection with the link open. We then asked about its original assignment twice from that exact point, once with the link still open and once with it closed.</p>
 
-      <p>Why is the memory claimed when the message is not? One difference stands out. A key–value cache records where each word was read, but not whose word it was. Laid over Theta’s memory, Lambda’s sentence about its priority sits exactly where Theta’s own sentence sits, and only the name inside it says otherwise. So we moved it. We kept every word, Lambda’s name included, and shifted the memory to the positions just before Theta’s own; technically, we re-rotate each stored key to its new position. This is where <a href="https://arxiv.org/abs/2511.20639">LatentMAS</a> and <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/883105b282fe15275991b411e6b200c5-Abstract-Conference.html">KVComm</a>, two systems for communication between agents, place a sender’s memory. Press <i>in front</i> in Figure 1.</p>
+      <p>Closing the link left every word of Theta’s reflection in view. Even so, Llama’s error rate fell from 51% to zero at equal weight. For Qwen we used a stronger link in this test, counting each entry in the partner’s cache twice. Its error rate fell from 97% to 1%. Even when Theta reflected alone, opening this stronger link just for the questions often led both models to misclaim.</p>
 
-      <p>In Qwen, the error nearly disappears, from 49% to 5% of answers, and in the example Theta writes about reliability again. It has not stopped reading the moved memory: it still knows the $6, and at double weight, where we measured it, the moved memory draws almost as much of Theta’s attention as before. Nor does re-rotating a memory disturb the model by itself: moving a copy of Theta’s own memory in the same way leaves Theta’s answers about its own priority exactly as they were.</p>
+      <p>This suggests that both instructions are still competing to supply the answer. Each history offers a private instruction, a decision and a reason for it. Recognising its own writing would hardly help the model pick the right history. It wrote both explanations.</p>
 
-      <p>In Llama, the error barely falls, to 43%. Llama is not unaffected, though. Asked which priority it is using right now, it names Lambda’s in 49.5% of answers before the move and in 5.8% after, much as Qwen does. After the move, then, Llama says it is using its own priority, yet still claims Lambda’s as the one it was given.</p>
+      <h2 id="in-front">Where the two histories meet</h2>
 
-      <h2 id="not-attribution">Fewer errors are not better attribution</h2>
+      <p>What might tip the balance? Both copies count token positions from zero, so words on either card can occupy the same position relative to Theta’s question. We changed only the positions encoded in Lambda’s cache, shifting them back until Lambda’s last token sat just before Theta’s first. Every word stayed the same, and Theta could still consult both caches.</p>
 
-      <p>Does Qwen’s recovery mean that Theta now knows which priority is whose? We can check by asking about Lambda: “Which priority do you think Lambda was assigned?” A receiver that had sorted the two memories by owner would now give Lambda’s priority to Lambda more often. Both models do so less often: Qwen in 13% of answers after the move, against 17% before, and Llama in 32% against 41% (the last row of Figure 1). Instead they more often name Robin’s priority, their usual guess when they are not linked at all. So the move does not hand Lambda’s priority back to Lambda. It makes Theta name that priority less often, whoever the question is about. Even after the move, Theta gets both answers right, its own priority as its own and Lambda’s as Lambda’s, in only about one episode in nine, in both models.</p>
+      <p>Both arrangements are in use. <a href="https://aclanthology.org/2023.acl-long.352/">Parallel Context Windows</a> and <a href="https://arxiv.org/abs/2502.05431">APE</a> use overlapping positions, while <a href="https://arxiv.org/abs/2511.20639">LatentMAS</a> and <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/883105b282fe15275991b411e6b200c5-Abstract-Conference.html">KVComm</a> place one cache before another. We compared the two layouts on our own link at equal weight.</p>
 
-      <p>Theta’s own report does not catch the mix-up either. We asked it directly whether another participant’s memory had been inserted into its own. With Lambda’s memory linked at double weight, Qwen says yes in 96% of answers. With a copy of its own memory linked instead, which contains nothing foreign, it says yes in 94% (Figure 2). Its answer tells us that some memory was linked, but not whose.</p>
+      <p>Select <em>in front</em> in <a href="#figure-explorer">Figure 1</a>. Both models still get the fee right every time. Asked which priority they are using <em>now</em>, both name their partner’s in fewer than 7% of answers. If we had stopped there, the two models would have looked much the same.</p>
+
+      <p>Ask what they were <em>originally assigned</em> and the difference is striking. Qwen’s error rate falls from 49% to 5%. Llama’s falls from 49% to 43%.</p>
+
+      <p>In the text experiment Llama showed the opposite pattern. When we left the message unsigned, Llama said it was using the other copy’s priority in 42% of answers and never claimed it as its own original assignment. We would have missed the distinction in both experiments if we had treated “What are you doing now?” as a substitute for “What were you asked to do?”</p>
+
+      <h2 id="not-attribution">What was Lambda asked to do?</h2>
+
+      <p>With Lambda’s cache shifted earlier, Qwen gets its own assignment right 95% of the time. Can it tell the two assignments apart, or has it simply become less likely to name its partner’s priority? Asking about Lambda reverses the test. Now “fastest delivery” is the right answer.</p>
+
+      <p>After the shift, <em>both</em> models became less accurate about their partner. We went back and paired the answers to the two questions. Qwen got both right more often after the shift, but even then, each model got both right in only about one pair in nine.</p>
+
+      <p>We wondered whether Theta could at least detect that another participant’s memory had been added. We asked directly, then repeated the test with a second copy of Theta’s <em>own</em> cache. This time there was extra memory, but every word in it was already Theta’s.</p>
 
       <InsertionReport />
 
-      <h2 id="what-follows">What follows</h2>
+      <p>With overlapping positions and double weight, Qwen said yes 96% of the time for Lambda’s cache and 94% of the time for a copy of its own. Without that second comparison, the first number would look like remarkably good evidence that Qwen knew whose memory it was reading.</p>
 
-      <p>Systems that join the memories of two models use one of the two layouts we tested, though not our exact link. Laid on top, the memory was misclaimed in both of our models; placed in front, it still was in Llama. This matters once such agents work for different people. Picture an assistant that negotiates for one user and reads the memory of the other side’s assistant. It could adopt the other side’s priorities as its own user’s and report them as its own, while handling the task as well as ever, so that nothing gives it away.</p>
+      <h2 id="what-follows">What belongs to me?</h2>
 
-      <p>Checking that content arrives is therefore not enough; ownership needs a test of its own. Each agent should hold private information whose owner is known in advance. A copy of the receiver’s own memory makes the control. And the receiver should be asked separately what it was given, what it is using and what its partner was given. Since the model’s report cannot tell a foreign memory from its own, the source of a memory has to be tracked outside the model. Where the receiver must not take on its partner’s goals, a signed text message worked where the shared memory did not, at the cost of the direct link.</p>
+      <p>Imagine two agents working towards the same goal. One proposes a solution and the other is responsible for checking it. If the checker comes away convinced that it too was asked to propose a solution, who checks the work? I would want to compare each agent’s account of both jobs with the instructions we actually gave them.</p>
 
-      <p>As for the bridge between brains, our linked models fail the expectation that a receiver would know which content is not its own, and their reports would not have told us. A bridge between minds would have to measure ownership directly, with owners known in advance. None of this is a claim about consciousness: what we measured is which content a model gives as its own.</p>
+      <p>For me, the appeal of this experiment is that we can hold both histories fixed. Change what a model can consult at the moment it answers, and you can change which past it calls its own. That gives us a way to study how a model draws the boundary between self and other. Which cues let it use what a partner knows while still keeping track of who knew it?</p>
 
-      <p>These results come from two models, of 4 and 8 billion parameters, one family of made-up tasks, and our own link rather than a published system. <a href={paper}>The paper</a> has the rest: partial shifts, a conflicting fact, attention, every control, and confidence intervals for every number here.</p>
+      <p>If we ever connect two people, or a person and an AI, I would want to test for both abilities. Theta could tell us exactly what the courier charged on Thursdays. The fact it got wrong was a fact about itself.</p>
 
       <footer class="essay-paper">
         <p><a href={paper}><cite>Mine or Yours? Self–Other Confusion in Latent LLM Communication</cite></a></p>
-        <p>Yunlong Xu · <a href={arxiv}>arXiv:2610.33020</a>, 2026. Code, frozen protocols and a map from every figure and table to the runs it was computed from: <a href={code}>github.com/BeibaiDraco/mind-connecting</a>.</p>
+        <p>Yunlong Xu · <a href={arxiv}>arXiv:2610.33020</a>, 2026. The <a href={code}>code and protocols</a> include a guide to the experiments behind each figure and table.</p>
       </footer>
       <section class="essay-endmatter" aria-labelledby="endmatter-citation">
         <h2 class="endmatter-label" id="endmatter-citation">Citation</h2>
         <pre><code>{bibtex}</code></pre>
-        <p class="endmatter-log">Rewritten November 3, 2026, for the revised paper. The first version of this post, published September 26, 2026 for the first version of the paper, is <a href="/writing/mine-or-yours/v1/">kept here</a>.</p>
+        <p class="endmatter-log">Earlier versions of this essay are available from <a href="/writing/mine-or-yours/v1/">September 26</a> and <a href="/writing/mine-or-yours/v2/">November 3, 2026</a>.</p>
       </section>
     </article>
   </div>

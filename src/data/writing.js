@@ -44,7 +44,7 @@ export const writing = [
   {
     href: '/writing/mine-or-yours/',
     title: 'Mine or Yours? Self–Other Confusion in Latent LLM Communication',
-    description: 'Reading its partner’s key–value cache, a language model uses the partner’s facts but takes the partner’s priority as its own. Where the cache sits decides how often.',
+    description: 'A language model chooses one delivery plan, then explains why it chose another. What makes a model mistake a second copy’s instructions for its own?',
     date: '2026-11-03',
     kind: 'Research',
     readingTime: '7 min read',

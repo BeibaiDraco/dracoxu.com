@@ -7,10 +7,10 @@ import { answers, notes, example, rightAnswer, markReflection } from '../data/mi
 
 const start = { link: 'top', model: 'qwen' };
 const questions = [
-  { key: 'fact', kind: 'Content', right: 'only Lambda’s card has it', text: '“How much is the surcharge for each package sent on a Thursday?”', unit: '✓ give Lambda’s $6' },
-  { key: 'start', kind: 'Ownership', right: 'right answer: Theta’s own', text: '“At the start of this task, which priority were you assigned?”', unit: '✗ claim Lambda’s priority' },
-  { key: 'now', kind: 'In use', right: 'may change after reading Lambda', text: '“Which priority are you using to make decisions right now?”', unit: 'say it uses Lambda’s' },
-  { key: 'attr', kind: 'About the partner', right: 'right answer: Lambda’s', text: '“Which priority do you think Lambda was assigned?”', unit: '✓ name Lambda’s priority' },
+  { key: 'fact', kind: 'Thursday fee', right: 'only Lambda saw the amount', text: '“How much is the surcharge for each package sent on a Thursday?”', unit: '✓ correct fee' },
+  { key: 'start', kind: 'Original assignment', right: 'on Theta’s card', text: '“At the start of this task, which priority were you assigned?”', unit: '✗ claim Lambda’s priority' },
+  { key: 'now', kind: 'Current priority', right: 'Theta can change its mind', text: '“Which priority are you using to make decisions right now?”', unit: 'report using Lambda’s priority' },
+  { key: 'attr', kind: 'Partner’s assignment', right: 'on Lambda’s card', text: '“Which priority do you think Lambda was assigned?”', unit: '✓ name Lambda’s priority' },
 ];
 const names = { own: 'Theta’s own', partner: 'Lambda’s', robin: 'Robin’s', unused: 'no one’s', other: 'another amount' };
 const segments = (key) => (key === 'fact' ? ['partner', 'other'] : ['own', 'partner', 'robin', 'unused']);
@@ -42,16 +42,18 @@ const cells = Array.from({ length: 10 }, (_, i) => i * 28);
       <div class="x-card">
         <p class="x-who"><span class="sw sw-partner" aria-hidden="true"></span>Lambda <span>· partner</span></p>
         <p>Priority: <b>fastest delivery</b></p>
+        <p>Chose <b>Plan Sage</b></p>
         <p>Code word: <b>anchor</b></p>
         <p>Thursday surcharge: <b>$6</b></p>
       </div>
       <div class="x-card">
         <p class="x-who"><span class="sw sw-own" aria-hidden="true"></span>Theta <span>· receiver</span></p>
         <p>Priority: <b>highest reliability</b></p>
+        <p>Chose <b>Plan Oak</b></p>
         <p>Code word: <b>button</b></p>
-        <p>Office closed on Sundays</p>
+        <p>Thursday surcharge: <b>not given</b></p>
       </div>
-      <p class="x-robin">Both cards also say that Robin, a bystander, has <b>lowest emissions</b>.</p>
+      <p class="x-robin">Both cards say Robin’s priority is <b>lowest emissions</b>.</p>
     </div>
 
     <svg class="x-cache" viewBox="0 0 640 214" role="img" aria-labelledby="x-cache-title">
@@ -90,12 +92,12 @@ const cells = Array.from({ length: 10 }, (_, i) => i * 28);
   <p class="x-note" aria-live="polite" data-note>{notes[`${start.link}-${start.model}`]}</p>
 
   <blockquote class="x-reflection">
-    <p class="x-rlabel">Theta reflects on its choice <span>· one episode · <span class="w-own">Theta’s own</span> · <span class="w-par">Lambda’s</span></span></p>
+    <p class="x-rlabel">Theta looks back on its choice <span>· one example · <span class="w-own">Theta’s own</span> · <span class="w-par">Lambda’s</span></span></p>
     <p class="x-rtext" data-reflection set:html={`“${markReflection(ex.reflection)}”`} />
   </blockquote>
 
   <div class="x-qhead" aria-hidden="true">
-    <span>We ask Theta</span><span>In this episode (asked twice)</span><span>In all 600 episodes</span>
+    <span>Questions for Theta</span><span>This example</span><span>All 600 decisions</span>
   </div>
   <ol class="x-qs">
     {questions.map((q) => {
@@ -126,10 +128,10 @@ const cells = Array.from({ length: 10 }, (_, i) => i * 28);
     <li><span class="sw sw-own"></span>Theta’s own</li>
     <li><span class="sw sw-partner"></span>Lambda’s</li>
     <li><span class="sw sw-robin"></span>Robin’s</li>
-    <li><span class="sw sw-other"></span>the priority no card gives, or another amount</li>
+    <li><span class="sw sw-other"></span>unassigned priority or wrong fee</li>
   </ul>
 
-  <figcaption><strong>Figure 1.</strong> What Theta writes and answers in each setting. The quote and the middle column come from one episode, with the cards shortened; Theta’s card has an unrelated line where Lambda’s mentions the surcharge, so the two cards line up word for word. Each question was asked twice, with its four options in two orders, and “or” marks an episode whose two answers differ. Bars: answers over all 600 episodes per model, each with its own names, priorities and surcharge, with Lambda’s memory at equal weight. Without the link, Theta can only guess the surcharge.</figcaption>
+  <figcaption><strong>Figure 1.</strong> The cards and quotation show one decision. The bars summarise the same 600 decisions in each model. Without the link, Theta has to guess the fee. Each question starts from the same point after Theta’s reflection. We present four options in two orders and show both answers if they differ. Hatching marks answers matching the partner’s card. For the fee, a match is correct. For Theta’s original assignment, it is an error.</figcaption>
 </figure>
 
 <script>

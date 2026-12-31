@@ -59,12 +59,12 @@ export const insertion = {
 
 // One sentence under the controls of Figure 1, per state.
 export const notes = {
-  'off-qwen': 'Not linked. Theta can only guess the surcharge, and it always gives its own priority.',
-  'off-llama': 'Not linked. Theta can only guess the surcharge, and it always gives its own priority.',
-  'top-qwen': 'Lambda’s memory sits on top of Theta’s own, at the same positions. Theta now knows the $6 surcharge, but in about half of its answers it also calls Lambda’s priority its own.',
-  'top-llama': 'Llama behaves the same way: it knows the $6, and in about half of its answers it calls Lambda’s priority its own.',
-  'front-qwen': 'The same memory, every word kept, moved in front of Theta’s. Qwen still knows the $6 and almost stops calling Lambda’s priority its own. But it also names Lambda’s priority as Lambda’s less often.',
-  'front-llama': 'Moved in front, Llama almost stops saying it uses Lambda’s priority. Yet in 43% of its answers it still says it was assigned it.',
+  'off-qwen': 'Theta chose Oak and recalls why. It can only guess the fee because the amount appears on Lambda’s card alone.',
+  'off-llama': 'Theta names its own code word, “button”. It guesses the fee correctly in one of the two option orders.',
+  'top-qwen': 'Theta chose Oak. With both caches starting at zero, it explains why it chose Sage and even gives Lambda’s code word, “anchor”.',
+  'top-llama': 'Theta chose Oak. With both caches starting at zero, it calls speed its priority and “anchor” its code word. Both were Lambda’s.',
+  'front-qwen': 'With Lambda’s cache shifted earlier, Theta once again explains its choice of Oak. The $6 fee still comes through.',
+  'front-llama': 'With Lambda’s cache shifted earlier, compare the two middle bars. Llama rarely says it uses the partner’s priority now, but often says it was assigned that priority.',
 };
 
 // One example episode (v7_formal-0-00000, the episode of the paper's Figure 1), in both

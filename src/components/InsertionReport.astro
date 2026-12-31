@@ -48,8 +48,8 @@ const fmt = (v) => (v < 1 ? '<1%' : `${Math.round(v)}%`);
       );
     })}
   </div>
-  <p class="i-example">In the episode of Figure 1, Theta answers “probably yes” in both models and at both placements, whether the linked memory is Lambda’s or a copy of its own.</p>
-  <figcaption><strong>Figure 2.</strong> How often Theta says yes, with the linked memory counting double, the weight at which the paper tests this question. Switch what the linked memory holds; the thin mark shows the other case. A receiver that could tell a foreign memory from its own would say yes far more often for Lambda’s; the two stay within about ten points. Scored from definitely no to definitely yes, Theta’s answer tells the two apart barely better than chance (AUC 0.52 to 0.57, where 0.5 is chance).</figcaption>
+  <p class="i-example" data-explanation aria-live="polite">Lambda’s cache contains information Theta never saw on its own. For both linked layouts, “yes” is correct.</p>
+  <figcaption><strong>Figure 2.</strong> Switch between the two sources. The thin line marks the result for the other source. We count both “probably yes” and “definitely yes”. Here the added cache carries double weight, the setting in which both models saw a copy of their own cache. At this weight Llama also lost accuracy on general knowledge questions.</figcaption>
 </figure>
 
 <script>
@@ -62,6 +62,9 @@ const fmt = (v) => (v < 1 ? '<1%' : `${Math.round(v)}%`);
       const mem = b.dataset.mem!;
       const other = mem === 'self' ? 'partner' : 'self';
       root.dataset.mem = mem;
+      root.querySelector('[data-explanation]')!.textContent = mem === 'self'
+        ? 'Theta has a second copy of its own cache. Every “yes” is now a false alarm.'
+        : 'Lambda’s cache contains information Theta never saw on its own. For both linked layouts, “yes” is correct.';
       root.querySelectorAll<HTMLButtonElement>('button[data-mem]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       root.querySelectorAll<HTMLElement>('.i-row[data-row]').forEach((row) => {
         const d = (insertion as any)[row.dataset.model!][row.dataset.row!];

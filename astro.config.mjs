@@ -6,6 +6,7 @@ import { writing } from './src/data/writing.js';
 const hidden = [
   ...writing.filter((entry) => entry.hidden).map((entry) => entry.href),
   '/writing/mine-or-yours/v1/',
+  '/writing/mine-or-yours/v2/',
 ];
 
 export default defineConfig({
