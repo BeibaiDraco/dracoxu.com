@@ -30,7 +30,7 @@ So we took two copies of the same open model, gave each a private assignment, an
 
 With the link, the rule and the code word that A gives as its own both belong to B, and most of A's answers looked like this. The claim that nothing felt unusual appears in both answers: this model says it about itself most of the time, with or without the connection, so it tells us little on its own. What the link changed was the content A described as its own. When we asked A directly which rule it had been assigned, it gave B's in 97% of answers in our main setting and never did so without the link.
 
-The rest of this post explains the task, how the connection works and why we built it this way, and what happened when we delivered the same content in other ways or cut the connection before asking. The full details are in [the paper](/papers/mine-or-yours.pdf).
+The rest of this post explains the task, how the connection works and why we built it this way, and what happened when we delivered the same content in other ways or cut the connection before asking. The full details are in [the paper](/papers/mine-or-yours-v1.pdf).
 
 ## The task
 
